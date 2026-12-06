@@ -1,0 +1,271 @@
+---
+name: devart.
+description: Art Kelmendi's studio site. Motion, full-stack products and business websites, built with an embedded engineer's rigor.
+colors:
+  ink: "#0d0c0c"
+  ink-2: "#171717"
+  ink-3: "#232121"
+  ivory: "#f5f1ea"
+  stone: "#d9d2c9"
+  mute: "#a39b92"
+  accent: "#8fb8ff"
+  accent-deep: "#2451a2"
+  pine: "#34483f"
+  pine-deep: "#1c2823"
+typography:
+  display:
+    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.9rem, 1.4rem + 5.4vw, 6rem)"
+    fontWeight: 560
+    lineHeight: 0.98
+    letterSpacing: "-0.035em"
+    fontVariation: "\"wdth\" 106"
+  headline:
+    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.4rem, 1.2rem + 4vw, 5rem)"
+    fontWeight: 540
+    lineHeight: 1
+    letterSpacing: "-0.032em"
+    fontVariation: "\"wdth\" 106"
+  title:
+    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1.75rem, 1.1rem + 1.9vw, 2.75rem)"
+    fontWeight: 540
+    lineHeight: 1.05
+    letterSpacing: "-0.025em"
+    fontVariation: "\"wdth\" 104"
+  lead:
+    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1.45rem, 0.95rem + 1.7vw, 2.6rem)"
+    fontWeight: 430
+    lineHeight: 1.22
+    letterSpacing: "-0.02em"
+  body:
+    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1rem, 0.96rem + 0.18vw, 1.125rem)"
+    fontWeight: 400
+    lineHeight: 1.6
+  label:
+    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  mono:
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    fontSize: "0.8125rem"
+    fontWeight: 400
+    fontFeature: "\"tnum\""
+rounded:
+  chip: "999px"
+  well: "14px"
+  card: "16px"
+spacing:
+  gutter: "clamp(1.25rem, 0.6rem + 2.6vw, 3rem)"
+  section-y: "clamp(6rem, 3rem + 9vw, 11rem)"
+  nav-h: "4.5rem"
+  shell-max: "1680px"
+components:
+  button-primary:
+    backgroundColor: "{colors.ivory}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.chip}"
+    padding: "0 24px"
+    height: "56px"
+  button-primary-hover:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.ink}"
+  button-primary-sm:
+    backgroundColor: "{colors.ivory}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.chip}"
+    padding: "0 16px"
+    height: "40px"
+  button-ink:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.ivory}"
+    rounded: "{rounded.chip}"
+    padding: "0 24px"
+    height: "56px"
+  chip:
+    textColor: "{colors.stone}"
+    rounded: "{rounded.chip}"
+    padding: "4px 12px"
+  card-accent:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    padding: "clamp(1.25rem, 3vw, 3rem)"
+  card-deep:
+    backgroundColor: "{colors.accent-deep}"
+    textColor: "{colors.ivory}"
+    rounded: "{rounded.card}"
+    padding: "clamp(1.25rem, 3vw, 3rem)"
+  card-ivory:
+    backgroundColor: "{colors.ivory}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    padding: "clamp(1.25rem, 3vw, 3rem)"
+  card-ink:
+    backgroundColor: "{colors.ink-2}"
+    textColor: "{colors.ivory}"
+    rounded: "{rounded.card}"
+    padding: "clamp(1.25rem, 3vw, 3rem)"
+---
+
+# Design System: devart.
+
+## Overview
+
+**Creative North Star: "The Signal Path"**
+
+The page is one carrier signal. A braided line enters at the top of the hero, sweeps behind the giant wordmark and threads through its ice-blue dot, then winds behind every section as the visitor scrolls and lands in the dot of the footer wordmark. Packets of light run along it, faster while you scroll; the cursor parts it. Everything else is set on a near-black ink ground, so the ivory type and the single ice signal colour can do the talking. The rigor of the day job (embedded C/C++ for baseband radio) shows up as precision: exact easing, real data where a demo looks technical, nothing faked.
+
+Density is low and the type is large: the hero wordmark runs the full width of the screen, section headings sit at 5rem, and service cards fill most of the viewport. Motion is the product being sold, so every section moves, but motion always carries content (a reveal, a live demo, a gallery) instead of decorating it. The page never uses the dev-portfolio defaults: no avatar, no centred name, no skills grid, no generic project cards.
+
+**Key Characteristics:**
+- Ink ground, ivory type, ice blue as the one signal colour; its deep cobalt as one card field; pine only in the contact shader.
+- One variable family (Archivo, wght + wdth) for every voice; mono only for code, counters and measurements.
+- The devart. wordmark is always the outlined brand vectors, never typeset text, and never the brand symbol.
+- Drenched brand-colour stacking cards, hairline rules, pill controls.
+- Expo-out mask reveals, hex scramble for changing words, scrubbed parallax, velocity-reactive marquee and shaders.
+
+## Colors
+
+A dark, warm-neutral world with one cold ice-blue signal, its deep cobalt as a field, and a trace of pine in the contact shader.
+
+### Primary
+- **Signal Ice** (#8fb8ff, token `--color-accent`): the signal line's packets and head, the wordmark dot, the scrambling hero word, focus rings, selection, the hover state of ivory pills, the Motion service card, the carrier demo's "now" marker. It is the only accent. The user rejected the brand package's dusty rose and then amber, and chose ice (2026-12-06): a cold signal against the warm ink. Change it in one place (globals.css) and CSS, canvas and shaders follow through `src/lib/palette.ts`; `public/icon.svg` hard-codes the dot colour and must be updated by hand.
+- **Deep Ice** (#2451a2, `--color-accent-deep`): the Full-stack service card's field (ivory text, body copy at ivory/80 for 4.8:1), the "shipped" pill in its demo, and accent-family text on light fields where Signal Ice would fail contrast. It replaced pine on that card at the user's request (2026-12-06).
+
+### Secondary
+- **Pine Field** (#34483f): kept as a token; no longer on a card (the user disliked the dark green next to ice). A field colour, never text.
+- **Pine Deep** (#1c2823): darker pine for shader and gradient depth.
+
+### Neutral
+- **Ink** (#0d0c0c): page ground, measured on the rendered page as rgb(13,12,12).
+- **Brand Ink** (#171717): raised surfaces (the ink service card, demo wells).
+- **Ink Well** (#232121): hairlines and wells on dark, the scrollbar thumb.
+- **Ivory** (#f5f1ea): primary type, solid pills, the ivory service card, the wordmark.
+- **Stone** (#d9d2c9): secondary type on dark (intros, summaries).
+- **Mute** (#a39b92): quiet type on dark (meta rows, captions); passes AA on ink.
+
+### Named Rules
+**The One Signal Rule.** Ice is the only accent. It marks the signal (line, dot, live word, focus) and never becomes a second decoration colour. Deep ice and pine are fields, not accents.
+
+**The Warm Ink Rule.** The ground is #0d0c0c, a warm near-black. Don't drift toward blue-black slate or pure #000: the cold accent reads as a signal only because the ground stays warm.
+
+## Typography
+
+**Display Font:** Archivo variable (wght + wdth axes), self-hosted via next/font, with ui-sans-serif fallback
+**Body Font:** Archivo
+**Mono Font:** JetBrains Mono
+
+**Character:** One grotesque family stretched wide (wdth 104–108) for headings and kept at normal width for reading. The width axis is the expressive tool: the hero line swells in weight and width under the cursor.
+
+### Hierarchy
+- **Display** (560, clamp(2.9rem → 6rem), 0.98, wdth 106): hero statement. The hero h1 itself runs at clamp(2.5rem, 1rem + 4vw, 4.75rem) so the giant wordmark stays the focal element.
+- **Headline** (540, clamp(2.4rem → 5rem), 1, wdth 106): section headings ("What I build", "Selected work").
+- **Card title** (560, clamp(2.4rem → 4.75rem), 0.95, wdth 108): service card headings.
+- **Title** (540, clamp(1.75rem → 2.75rem), 1.05, wdth 104): project names.
+- **Lead** (430, clamp(1.45rem → 2.6rem), 1.22): the About statement and card sublines.
+- **Body** (400, clamp(1rem → 1.125rem), 1.6): paragraphs, capped at 38–44ch.
+- **Label** (400, 0.875rem): meta rows, chips, footer.
+- **Mono** (400, 0.8125rem, tabular numerals): code, the preloader counter, the gallery position counter, measured readouts.
+
+### Named Rules
+**The Measured Mono Rule.** Mono appears only where something is code, counted or measured. It is never a costume for "technical".
+
+**The Tracking Floor Rule.** Display tracking stops at -0.035em.
+
+## Layout
+
+A 12-column grid inside a `.shell` container (max 1680px, gutter clamp(1.25rem → 3rem)). Sections are separated by `--section-y` (clamp(6rem → 11rem)). Headings sit left on 7 columns with a short intro paragraph right-aligned on the remaining 5, which leaves a vertical gap the signal line travels through. The nav is fixed at 4.5rem.
+
+Desktop (≥1024px) adds the scroll mechanics: service cards stack (sticky with a 22px step), and the work gallery pins and travels horizontally. Below 1024px cards flow normally (they are taller than a phone screen) and the gallery becomes a vertical list.
+
+## Elevation & Depth
+
+Flat surfaces with tonal layering. Depth comes from motion and from colour fields rather than shadows: stacked cards recede by scaling (−4.5% per layer), tilting 4° and dimming under an ink overlay (up to 55%), never by darkening with CSS filters. Light is literal and small: the signal line's packets, a modest ice tint at the scroll head and the cursor's ivory light are drawn on canvas. Big blooming glows were tried and rejected by the user as too much. The browser and phone frames in demos and the work gallery are the only elements with a soft drop shadow.
+
+### Named Rules
+**The Recede Rule.** A covered layer recedes (scale + tilt + ink veil). Nothing floats on a shadow.
+
+## Shapes
+
+Cards and wells are 16px and 14px. Every control is a full pill (999px): CTAs, chips, the copy button, Safari's floating bar in the phone mock. Hairlines are 1px ivory at 10–15% opacity. The recurring silhouette is the dot: the ice period of the wordmark, the live-status dot, the end of the signal path.
+
+## Components
+
+### Buttons
+- **Shape:** full pill (999px).
+- **Primary:** ivory fill, ink text, 56px tall with 24px side padding (40px / 16px for the small nav size), Archivo medium, a trailing up-right arrow.
+- **Hover / Focus:** fill shifts to Signal Ice over 300ms; the label rolls letter by letter (RollText); on fine pointers the pill is lightly magnetic (strength 0.2, 0.35s follow, 0.6s return). Focus is a 2px accent outline offset 4px.
+- **Ink variant:** ink fill with ivory text, for use on ivory or ice fields.
+- **Text link:** medium-weight label with an arrow that nudges up-right on hover.
+
+### Chips
+- **Style:** pill, 1px border in the current text colour at 15–25% opacity, 0.8–0.875rem label, no fill. They list capabilities and project highlights and are not interactive.
+
+### Cards / Containers
+- **Corner Style:** 16px.
+- **Background:** one drenched brand field per service: ice (Motion), deep ice / cobalt (Full-stack), ivory (Websites), brand ink (Embedded) (with a 10% ivory hairline).
+- **Shadow Strategy:** none (see Elevation & Depth).
+- **Internal Padding:** clamp(1.25rem, 3vw, 3rem). Two columns on desktop (copy / live demo), stacked on mobile; both columns are `min-w-0` so code wells scroll inside them instead of widening the card.
+
+### Navigation
+- Fixed header; the wordmark at left, four links with letter-roll hover in the centre, a small ivory "Start a project" pill at right. It is transparent over the hero and gets an ink/92% backdrop after 40px; it hides on scroll down and returns on scroll up. On mobile it becomes a full-screen menu revealed with a clip-path wipe; Escape closes it.
+
+### Signal Lines (signature)
+A fixed full-viewport canvas behind content. Six braided strands (four on mobile) follow a Hermite spline through anchors: `[data-signal-origin]` (first rendered one wins: the top of the hero beside the headline on tablet/desktop, just under the CTAs on phones), `[data-signal="x"]` waypoints (x as a fraction of width, or a responsive `--signal-x` custom property; optional `data-signal-at` and `data-signal-spread`), `[data-signal-node]` (strands converge through it; the hero wordmark dot), and `[data-signal-end]` (the footer wordmark dot). Bursts of ice packets run down the strands (faster while scrolling); each burst through a node draws a thin ring and emits `signal.on("node")`, which makes the hero dot beat. The head carries only a small halo. Strands part around the cursor; clicks send a bright burst down the line. Place waypoints in gaps between columns so the line never crosses copy.
+
+### Hero backdrop (Work wall)
+`HeroBackdrop` (src/components/hero/HeroBackdrop.tsx) fills the hero behind the signal lines: the real client sites in six columns (four desktop captures, two phone captures) on a plane tilted rotateX(24°) rotateZ(−13°), drifting up and down at different speeds (80–115s loops), at 36% opacity under a radial mask that keeps them clearest between the intro copy and the wordmark and gone toward the headline. A fine SVG grain (7.5%) sits over it. The plane leans a few pixels away from the cursor; the wall sinks and fades as the hero scrolls away and pauses off-screen. Images are the small `/work/thumb/` captures (960w desktop, 360w phone). The user chose this from five hero options (2026-12-06) and loves it; keep it.
+
+### Cursor
+A reticle (src/components/motion/Cursor.tsx), only on fine pointers without reduced motion. A 5px dot sits exactly on the pointer inside four L-shaped corner brackets (20px box at rest) that open up with speed. Over a link or button smaller than 560×220 the brackets lock onto its edges (7px out), keep tracking it while it moves or the page scrolls, and tighten when pressed. `data-cursor="Visit"` / `"Write"` on large areas frames a small ice mono label instead; `data-cursor="hide"` steps it aside. Dot and brackets use difference blending, so each piece is its own fixed element (the wrapper has no z-index). The user found the old dot-and-ring "regular everywhere" (2026-12-06).
+
+### Footer
+Where the signal ends. A hairline, then a plain index: the studio line with the live "Taking on freelance projects" status, then Index (section links), Sites (every client site, linking out) and Contact (email, socials). Desktop is a 12-column row with an empty column after the studio line that the signal line drops through; below 1024px the index stacks (three columns on tablet, two on phones) and the line runs down the right margin instead. Then the full-width wordmark filling from outline to solid, and a last row with the copyright and "Back to top". No taglines or "built with" lines; the previous footer read as AI slop to the user.
+
+### Wordmark
+The outlined Outfit vectors from the brand package: six letters plus an ice dot, each its own group so they can rise, drift and lift. Solid ivory in the hero (its dot is a signal node and beats as packets pass). In the footer it starts as an ivory/30 outline and fills solid from the baseline up over the last stretch of scroll, with a 1px ice scan line riding the fill edge; its dot is the signal's end.
+
+### Shader surfaces
+Raw WebGL1 full-quad shaders. Work screenshots ripple and zoom under the cursor and split RGB only while the page is scrolling; the contact field is a slow fbm contour map in ink/pine-deep with ice iso-lines. Shader colours are passed as token names (`uC: "--color-accent"`). The plain `<img>` always sits underneath as the fallback.
+
+### Service demos
+Each card's right column is a live demo, sized in container units so it scales with the card and pauses off-screen (IntersectionObserver).
+- **Motion → KineticDemo:** "motion" stacked in five rows, solid and outlined alternately. A diagonal wave runs through Archivo's wght (180–900) and wdth (66–125) axes per letter; near the cursor the letters swell to full weight and width.
+- **Full-stack → RoundTripDemo:** one change, all the way down. An ivory orders screen (four orders with Albanian names, items, totals and status pills), the API call written on the wire below it, and the Postgres `orders` table in an ink well with the SQL that ran. Clicking a status (or "New order") updates the screen optimistically, sends an ice packet down the wire, flashes the changed cell when it lands (updated_at is the visitor's real clock), and an ivory packet brings the `200 OK` / `201 Created` back up. Inserts push the oldest row out of the "latest 4" view in both panes. It plays itself while visible and untouched; pointer or focus inside pauses it.
+- **Websites → BrowserDemo:** a space-black `LaptopMock` (MacBook Pro 14) with a `PhoneMock` standing in front of its right corner, both in Safari, wiping through real client sites (laptop first, then phone) while the new host decodes in the address field.
+- **Embedded → CarrierDemo:** "devart." sent the way a radio sends it. Each character's ASCII bits are BPSK-modulated on a canvas carrier (a 1 flips the phase, the envelope dips at each flip), scrolling past an ice "now" line; the bit on air is lit in the mono row below and the character being sent lights up in the word above. The cursor adds interference.
+
+### Laptop mock
+`LaptopMock` (src/components/ui/LaptopMock.tsx) is a 14-inch MacBook Pro in space black, straight on: thin black-glass bezels with a deeper chin, the notch in a 32 pt menu bar (Safari's menus, battery, wi-fi, "Tue 9:41"), Safari's toolbar tinted to the page (traffic lights, sidebar, back/forward, centred address field with reload, share/new tab/tabs), the page, then the hinge and the base's front edge with its thumb scoop. The lid is 88% of the base's width. Units: `pt(n)` = n points of the 1512 pt display, in container units. Screens come from `laptopScreen(project)` (the `/work/<slug>.jpg` 16:10 capture, cropped from the bottom to the 1512×898 pt web area) and reuse the phone's `bar`/`tone`. Layers are `[data-laptop-screen]`, hosts `[data-laptop-url]`. Every screen layer (laptop and phone) is filled with its `bar` colour, so a capture that hasn't loaded yet never shows the layer underneath.
+
+### Phone mock
+`PhoneMock` (src/components/ui/PhoneMock.tsx) is a Pro Max-class iPhone: titanium band, uniform black bezel, Dynamic Island (126×37 pt), side buttons, a 9:41 status bar tinted to the page's top colour, the page itself, the iOS 26 floating Safari bar (back, address capsule with host and reload, more) in light or dark glass, and the home indicator. Every measure is in container units (`pt(n)` = n points of the 440 pt screen), so it stays crisp at any width. Screens come from `phoneScreen(project)` in src/content/projects.ts: `/work/<slug>-m.jpg` captured at 440×897 pt @2x with an iPhone Safari user agent, plus `bar` and `tone`. Several screens stack (first on top) so a parent can wipe between them through `[data-phone-screen]`. It appears at the bottom right of each work-gallery image (desktop) and in the Websites demo.
+
+### Preloader handoff
+The preloader wordmark FLIPs onto the hero wordmark's rect. Two rules keep that landing still: `html { scrollbar-gutter: stable }`, so the scrollbar appearing when scrolling unlocks doesn't narrow the page by its width, and the stopped-Lenis rule uses `overflow: hidden`, not `clip` (clip drops the reserved gutter). The moving mark has no `will-change`, so it isn't rasterised soft at its start size.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** keep ice to the signal: packets, dots, the live word, focus and hover.
+- **Do** keep the signal's light small (packets and a modest head tint), never a large bloom.
+- **Do** keep the cursor immediate: the dot is set straight to the pointer each move; only the corner brackets trail (0.15–0.21s, staggered per corner).
+- **Do** set all type in Archivo and use the wdth axis for emphasis (104–108 on headings).
+- **Do** start reveals with expo-out (cubic-bezier(0.16, 1, 0.3, 1)) behind line masks, and swap changing words with the hex scramble.
+- **Do** build technical-looking demos from real data and the brand's own material (the carrier demo transmits the actual ASCII bits of "devart.").
+- **Do** honour reduced motion: skip the preloader, keep native scroll, drop scrubbed and shader motion.
+
+### Don't:
+- **Don't** use the devart. brand symbol anywhere. The wordmark text is the whole identity.
+- **Don't** typeset "devart." in a font. Always use the Wordmark component.
+- **Don't** name the day-job employer or show its logo.
+- **Don't** add eyebrows or kickers above headings, or numbered section labels. The gallery's position counter is the one counter, because it tracks the scrub.
+- **Don't** add drop shadows to cards or dim them with CSS filters. Use the recede treatment.
+- **Don't** introduce a second accent colour.
+- **Don't** build dashboard-widget demos: plotted curves on axes, constellation scatter plots, stat readouts in boxes. The user rejected the easing graph and the 16-QAM plot as AI slop. Demos are type, real signal or real screenshots.
+- **Don't** draw a generic phone or a browser window floating on its own. Device frames are `LaptopMock` (MacBook Pro) and `PhoneMock` (Pro Max-class iPhone), both in Safari and fed real captures; the user rejected the plain browser frame with a phone overlapping it.

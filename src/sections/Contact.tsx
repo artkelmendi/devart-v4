@@ -1,0 +1,81 @@
+"use client";
+
+import { useState } from "react";
+import { ShaderCanvas } from "@/components/motion/ShaderCanvas";
+import { TextReveal } from "@/components/motion/TextReveal";
+import { Magnetic } from "@/components/motion/Magnetic";
+import { RollText } from "@/components/motion/RollText";
+import { Copy, Check, ArrowUpRight } from "@/components/ui/icons";
+import { FIELD_FRAG } from "@/shaders/field";
+import { site } from "@/content/site";
+
+// colours come straight from the CSS tokens (see lib/palette.ts)
+const FIELD_UNIFORMS = {
+  uA: "--color-ink",
+  uB: "--color-pine-deep",
+  uC: "--color-accent",
+} as const;
+
+export function Contact() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(site.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.location.href = `mailto:${site.email}`;
+    }
+  };
+
+  return (
+    <section id="contact" className="relative z-10 overflow-hidden" data-signal="0.5" data-signal-at="0.15">
+      <div className="absolute inset-0" data-no-pulse="">
+        <ShaderCanvas fragment={FIELD_FRAG} uniforms={FIELD_UNIFORMS} dprCap={1} />
+      </div>
+      <div className="shell relative flex min-h-[100svh] flex-col justify-center gap-[clamp(2.5rem,6vh,4.5rem)] py-[var(--section-y)]">
+        <TextReveal as="h2" by="lines" className="type-display max-w-[13ch]">
+          Let’s make something that moves.
+        </TextReveal>
+        <TextReveal as="p" className="type-lead max-w-[30ch] text-stone" delay={0.15}>
+          Tell me about your project: motion, a product, or a website for your business.
+        </TextReveal>
+
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Magnetic strength={0.12}>
+              <a
+                href={`mailto:${site.email}`}
+                data-cursor="Write"
+                className="roll-host group inline-flex items-center gap-4 border-b border-ivory/30 pb-2 font-[520] tracking-[-0.03em] transition-colors hover:border-accent hover:text-accent"
+                style={{ fontSize: "clamp(1.6rem, 0.8rem + 3.4vw, 4rem)", fontVariationSettings: '"wdth" 104' }}
+              >
+                <RollText text={site.email} />
+                <ArrowUpRight className="size-[0.6em] transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1" />
+              </a>
+            </Magnetic>
+            <button
+              type="button"
+              onClick={copy}
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-ivory/25 px-4 text-[0.9rem] text-stone transition-colors hover:border-ivory hover:text-ivory"
+              aria-live="polite"
+            >
+              {copied ? <Check className="size-4 text-accent" /> : <Copy className="size-4" />}
+              {copied ? "Copied" : "Copy email"}
+            </button>
+          </div>
+          <ul className="flex flex-wrap gap-x-8 gap-y-2 text-stone">
+            {site.socials.map((s) => (
+              <li key={s.href}>
+                <a href={s.href} target="_blank" rel="noreferrer" className="roll-host inline-flex items-center gap-1.5 hover:text-ivory">
+                  <RollText text={s.label} />
+                  <ArrowUpRight className="size-4" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}

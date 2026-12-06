@@ -1,0 +1,109 @@
+import { asset } from "@/lib/asset";
+import type { PhoneScreen } from "@/components/ui/PhoneMock";
+
+/**
+ * Selected work. Screenshots live in /public/work (captured from the live sites on 2026-12-06).
+ * Add a project: drop `<slug>.jpg` (1440×900 @1.5x) and `<slug>-m.jpg` in /public/work and add an entry.
+ * `<slug>-m.jpg` is the Safari web area of an iPhone Pro Max: 440×897 pt @2x (the 59 pt status bar
+ * is drawn by <PhoneMock/>), captured with an iPhone Safari user agent.
+ */
+export type Project = {
+  slug: string;
+  name: string;
+  client: string;
+  summary: string;
+  tags: string[];
+  url: string;
+  domain: string;
+  /** phone mock chrome: status-bar colour (the page's top colour) and whether the page is light or dark */
+  phone: { bar: string; tone: "light" | "dark" };
+};
+
+export const projects: Project[] = [
+  {
+    slug: "ecoclean",
+    name: "Eco Clean",
+    client: "Industrial laundry, Kosovo",
+    summary: "A cinematic site for a textile-care company: drum-video hero, sticky service stories and a wipe-to-clean canvas.",
+    tags: ["Next.js", "GSAP", "Video"],
+    url: "https://ecc-ks.com/",
+    domain: "ecc-ks.com",
+    phone: { bar: "#2c3544", tone: "dark" },
+  },
+  {
+    slug: "baulipa",
+    name: "Baulipa",
+    client: "Pool builder & pool shop",
+    summary: "Pool construction and a pool shop on one site: six pool styles, a four-step approach, a shop with a bag and a light/dark switch.",
+    tags: ["Brand site", "Shop", "Light/dark"],
+    url: "https://artkelmendi.github.io/baulipa/",
+    domain: "baulipa",
+    phone: { bar: "#e3f2ef", tone: "light" },
+  },
+  {
+    slug: "curri",
+    name: "Curri Architects",
+    client: "Architecture practice, Peja",
+    summary: "Portfolio for an independent architect, bilingual SQ/EN with a light/dark switch and a project archive.",
+    tags: ["Next.js", "Bilingual", "Theming"],
+    url: "https://curriarch.com/",
+    domain: "curriarch.com",
+    phone: { bar: "#0b0b0b", tone: "dark" },
+  },
+  {
+    slug: "aureberries",
+    name: "Aure Berries",
+    client: "Blueberry farm, Pejë",
+    summary: "Export-focused one-pager for a blueberry farm, with a custom wordmark and berries you can drop anywhere on the page.",
+    tags: ["HTML", "GSAP", "Physics"],
+    url: "https://artkelmendi.github.io/blueberries/", // TODO: switch back to http://aureberries.com/ once its DNS stops serving a GitHub Pages 404
+    domain: "aureberries.com",
+    phone: { bar: "#13111f", tone: "dark" },
+  },
+  {
+    slug: "gphotel",
+    name: "Great Prosperity",
+    client: "Hotel supplies",
+    summary: "An editorial catalogue for hotel furniture, lighting and essentials, built around room-by-room collections.",
+    tags: ["Catalogue", "Editorial", "Responsive"],
+    url: "https://gphotelsupplies.com/",
+    domain: "gphotelsupplies.com",
+    phone: { bar: "#eef3f7", tone: "light" },
+  },
+  {
+    slug: "ziposhop",
+    name: "ZIPO Mobil Shop",
+    client: "Phones & e-mobility, Pejë",
+    summary: "Albanian-first storefront for phones, e-scooters and electric bikes, with category browsing and search.",
+    tags: ["E-commerce", "Albanian", "Search"],
+    url: "https://artkelmendi.github.io/ziposhop/",
+    domain: "ziposhop",
+    phone: { bar: "#ffffff", tone: "light" },
+  },
+  {
+    slug: "wolfshop",
+    name: "Wolf Shop",
+    client: "Menswear store",
+    summary: "A storefront with bag, wishlist and dark mode, where orders are confirmed over Instagram.",
+    tags: ["Storefront", "Dark mode", "Wishlist"],
+    url: "https://wolfshop.style/",
+    domain: "wolfshop.style",
+    phone: { bar: "#fafbf9", tone: "light" },
+  },
+];
+
+/** The phone-mock screen for a project: its Safari capture, host and status-bar tint. */
+export function phoneScreen(p: Project): PhoneScreen {
+  return {
+    src: asset(`/work/${p.slug}-m.jpg`),
+    url: new URL(p.url).hostname.replace(/^www\./, ""),
+    bar: p.phone.bar,
+    tone: p.phone.tone,
+    alt: `${p.name} website on a phone`,
+  };
+}
+
+/** The project's desktop capture as a laptop screen (Safari toolbar tinted like the phone's status bar). */
+export function laptopScreen(p: Project): PhoneScreen {
+  return { ...phoneScreen(p), src: asset(`/work/${p.slug}.jpg`), alt: `${p.name} website on a laptop` };
+}

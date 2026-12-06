@@ -1,0 +1,83 @@
+"use client";
+
+import type { AnchorHTMLAttributes, ReactNode } from "react";
+import { RollText } from "@/components/motion/RollText";
+import { Magnetic } from "@/components/motion/Magnetic";
+import { scrollToTarget } from "@/lib/scroll";
+import { ArrowUpRight } from "@/components/ui/icons";
+
+type Variant = "solid" | "outline" | "ink";
+
+const variants: Record<Variant, string> = {
+  solid: "bg-ivory text-ink hover:bg-accent",
+  outline: "border border-current/30 text-current hover:border-current",
+  ink: "bg-ink text-ivory hover:bg-ink-2",
+};
+
+/**
+ * Primary pill action. Rolls its label on hover, is magnetic, and smooth-scrolls hash links.
+ */
+export function PillLink({
+  href,
+  label,
+  variant = "solid",
+  size = "md",
+  icon = <ArrowUpRight className="size-[1.05em]" />,
+  magnetic = true,
+  className = "",
+  ...rest
+}: {
+  href: string;
+  label: string;
+  variant?: Variant;
+  size?: "sm" | "md";
+  icon?: ReactNode;
+  magnetic?: boolean;
+} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
+  const pad = size === "sm" ? "h-10 px-4 text-[0.9rem] gap-2" : "h-14 px-6 text-base gap-3";
+  const link = (
+    <a
+      href={href}
+      onClick={(e) => {
+        if (href.startsWith("#")) {
+          e.preventDefault();
+          scrollToTarget(href);
+        }
+      }}
+      className={`roll-host inline-flex items-center rounded-full font-medium tracking-[-0.01em] transition-colors duration-300 ${pad} ${variants[variant]} ${className}`}
+      {...rest}
+    >
+      <RollText text={label} />
+      {icon}
+    </a>
+  );
+  return magnetic ? <Magnetic>{link}</Magnetic> : link;
+}
+
+/** Quiet text link with roll + arrow. */
+export function TextLink({
+  href,
+  label,
+  icon = <ArrowUpRight className="size-[1.05em]" />,
+  className = "",
+  ...rest
+}: { href: string; label: string; icon?: ReactNode } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
+  return (
+    <a
+      href={href}
+      onClick={(e) => {
+        if (href.startsWith("#")) {
+          e.preventDefault();
+          scrollToTarget(href);
+        }
+      }}
+      className={`roll-host group inline-flex items-center gap-2 font-medium ${className}`}
+      {...rest}
+    >
+      <RollText text={label} />
+      <span className="transition-transform duration-500 ease-[var(--ease-expo)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+        {icon}
+      </span>
+    </a>
+  );
+}

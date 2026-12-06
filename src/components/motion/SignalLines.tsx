@@ -1,0 +1,441 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
+import { scroll } from "@/lib/scroll";
+import { intro } from "@/lib/intro";
+import { signal } from "@/lib/signal";
+import { tokenChannels } from "@/lib/palette";
+
+/**
+ * The page's backbone: a braid of signal strands that starts in the hero, threads through
+ * the wordmark's dot, winds behind every section and ends in the footer wordmark's dot.
+ * Strands are drawn down to a "head" that follows the scroll. Packets of light run along
+ * them (faster while you scroll); each burst that passes a node makes it ring.
+ * The cursor parts and lights the strands; a click sends a burst down the line.
+ *
+ * Steer it from markup, no code changes needed:
+ *   data-signal-origin             start point (first rendered one wins, so responsive
+ *                                  markers can be hidden with display classes)
+ *   data-signal="0.8"              waypoint: the line passes x = 80% of the viewport width…
+ *   data-signal-at="0.3"           …at 30% down the element (default 0.5)
+ *   style="--signal-x: 0.6"        responsive x for a waypoint (overrides data-signal)
+ *   data-signal-spread="60"        braid width in px around a waypoint or origin
+ *   data-signal-node               strands converge through this element and it rings
+ *                                  when packets pass (see lib/signal.ts)
+ *   data-signal-end                end point (centre of the element)
+ */
+
+type Anchor = { x: number; y: number; spread: number; m: number; node?: Element; r?: number };
+
+const IVORY = "245,241,234";
+
+/** frame-rate independent version of `v += (target - v) * rate` (rate tuned at 60 fps) */
+const follow = (rate: number, dt: number) => 1 - Math.pow(1 - rate, dt * 60);
+const smooth = (v: number) => v * v * (3 - 2 * v);
+
+export function SignalLines({ strands = 6 }: { strands?: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current!;
+    const ctx = canvas.getContext("2d")!;
+    const reduce = prefersReducedMotion();
+    const mobile = window.matchMedia("(max-width: 767px)").matches;
+    const N = mobile ? Math.max(3, strands - 2) : strands;
+    const ACCENT = tokenChannels("--color-accent", "#c88e9c");
+
+    let W = 0;
+    let H = 0;
+    let dpr = 1;
+    let pts: Anchor[] = [];
+    let ready = false;
+    let grow = 0; // 0..1 after the intro
+    let head = 0; // doc-space y of the head (smoothed)
+    let time = 0;
+    let flow = 0; // packet travel, px
+    let lastBeat = -10;
+    const mouse = { x: -1e4, y: -1e4, sx: -1e4, sy: -1e4, on: 0, speed: 0 };
+    const bursts: { y: number; life: number }[] = [];
+    const rings: { x: number; y: number; r: number; life: number }[] = [];
+
+    /* ---------------------------- geometry ---------------------------- */
+    const docY = (r: DOMRect, at = 0.5) => r.top + window.scrollY + r.height * at;
+    const rendered = (el: Element) => el.getClientRects().length > 0;
+    const centre = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: docY(r), r: Math.max(r.width, r.height) / 2 };
+    };
+
+    function measure() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      const defSpread = mobile ? 26 : 46;
+
+      const origin = Array.from(document.querySelectorAll<HTMLElement>("[data-signal-origin]")).find(rendered);
+      if (!origin) {
+        pts = [];
+        ready = false;
+        return;
+      }
+      const o = centre(origin);
+      const first: Anchor = { x: o.x, y: o.y, spread: parseFloat(origin.dataset.signalSpread || "10"), m: 0 };
+
+      const raw: Anchor[] = [];
+      document.querySelectorAll<HTMLElement>("[data-signal]").forEach((el) => {
+        if (!rendered(el)) return;
+        const r = el.getBoundingClientRect();
+        const cssX = parseFloat(getComputedStyle(el).getPropertyValue("--signal-x"));
+        raw.push({
+          x: (Number.isFinite(cssX) ? cssX : parseFloat(el.dataset.signal || "0.5")) * W,
+          y: docY(r, parseFloat(el.dataset.signalAt || "0.5")),
+          spread: parseFloat(el.dataset.signalSpread || String(defSpread)),
+          m: 0,
+        });
+      });
+      document.querySelectorAll("[data-signal-node]").forEach((el) => {
+        if (!rendered(el)) return;
+        const c = centre(el);
+        raw.push({ x: c.x, y: c.y, spread: 0, m: 0, node: el, r: c.r });
+      });
+      const end = document.querySelector("[data-signal-end]");
+      if (end && rendered(end)) {
+        const c = centre(end);
+        raw.push({ x: c.x, y: c.y, spread: 0, m: 0, r: c.r });
+      }
+
+      // strictly increasing in y; anything above the origin is dropped
+      raw.sort((a, b) => a.y - b.y);
+      pts = [first];
+      for (const a of raw) {
+        const last = pts[pts.length - 1];
+        if (a.y > last.y + 70) pts.push(a);
+        else if (a.node && pts.length > 1 && !last.node) pts[pts.length - 1] = a; // nodes win over waypoints
+      }
+      // Catmull-Rom style tangents of x(y); vertical through origin, nodes and end
+      for (let k = 0; k < pts.length; k++) {
+        const p0 = pts[Math.max(0, k - 1)];
+        const p1 = pts[Math.min(pts.length - 1, k + 1)];
+        pts[k].m = p1.y === p0.y ? 0 : ((p1.x - p0.x) / (p1.y - p0.y)) * 0.9;
+        if (k === 0 || k === pts.length - 1 || pts[k].node) pts[k].m = 0;
+      }
+      ready = pts.length > 1;
+    }
+
+    function seg(y: number) {
+      let k = 0;
+      while (k < pts.length - 2 && y > pts[k + 1].y) k++;
+      return k;
+    }
+    function xAt(y: number) {
+      const k = seg(y);
+      const a = pts[k];
+      const b = pts[k + 1];
+      const h = b.y - a.y;
+      const t = Math.min(1, Math.max(0, (y - a.y) / h));
+      const t2 = t * t;
+      const t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * a.x + (t3 - 2 * t2 + t) * h * a.m + (-2 * t3 + 3 * t2) * b.x + (t3 - t2) * h * b.m;
+    }
+    function spreadAt(y: number) {
+      const k = seg(y);
+      const a = pts[k];
+      const b = pts[k + 1];
+      const t = smooth(Math.min(1, Math.max(0, (y - a.y) / (b.y - a.y))));
+      return a.spread + (b.spread - a.spread) * t;
+    }
+
+    /* ------------------------------ draw ------------------------------ */
+    const phases = Array.from({ length: N }, (_, i) => (i / N) * Math.PI * 2 * 0.85);
+    const amps = Array.from({ length: N }, (_, i) => 0.55 + 0.45 * Math.sin(i * 2.3 + 1));
+    const GAP = mobile ? 780 : 980; // doc px between packet bursts
+    const LAG = 26; // px between strands inside a burst
+    const PACKET = mobile ? 34 : 46; // packet length
+
+    // per-frame state used by pointAt()
+    let mx = 0;
+    let my = 0;
+    let push = 0;
+    let R = 0;
+    let vel = 0;
+
+    /** doc-space point of strand i at height y (braid + ripple + cursor push) */
+    function pointAt(i: number, yy: number): [number, number] {
+      const cx = xAt(yy);
+      const dxdy = (xAt(yy + 2) - xAt(yy - 2)) / 4;
+      const inv = 1 / Math.sqrt(1 + dxdy * dxdy);
+      const near = Math.exp(-Math.pow((yy - head) / 420, 2));
+      const ripple = reduce ? 0 : (1 + vel * 0.3) * near * Math.sin(yy * 0.05 - time * 3.2 + i * 0.9);
+      const off = spreadAt(yy) * amps[i] * Math.sin(yy * 0.0036 + phases[i] + time * 0.5) + ripple;
+      let px = cx + inv * off;
+      let py = yy - dxdy * inv * off;
+      if (R && mouse.on > 0.01) {
+        const ddx = px - mx;
+        const ddy = py - my;
+        const d = Math.hypot(ddx, ddy);
+        if (d < R && d > 0.001) {
+          const f = Math.pow(1 - d / R, 2) * push;
+          px += (ddx / d) * f;
+          py += (ddy / d) * f * 0.45;
+        }
+      }
+      return [px, py];
+    }
+
+    function packet(i: number, y: number, len: number, alpha: number, width: number, sy: number, start: number) {
+      const tailY = Math.max(start, y - len);
+      if (y - tailY < 4) return;
+      const p = new Path2D();
+      let tx = 0;
+      let ty = 0;
+      let hx = 0;
+      let hy = 0;
+      for (let yy = tailY, n = 0; ; yy += 6, n++) {
+        const c = Math.min(yy, y);
+        const [px, py] = pointAt(i, c);
+        if (n === 0) {
+          p.moveTo(px, py - sy);
+          tx = px;
+          ty = py - sy;
+        } else p.lineTo(px, py - sy);
+        hx = px;
+        hy = py - sy;
+        if (c === y) break;
+      }
+      const g = ctx.createLinearGradient(tx, ty, hx, hy);
+      g.addColorStop(0, `rgba(${ACCENT},0)`);
+      g.addColorStop(1, `rgba(${ACCENT},${alpha})`);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = width;
+      ctx.stroke(p);
+      ctx.fillStyle = `rgba(${IVORY},${alpha * 0.9})`;
+      ctx.beginPath();
+      ctx.arc(hx, hy, width * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function frame(_t: number, deltaMs: number) {
+      if (!ready) return;
+      const dt = Math.min(deltaMs, 50) / 1000;
+      if (!reduce) time += dt;
+      const sy = scroll.y;
+      vel = Math.min(Math.abs(scroll.velocity), 60);
+
+      const start = pts[0].y;
+      const end = pts[pts.length - 1].y;
+      const firstNode = pts.find((p) => p.node);
+
+      // the head follows the viewport; it always reaches the hero node, and near the
+      // bottom of the page it speeds up so it lands in the footer dot
+      const maxScroll = document.documentElement.scrollHeight - H;
+      const tail = Math.min(1, Math.max(0, (sy - (maxScroll - H * 0.7)) / (H * 0.7)));
+      let target = sy + H * (0.64 + 0.4 * tail);
+      if (firstNode) target = Math.max(target, firstNode.y + 70);
+      target = Math.min(end, Math.max(start, target));
+      head += (target - head) * (reduce ? 1 : follow(0.075, dt));
+      if (grow < 0.02) head = start;
+
+      // cursor smoothing
+      mouse.sx += (mouse.x - mouse.sx) * follow(0.22, dt);
+      mouse.sy += (mouse.y - mouse.sy) * follow(0.22, dt);
+      mouse.speed *= Math.pow(0.9, dt * 60);
+      mx = mouse.sx;
+      my = mouse.sy + sy;
+      R = mobile ? 0 : 200;
+      push = (28 + Math.min(mouse.speed, 40) * 1.1) * mouse.on;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const top = Math.max(start, sy - 40);
+      const bottom = Math.min(head, sy + H + 40, end);
+      if (bottom <= top) return;
+
+      const step = mobile ? 8 : 6;
+      const paths: Path2D[] = [];
+      for (let i = 0; i < N; i++) {
+        const p = new Path2D();
+        let first = true;
+        for (let y = top; ; y += step) {
+          const yy = Math.min(y, bottom);
+          const [px, py] = pointAt(i, yy);
+          if (first) {
+            p.moveTo(px, py - sy);
+            first = false;
+          } else p.lineTo(px, py - sy);
+          if (yy === bottom) break;
+        }
+        paths.push(p);
+      }
+
+      // 1. quiet base strands
+      ctx.globalCompositeOperation = "source-over";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(${IVORY},${0.12 * grow})`;
+      for (const p of paths) ctx.stroke(p);
+
+      ctx.globalCompositeOperation = "lighter";
+      const hx = xAt(Math.min(head, end));
+      const hy = head - sy;
+
+      // 2. a soft accent tint where the head is (kept small on purpose)
+      const tint = ctx.createRadialGradient(hx, hy, 0, hx, hy, mobile ? 180 : 260);
+      tint.addColorStop(0, `rgba(${ACCENT},${0.42 * grow})`);
+      tint.addColorStop(1, `rgba(${ACCENT},0)`);
+      ctx.strokeStyle = tint;
+      ctx.lineWidth = 1.1;
+      for (const p of paths) ctx.stroke(p);
+
+      // 3. cursor light
+      if (mouse.on > 0.01 && R) {
+        const cg = ctx.createRadialGradient(mx, my - sy, 0, mx, my - sy, R * 1.1);
+        cg.addColorStop(0, `rgba(${IVORY},${0.42 * mouse.on})`);
+        cg.addColorStop(1, `rgba(${IVORY},0)`);
+        ctx.strokeStyle = cg;
+        ctx.lineWidth = 1.1;
+        for (const p of paths) ctx.stroke(p);
+      }
+
+      // 4. packets: bursts of light that run down the strands, faster while scrolling
+      if (!reduce) {
+        const prevFlow = flow;
+        flow += dt * (150 + vel * 9);
+        const limit = Math.min(head, bottom);
+        for (let i = 0; i < N; i++) {
+          const lag = i * LAG;
+          for (let y = start + ((flow - lag) % GAP + GAP) % GAP; y <= limit + PACKET; y += GAP) {
+            if (y < top || y > limit) continue;
+            const fade = Math.min(1, (head - y) / 140) * Math.min(1, (y - start) / 120);
+            packet(i, y, PACKET, 0.85 * grow * fade, 1.5, sy, start);
+          }
+        }
+        // a burst crossing the first node makes it ring (and tells the page, see lib/signal)
+        if (firstNode?.node && head > firstNode.y) {
+          const mid = ((N - 1) / 2) * LAG;
+          const rel = (v: number) => (((firstNode.y - start - (v - mid)) % GAP) + GAP) % GAP;
+          const onScreen = firstNode.y - sy > -60 && firstNode.y - sy < H + 60;
+          if (rel(flow) > rel(prevFlow) && onScreen && time - lastBeat > 0.6) {
+            lastBeat = time;
+            rings.push({ x: firstNode.x, y: firstNode.y, r: firstNode.r ?? 10, life: 1 });
+            signal.emit("node", { el: firstNode.node, x: firstNode.x, y: firstNode.y });
+          }
+        }
+      }
+
+      // 5. click bursts: a fast, brighter packet on every strand
+      for (let k = bursts.length - 1; k >= 0; k--) {
+        const b = bursts[k];
+        b.y += dt * 1100;
+        b.life -= dt * 0.6;
+        if (b.life <= 0 || b.y > Math.min(head, end)) {
+          bursts.splice(k, 1);
+          continue;
+        }
+        if (b.y < top || b.y > bottom) continue;
+        for (let i = 0; i < N; i++) packet(i, b.y - i * 10, PACKET * 1.8, b.life, 1.8, sy, start);
+      }
+
+      // 6. rings on nodes
+      ctx.lineWidth = 1;
+      for (let k = rings.length - 1; k >= 0; k--) {
+        const r = rings[k];
+        r.life -= dt * 0.9;
+        if (r.life <= 0) {
+          rings.splice(k, 1);
+          continue;
+        }
+        const e = 1 - r.life;
+        ctx.strokeStyle = `rgba(${ACCENT},${0.55 * r.life * r.life})`;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y - sy, r.r + 6 + e * 54, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 7. the head: small halo + bright core, or once delivered, a soft breath on the end dot
+      if (head >= end - 4) {
+        const ex = pts[pts.length - 1].x;
+        const ey = end - sy;
+        const breath = 0.7 + 0.3 * Math.sin(time * 2.2);
+        const eg = ctx.createRadialGradient(ex, ey, 0, ex, ey, 120);
+        eg.addColorStop(0, `rgba(${ACCENT},${0.22 * breath})`);
+        eg.addColorStop(1, `rgba(${ACCENT},0)`);
+        ctx.fillStyle = eg;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 120, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const rr = mobile ? 34 : 46;
+        const orb = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr);
+        orb.addColorStop(0, `rgba(${ACCENT},${0.2 * grow})`);
+        orb.addColorStop(1, `rgba(${ACCENT},0)`);
+        ctx.fillStyle = orb;
+        ctx.beginPath();
+        ctx.arc(hx, hy, rr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(${IVORY},${0.9 * grow})`;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 2 + Math.sin(time * 3) * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    /* ----------------------------- events ----------------------------- */
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      mouse.speed = Math.max(mouse.speed, Math.hypot(e.movementX, e.movementY));
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      if (mouse.sx < -1e3) {
+        mouse.sx = e.clientX;
+        mouse.sy = e.clientY;
+      }
+      gsap.to(mouse, { on: 1, duration: 0.4, overwrite: "auto" });
+    };
+    const onLeave = () => gsap.to(mouse, { on: 0, duration: 0.6, overwrite: "auto" });
+    const onDown = (e: PointerEvent) => {
+      if (reduce || !ready) return;
+      if ((e.target as HTMLElement).closest("a,button,input,textarea,[data-no-pulse]")) return;
+      const y = e.clientY + scroll.y;
+      if (y < pts[0].y || y > head) return;
+      if (bursts.length > 3) bursts.shift();
+      bursts.push({ y, life: 1 });
+    };
+
+    let roTimer = 0;
+    const ro = new ResizeObserver(() => {
+      window.clearTimeout(roTimer);
+      roTimer = window.setTimeout(measure, 120);
+    });
+    ro.observe(document.body);
+    ScrollTrigger.addEventListener("refresh", measure);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    gsap.ticker.add(frame);
+
+    const offIntro = intro.on("done", () => {
+      measure();
+      head = pts[0]?.y ?? 0;
+      gsap.to({ v: 0 }, { v: 1, duration: reduce ? 0 : 1.2, delay: reduce ? 0 : 0.15, ease: "power2.out", onUpdate() { grow = this.targets()[0].v; } });
+    });
+
+    return () => {
+      offIntro();
+      ro.disconnect();
+      window.clearTimeout(roTimer);
+      ScrollTrigger.removeEventListener("refresh", measure);
+      window.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("pointerdown", onDown);
+      gsap.ticker.remove(frame);
+    };
+  }, [strands]);
+
+  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 h-full w-full" />;
+}

@@ -1,26 +1,171 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   devart. design tokens — change colours/type here, everything follows.
+   ------------------------------------------------------------------ */
+@theme {
+  --color-ink: #0d0c0c;        /* page ground */
+  --color-ink-2: #171717;      /* brand ink, raised surfaces */
+  --color-ink-3: #232121;      /* hairlines on dark, wells */
+  --color-ivory: #f5f1ea;      /* primary type */
+  --color-stone: #d9d2c9;      /* secondary type on dark */
+  --color-mute: #a39b92;       /* quiet type on dark (AA on ink) */
+  --color-accent: #8fb8ff;     /* signal / accent (ice). Change it here: CSS, canvas and shaders all follow */
+  --color-accent-deep: #2451a2; /* accent text on light fields */
+  --color-pine: #34483f;       /* deep secondary field */
+  --color-pine-deep: #1c2823;
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --gutter: clamp(1.25rem, 0.6rem + 2.6vw, 3rem);
+  --section-y: clamp(6rem, 3rem + 9vw, 11rem);
+  --nav-h: 4.5rem;
+
+  /* fluid type scale */
+  --step-display: clamp(2.9rem, 1.4rem + 5.4vw, 6rem);
+  --step-h2: clamp(2.4rem, 1.2rem + 4vw, 5rem);
+  --step-h3: clamp(1.75rem, 1.1rem + 1.9vw, 2.75rem);
+  --step-lead: clamp(1.45rem, 0.95rem + 1.7vw, 2.6rem);
+  --step-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --step-small: 0.875rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ------------------------------ base ------------------------------ */
+html {
+  background: var(--color-ink);
+  color: var(--color-ivory);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scrollbar-color: var(--color-accent) var(--color-ink);
+  scrollbar-width: thin;
+  /* keep the scrollbar's space reserved while the intro locks scrolling; otherwise the page
+     narrows the moment the intro ends and the hero wordmark jumps under the handoff */
+  scrollbar-gutter: stable;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--step-body);
+  line-height: 1.6;
+  font-variation-settings: "wdth" 100;
+  caret-color: var(--color-accent);
+  overflow-x: clip;
 }
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--color-ink); }
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink-3);
+  border: 3px solid var(--color-ink);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--color-accent); }
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+/* hidden (not clip): with clip the reserved scrollbar gutter collapses while scrolling is locked */
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: hidden; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* --------------------------- type helpers --------------------------- */
+.type-display {
+  font-size: var(--step-display);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  font-weight: 560;
+  font-variation-settings: "wdth" 106;
+  text-wrap: balance;
+}
+.type-h2 {
+  font-size: var(--step-h2);
+  line-height: 1;
+  letter-spacing: -0.032em;
+  font-weight: 540;
+  font-variation-settings: "wdth" 106;
+  text-wrap: balance;
+}
+.type-h3 {
+  font-size: var(--step-h3);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-weight: 540;
+  font-variation-settings: "wdth" 104;
+  text-wrap: balance;
+}
+.type-lead {
+  font-size: var(--step-lead);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  font-weight: 430;
+  text-wrap: pretty;
+}
+.type-mono {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.shell {
+  padding-inline: var(--gutter);
+  margin-inline: auto;
+  max-width: 1680px;
+}
+
+/* -------------------- reusable motion primitives -------------------- */
+
+/* Text roll on hover: <RollText/> renders .roll > .roll-char spans */
+.roll { display: inline-flex; overflow: hidden; line-height: 1.25; vertical-align: top; }
+.roll-char {
+  display: inline-block;
+  white-space: pre;
+  text-shadow: 0 1.25em currentColor;
+  transition: transform 0.55s var(--ease-expo);
+  transition-delay: calc(var(--i) * 14ms);
+}
+.roll-host:hover .roll-char,
+.roll-host:focus-visible .roll-char { transform: translateY(-1.25em); }
+
+/* SplitText line masks get a little breathing room for descenders */
+.split-mask { padding-bottom: 0.08em; margin-bottom: -0.08em; }
+
+/* Custom cursor hides the native one only on fine pointers once JS mounts it */
+html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [role=button], html.has-cursor label, html.has-cursor summary { cursor: none; }
+
+/* Preloader failsafe: if JS never takes over, fade the overlay out */
+@keyframes preloader-failsafe { to { opacity: 0; visibility: hidden; } }
+.preloader-failsafe { animation: preloader-failsafe 0.6s 5s forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .roll-char { transition: none; }
+  .preloader { display: none !important; }
+}
+
+/* ------------------------------ intro ------------------------------ */
+/* Letters start hidden so the first paint is the empty stage, not the finished logo */
+.preloader [data-letter],
+.preloader [data-dot] { opacity: 0; }
+html.is-intro { overflow: hidden; }
+

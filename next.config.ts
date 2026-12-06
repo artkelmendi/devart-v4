@@ -1,9 +1,13 @@
 import type { NextConfig } from "next";
 
+// Set NEXT_PUBLIC_BASE_PATH=/devart (for example) when deploying under a sub-path such as GitHub Pages.
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  output: "export",
+  basePath,
+  trailingSlash: true,
+  images: { unoptimized: true },
   turbopack: {
     rules: {
       "*.css": {
