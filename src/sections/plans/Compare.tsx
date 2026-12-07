@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { TextLink } from "@/components/ui/PillLink";
-import { plans, compare, planMail, type Size } from "@/content/plans";
+import { plans, compare, planMail, scope, type Size } from "@/content/plans";
+import { ArrowDown } from "@/components/ui/icons";
 import { site } from "@/content/site";
 import { PlanMark } from "@/components/plans/PlanMark";
 
@@ -119,6 +120,16 @@ export function Compare({ size }: { size: Size }) {
             </tfoot>
           </table>
           <p className="mt-4 text-[0.875rem] text-mute md:hidden">Prices depend on your business. Ask, and you’ll get a clear quote.</p>
+          {/* what the plans are for, and where bigger builds go */}
+          {/* the signal line keeps to the right margin past it, then bends */}
+          <div
+            className="mt-[clamp(2rem,4vw,3.5rem)] flex flex-col gap-3 rounded-[14px] border border-ivory/12 p-[clamp(1.25rem,2.4vw,2rem)] [--signal-x:0.975] md:flex-row md:items-center md:justify-between md:gap-10 lg:[--signal-x:0.985]"
+            data-signal="0.5"
+            data-signal-spread="8"
+          >
+            <p className="max-w-[62ch] text-stone">{scope}</p>
+            <TextLink href="#bigger" label="Bigger builds" icon={<ArrowDown className="size-[1em]" />} className="shrink-0 text-[0.9375rem] hover:text-accent" />
+          </div>
         </div>
       </div>
     </section>

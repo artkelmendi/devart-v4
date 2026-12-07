@@ -174,6 +174,41 @@ export const assurances: { title: string; line: string }[] = [
   },
 ];
 
+/** what the plans cover, said where the plans are compared */
+export const scope =
+  "All three plans are for websites: pages, a shop on a ready-made checkout, booking and contact. An app with its own back end and database is planned on its own.";
+
+/** past the plans: projects with a back end, and developers who want to work together */
+export const bigger = {
+  title: "Something bigger?",
+  intro: "The plans keep business websites running. When a project needs its own back end, it gets its own plan, made with you.",
+  paths: [
+    {
+      id: "project",
+      title: "You have an app in mind.",
+      line: "Customer accounts, payments, dashboards, booking or ordering systems, a database of your own. Tell me what it has to do. We scope it together, and you get a plan and a fixed quote before any code is written.",
+      stack: ["Next.js & React", "Node APIs", "PostgreSQL", "CI/CD deploys"],
+      cta: "Talk about a project",
+      subject: "A bigger project",
+      body: "I have a project that needs more than a website. Here’s what it should do:",
+    },
+    {
+      id: "dev",
+      title: "You’re a developer.",
+      line: "Building something and want another pair of hands? The front end, the motion, an API, or the tests and pipelines around it: I’m happy to work together.",
+      stack: [] as string[],
+      cta: "Let’s work together",
+      subject: "Working together",
+      body: "I’m a developer working on a project and would like to work together. Here’s what it is:",
+    },
+  ],
+};
+
+export function biggerMail(email: string, path: (typeof bigger.paths)[number]) {
+  const body = ["Hi Art,", "", path.body, ""].join("\n");
+  return `mailto:${email}?subject=${encodeURIComponent(path.subject)}&body=${encodeURIComponent(body)}`;
+}
+
 /** the email a plan button opens (to site.email) */
 export function planMail(email: string, plan: Plan | null, size: Size) {
   const subject = plan ? `The ${plan.name} plan (${plan.what})` : "Which plan fits my business?";

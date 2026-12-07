@@ -8,6 +8,7 @@ import { Contact } from "@/sections/Contact";
 import { PlansStage } from "@/sections/plans/PlansStage";
 import { Compare } from "@/sections/plans/Compare";
 import { Assurance } from "@/sections/plans/Assurance";
+import { Bigger } from "@/sections/plans/Bigger";
 import { intro } from "@/lib/intro";
 import { planMail, type Size } from "@/content/plans";
 import { site } from "@/content/site";
@@ -16,6 +17,7 @@ const NAV: NavLink[] = [
   { label: "Plans", href: "#plans" },
   { label: "Compare", href: "#compare" },
   { label: "Why it’s safe", href: "#safe" },
+  { label: "Bigger builds", href: "#bigger" },
   { label: "Studio", href: "/" },
 ];
 const FOOT: NavLink[] = [
@@ -47,6 +49,7 @@ export function PlansPage() {
         <PlansStage size={size} setSize={setSize} />
         <Compare size={size} />
         <Assurance size={size} setSize={setSize} />
+        <Bigger />
         <Contact
           id="ask"
           title="Not sure which one fits?"
