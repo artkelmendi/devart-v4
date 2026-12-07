@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
-import { tokenRgba } from "@/lib/palette";
+import { tokenAt } from "@/lib/palette";
 import { onActive } from "@/lib/active";
 
 /**
@@ -97,7 +97,7 @@ export function RoundTripDemo() {
     tl.current?.kill();
     tl.current = gsap
       .timeline()
-      .set(p, { y: 0, autoAlpha: 1, backgroundColor: tokenRgba("--color-accent", 1), scale: 1 })
+      .set(p, { y: 0, autoAlpha: 1, backgroundColor: tokenAt(root.current!, "--color-accent", 1), scale: 1 })
       .to(p, { y: h, duration: 0.5, ease: "power2.in" })
       .add(onArrive)
       .set(p, { backgroundColor: "#f5f1ea", scale: 0.8 })
@@ -176,8 +176,8 @@ export function RoundTripDemo() {
       if (cell)
         gsap.fromTo(
           cell,
-          { backgroundColor: tokenRgba("--color-accent", 0.3), color: tokenRgba("--color-accent", 1) },
-          { backgroundColor: tokenRgba("--color-accent", 0), color: "rgba(245,241,234,0.8)", duration: 1.6, ease: "power2.out", clearProps: "backgroundColor,color" },
+          { backgroundColor: tokenAt(el, "--color-accent", 0.3), color: tokenAt(el, "--color-accent", 1) },
+          { backgroundColor: tokenAt(el, "--color-accent", 0), color: "rgba(245,241,234,0.8)", duration: 1.6, ease: "power2.out", clearProps: "backgroundColor,color" },
         );
       return;
     }

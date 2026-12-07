@@ -3,6 +3,7 @@ import { Archivo, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { Cursor } from "@/components/motion/Cursor";
 import { site } from "@/content/site";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -46,7 +47,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${archivo.variable} ${jetbrains.variable} ${serif.variable}`}>
+    // data-theme is set by THEME_SCRIPT before React hydrates, hence suppressHydrationWarning
+    <html lang="en" className={`${archivo.variable} ${jetbrains.variable} ${serif.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <SmoothScroll />
         {/* on phones this box is what scrolls, not the page, so the browser's toolbar never

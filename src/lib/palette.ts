@@ -23,6 +23,18 @@ function parse(value: string): [number, number, number] | null {
   return null;
 }
 
+/** Forget the cached colours: the theme switch (lib/theme.ts) changes every token at once. */
+export function clearPalette() {
+  cache.clear();
+}
+
+/** A token as seen from one element, uncached: for a subtree that keeps its own colours
+ *  (a `data-tone="dark"` card stays dark when the page is light). */
+export function tokenAt(el: Element, name: string, alpha = 1, fallback = "#f5f1ea") {
+  const rgb = parse(getComputedStyle(el).getPropertyValue(name)) ?? parse(fallback) ?? [245, 241, 234];
+  return `rgba(${rgb.join(",")},${alpha})`;
+}
+
 /** 0..255 channels of a CSS custom property holding a colour. */
 export function token255(name: string, fallback = "#f5f1ea"): [number, number, number] {
   const hit = cache.get(name);

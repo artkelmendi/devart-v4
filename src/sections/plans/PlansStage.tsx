@@ -334,7 +334,7 @@ export function PlansStage({ size, setSize }: { size: Size; setSize: (s: Size) =
                 <Part name="feed" z={3}>
                   <PhoneMock
                     screens={[{ src: "plans-feed", url: "instagram.com", bar: "#ffffff", tone: "light", app: true, content: <Feed active={seen && step >= 1} /> }]}
-                    className="drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)]"
+                    className="drop-shadow-[0_30px_40px_var(--device-shadow)]"
                   />
                 </Part>
                 <Part name="strip" z={4} veil={false}>
@@ -343,7 +343,7 @@ export function PlansStage({ size, setSize }: { size: Size; setSize: (s: Size) =
                 <Part name="reel" z={5}>
                   <PhoneMock
                     screens={[{ src: "plans-reel", url: "instagram.com", bar: "#000000", tone: "dark", app: true, content: <ReelScreen active={seen && step === 2} bus={bus} /> }]}
-                    className="drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)]"
+                    className="drop-shadow-[0_30px_40px_var(--device-shadow)]"
                   />
                 </Part>
               </div>

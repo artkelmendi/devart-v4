@@ -9,7 +9,7 @@ export function PlanMark({ n, color, className = "" }: { n: number; color: strin
         <span
           key={i}
           className="block size-[0.5em] rounded-full transition-[background-color,box-shadow] duration-700"
-          style={i < n ? { background: color } : { boxShadow: "inset 0 0 0 0.09em rgba(245,241,234,0.3)" }}
+          style={i < n ? { background: color } : { boxShadow: "inset 0 0 0 0.09em color-mix(in oklab, var(--color-ivory) 30%, transparent)" }}
         />
       ))}
     </span>

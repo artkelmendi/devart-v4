@@ -6,6 +6,7 @@ import { scroll, scrollTop, scrollHeight } from "@/lib/scroll";
 import { intro } from "@/lib/intro";
 import { signal } from "@/lib/signal";
 import { tokenChannels } from "@/lib/palette";
+import { onTheme, theme } from "@/lib/theme";
 import { quality, onQuality } from "@/lib/quality";
 
 /**
@@ -31,8 +32,6 @@ import { quality, onQuality } from "@/lib/quality";
 
 type Anchor = { x: number; y: number; spread: number; m: number; node?: Element; r?: number };
 
-const IVORY = "245,241,234";
-
 /** frame-rate independent version of `v += (target - v) * rate` (rate tuned at 60 fps) */
 const follow = (rate: number, dt: number) => 1 - Math.pow(1 - rate, dt * 60);
 const smooth = (v: number) => v * v * (3 - 2 * v);
@@ -46,7 +45,23 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
     const reduce = prefersReducedMotion();
     const mobile = window.matchMedia("(max-width: 767px)").matches;
     const N = mobile ? Math.max(3, strands - 2) : strands;
-    const ACCENT = tokenChannels("--color-accent", "#c88e9c");
+    // colours come from the tokens and change with the theme. On paper the strands are ink, the
+    // packets' heads take the signal colour (an ink drop reads as dirt) and the cursor's "light"
+    // darkens the strands a little less
+    let IVORY = "";
+    let ACCENT = "";
+    let HEAD = "";
+    let BASE = 0.12;
+    let LAMP = 0.42;
+    const paint = () => {
+      const light = theme() === "light";
+      IVORY = tokenChannels("--color-ivory", "#f5f1ea");
+      ACCENT = tokenChannels("--color-accent", "#8fb8ff");
+      HEAD = light ? ACCENT : IVORY;
+      BASE = light ? 0.16 : 0.12;
+      LAMP = light ? 0.3 : 0.42;
+    };
+    paint();
 
     let W = 0;
     let H = 0;
@@ -231,7 +246,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
       ctx.strokeStyle = g;
       ctx.lineWidth = width;
       ctx.stroke(p);
-      ctx.fillStyle = `rgba(${IVORY},${alpha * 0.9})`;
+      ctx.fillStyle = `rgba(${HEAD},${alpha * 0.9})`;
       ctx.beginPath();
       ctx.arc(hx, hy, width * 0.8, 0, Math.PI * 2);
       ctx.fill();
@@ -311,7 +326,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(${IVORY},${0.12 * grow})`;
+      ctx.strokeStyle = `rgba(${IVORY},${BASE * grow})`;
       for (const p of paths) ctx.stroke(p);
 
       ctx.globalCompositeOperation = "lighter";
@@ -329,7 +344,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
       // 3. cursor light
       if (mouse.on > 0.01 && R) {
         const cg = ctx.createRadialGradient(mx, my - sy, 0, mx, my - sy, R * 1.1);
-        cg.addColorStop(0, `rgba(${IVORY},${0.42 * mouse.on})`);
+        cg.addColorStop(0, `rgba(${IVORY},${LAMP * mouse.on})`);
         cg.addColorStop(1, `rgba(${IVORY},0)`);
         ctx.strokeStyle = cg;
         ctx.lineWidth = 1.1;
@@ -510,6 +525,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
     document.documentElement.addEventListener("pointerleave", onLeave);
     window.addEventListener("pointerdown", onDown, { passive: true });
     gsap.ticker.add(frame);
+    const offTheme = onTheme(paint);
 
     const offIntro = intro.on("done", () => {
       measure();
@@ -519,6 +535,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
 
     return () => {
       offIntro();
+      offTheme();
       ro.disconnect();
       window.clearTimeout(roTimer);
       ScrollTrigger.removeEventListener("refresh", measure);

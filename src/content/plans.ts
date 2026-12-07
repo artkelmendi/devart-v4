@@ -33,7 +33,7 @@ export const plans: Plan[] = [
     word: "Website",
     name: "Solo",
     what: "Website",
-    color: "#8fb8ff",
+    color: "var(--plan-1)",
     title: "A website that’s looked after all year.",
     billing: "Built once, then a yearly maintenance fee",
     fit: {
@@ -47,7 +47,7 @@ export const plans: Plan[] = [
     word: "Social",
     name: "Duo",
     what: "Website + Social",
-    color: "#c2a6ff",
+    color: "var(--plan-2)",
     title: "Your Instagram, designed every month.",
     billing: "One monthly payment",
     fit: {
@@ -61,7 +61,7 @@ export const plans: Plan[] = [
     word: "Video",
     name: "Trio",
     what: "Website + Social + Video",
-    color: "#7fdfb6",
+    color: "var(--plan-3)",
     title: "And short videos that stop the scroll.",
     billing: "One monthly payment",
     fit: {

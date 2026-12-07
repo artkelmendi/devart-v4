@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { RollText } from "@/components/motion/RollText";
 import { PillLink } from "@/components/ui/PillLink";
+import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { intro } from "@/lib/intro";
 import { onScroll, scrollToTarget, lockScroll } from "@/lib/scroll";
@@ -115,18 +116,21 @@ export function Nav({
               </a>
             ))}
           </nav>
-          <div className="hidden md:block">
-            <PillLink href={cta.href} label={cta.label} size="sm" />
+          <div className="flex items-center gap-3">
+            <ThemeSwitch />
+            <div className="hidden md:block">
+              <PillLink href={cta.href} label={cta.label} size="sm" />
+            </div>
+            <button
+              type="button"
+              className="roll-host relative z-[60] -mr-2 h-11 px-2 text-[0.95rem] font-medium md:hidden"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              onClick={() => setOpen((o) => !o)}
+            >
+              <RollText text={open ? "Close" : "Menu"} />
+            </button>
           </div>
-          <button
-            type="button"
-            className="roll-host relative z-[60] -mr-2 h-11 px-2 text-[0.95rem] font-medium md:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            onClick={() => setOpen((o) => !o)}
-          >
-            <RollText text={open ? "Close" : "Menu"} />
-          </button>
         </div>
       </header>
 

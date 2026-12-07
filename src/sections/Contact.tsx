@@ -9,11 +9,11 @@ import { Copy, Check, ArrowUpRight } from "@/components/ui/icons";
 import { FIELD_FRAG } from "@/shaders/field";
 import { site } from "@/content/site";
 
-// colours come straight from the CSS tokens (see lib/palette.ts)
+// colours come straight from the CSS tokens (see lib/palette.ts); --field-* change with the theme
 const FIELD_UNIFORMS = {
-  uA: "--color-ink",
-  uB: "--color-pine-deep",
-  uC: "--color-accent",
+  uA: "--field-a",
+  uB: "--field-b",
+  uC: "--field-c",
 } as const;
 
 /**

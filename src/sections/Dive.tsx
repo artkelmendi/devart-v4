@@ -97,6 +97,10 @@ export function Dive() {
       let T = { x: 0, y: 0 };
       let sEnd = 1;
       let last = 0;
+      // the laptop's box at scale 1 and the readout's spot, both in stage px: the readout's colour
+      // depends on what is under it (the page, the dark laptop, or the ice pixel at the end)
+      let lap = { l: 0, t: 0, r: 0, b: 0 };
+      let spot = { x: 0, y: 0 };
 
       const measure = () => {
         world.style.transform = "none";
@@ -111,6 +115,10 @@ export function Dive() {
         imgL = r.left - st.left;
         imgT = r.top - st.top;
         T = { x: imgL + (TARGET.x + 0.5) * k, y: imgT + (TARGET.y + 0.5) * k };
+        const lr = (world.querySelector("[data-lap]") ?? shot).getBoundingClientRect();
+        lap = { l: lr.left - st.left, t: lr.top - st.top, r: lr.right - st.left, b: lr.bottom - st.top };
+        const rr = readout.getBoundingClientRect();
+        spot = { x: rr.left - st.left + 6, y: rr.top - st.top + 8 };
         // end with the target pixel about 1.6× the larger side of the screen
         sEnd = (1.6 * Math.max(W, H)) / k;
         render(last);
@@ -145,8 +153,10 @@ export function Dive() {
         const f = clamp((p - 0.9) / 0.05);
         fin.style.opacity = String(f);
         fin.style.transform = `translateY(${(1 - f) * 24}px)`;
-        // the readout sits on ink until the ice pixel takes over the screen
-        readout.style.color = c > Math.max(W, H) * 0.45 ? "var(--color-ink)" : "var(--color-ivory)";
+        // the readout reads on whatever is under it: the page (theme type), the dark laptop and its
+        // screen (ivory in either theme), then the ice pixel (ink)
+        const onLaptop = spot.x >= tx + lap.l * s && spot.x <= tx + lap.r * s && spot.y >= ty + lap.t * s && spot.y <= ty + lap.b * s;
+        readout.style.color = c > Math.max(W, H) * 0.45 ? "#0d0c0c" : onLaptop || canvasOn > 0 ? "#f5f1ea" : "var(--color-ivory)";
         zoomOut.textContent = `×${s < 10 ? s.toFixed(1) : Math.round(s).toLocaleString("en")}`;
         pxOut.style.opacity = String(clamp((c - 30) / 40) * (1 - f));
       };
@@ -258,7 +268,7 @@ export function Dive() {
       <div data-stage="" className="sticky top-0 h-[100svh] overflow-hidden">
         <div data-world="" className="absolute inset-0 origin-top-left">
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-[min(90vw,120svh)] md:w-[min(66vw,118svh)]">
+            <div data-lap="" className="w-[min(90vw,120svh)] md:w-[min(66vw,118svh)]">
               <LaptopMock
                 screens={[{ src: asset("/work/devart.webp"), url: host, bar: "#0d0c0c", tone: "dark", alt: "This site, devart., open in Safari on a MacBook" }]}
               />
@@ -294,7 +304,8 @@ export function Dive() {
         </div>
 
         {/* the last frame: one ice pixel, full screen */}
-        <div data-final="" className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[clamp(2rem,10svh,6rem)] text-ink" style={{ opacity: 0 }}>
+        {/* always on the ice pixel, so it keeps the dark theme's ink on the light one too */}
+        <div data-final="" data-tone="dark" className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[clamp(2rem,10svh,6rem)] text-ink" style={{ opacity: 0 }}>
           <h2 id="dive-title" className="type-display max-w-[12ch]">
             Placed on purpose.
           </h2>

@@ -14,10 +14,12 @@ const DEMOS: Record<ServiceDemo, ComponentType> = {
   carrier: CarrierDemo,
 };
 
-const THEMES: Record<ServiceTheme, { card: string; soft: string; chip: string }> = {
-  accent: { card: "bg-accent text-ink", soft: "text-ink/75", chip: "border-ink/25" },
+// `dark`: the card keeps its colours on the light theme (ice and cobalt are fields, not ground);
+// the ivory and ink cards trade places with the page instead
+const THEMES: Record<ServiceTheme, { card: string; soft: string; chip: string; dark?: true }> = {
+  accent: { card: "bg-accent text-ink", soft: "text-ink/75", chip: "border-ink/25", dark: true },
   // deep ice (cobalt): ivory/80 keeps the body copy above 4.5:1
-  deep: { card: "bg-accent-deep text-ivory", soft: "text-ivory/80", chip: "border-ivory/30" },
+  deep: { card: "bg-accent-deep text-ivory", soft: "text-ivory/80", chip: "border-ivory/30", dark: true },
   ivory: { card: "bg-ivory text-ink", soft: "text-ink/70", chip: "border-ink/20" },
   ink: { card: "bg-ink-2 text-ivory border border-ivory/10", soft: "text-stone", chip: "border-ivory/20" },
 };
@@ -29,6 +31,7 @@ function ServiceCard({ s }: { s: Service }) {
     <article
       className={`grid min-h-[min(80svh,46rem)] gap-8 overflow-hidden rounded-[16px] p-[clamp(1.25rem,3vw,3rem)] lg:grid-cols-[1fr_1.05fr] lg:gap-14 ${t.card}`}
       aria-labelledby={`svc-${s.id}`}
+      data-tone={t.dark ? "dark" : undefined}
     >
       {/* min-w-0: the demo's code block must scroll inside its column, not widen the grid */}
       <div className="flex min-w-0 flex-col justify-between gap-10">
