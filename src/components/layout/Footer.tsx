@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { RollText } from "@/components/motion/RollText";
 import { ArrowUp, ArrowUpRight } from "@/components/ui/icons";
 import { scrollToTarget } from "@/lib/scroll";
+import { navHref, type NavLink } from "@/components/layout/Nav";
 import { site } from "@/content/site";
 
 /**
@@ -11,7 +12,7 @@ import { site } from "@/content/site";
  * path ends, in the small ice dot of the "taking on projects" status at the bottom right.
  * The line runs down the right margin (the empty last column on desktop) to reach it.
  */
-export function Footer() {
+export function Footer({ links = site.nav }: { links?: readonly NavLink[] } = {}) {
   return (
     <footer className="relative z-10 pt-[clamp(3.5rem,8vw,6.5rem)] pb-[clamp(1.25rem,2.5vw,2rem)]">
       <div className="shell">
@@ -23,11 +24,12 @@ export function Footer() {
           <p className="col-span-2 max-w-[32ch] text-stone md:col-span-3 lg:col-span-5">{site.aboutFacts[1].v}</p>
 
           <Column title="Index" className="lg:col-span-2 lg:col-start-7">
-            {site.nav.map((n) => (
+            {links.map((n) => (
               <li key={n.href}>
                 <a
-                  href={n.href}
+                  href={navHref(n.href)}
                   onClick={(e) => {
+                    if (!n.href.startsWith("#")) return;
                     e.preventDefault();
                     scrollToTarget(n.href);
                   }}

@@ -11,6 +11,7 @@ import { Builder } from "@/sections/Builder";
 import { Contact } from "@/sections/Contact";
 import { Dive } from "@/sections/Dive";
 import { HeroBackdrop } from "@/components/hero/HeroBackdrop";
+import { PlansOutro } from "@/components/plans/PlansOutro";
 
 /**
  * Page composition. Sections are self-contained; reorder or remove freely.
@@ -36,6 +37,7 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
+      <PlansOutro />
     </>
   );
 }

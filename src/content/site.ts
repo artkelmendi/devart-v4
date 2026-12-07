@@ -10,10 +10,12 @@ export const site = {
   description:
     "devart. is the studio of Art Kelmendi, a software engineer building motion design, full-stack products and websites for businesses.",
   socials: [{ label: "GitHub", href: "https://github.com/artkelmendi" }],
+  // "#…" scrolls this page; "/…" is another page (the base path is added where it's rendered)
   nav: [
     { label: "Services", href: "#services" },
     { label: "Toolbox", href: "#toolbox" },
     { label: "Work", href: "#work" },
+    { label: "Plans", href: "/plans/" },
     { label: "Contact", href: "#contact" },
   ],
   hero: {

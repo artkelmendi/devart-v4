@@ -13,7 +13,8 @@ import type { CSSProperties, ReactNode } from "react";
  * scrolls the page by moving [data-phone-strip] (yPercent -75 reaches the last screen).
  * `defer` leaves the image unloaded (its URL in data-src) until a parent asks for it.
  * `content` puts live markup in the web area instead of a capture (sized in cqw of that area;
- * `src` is then only a key).
+ * `src` is then only a key). `app` drops the Safari bar, for an app's screen (the plans page's
+ * Instagram feed and reel).
  */
 
 export type PhoneScreen = {
@@ -31,6 +32,8 @@ export type PhoneScreen = {
   defer?: boolean;
   /** live markup for the web area instead of an image; 100cqw = the page's width */
   content?: ReactNode;
+  /** an app, not a page in Safari: no floating Safari bar (the content runs to the bottom) */
+  app?: boolean;
 };
 
 // 1 pt of the 440 pt-wide screen, in units of the phone's width (screen = 91.6% of it)
@@ -189,6 +192,7 @@ function Screen({ s, first, priority }: { s: PhoneScreen; first: boolean; priori
       )}
 
       {/* iOS 26 Safari: floating back button, address field and more button */}
+      {!s.app && (
       <div className="absolute flex items-center" style={{ left: pt(12), right: pt(12), bottom: pt(30), height: pt(48), gap: pt(8) }}>
         <span className="grid shrink-0 place-items-center rounded-full" style={{ ...glass, width: pt(48), height: pt(48), backdropFilter: blur, WebkitBackdropFilter: blur }}>
           <svg viewBox="0 0 20 20" style={{ width: pt(19), height: pt(19) }} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -222,6 +226,7 @@ function Screen({ s, first, priority }: { s: PhoneScreen; first: boolean; priori
           </svg>
         </span>
       </div>
+      )}
 
       {/* home indicator */}
       <span

@@ -6,10 +6,12 @@ import { Magnetic } from "@/components/motion/Magnetic";
 import { scrollToTarget } from "@/lib/scroll";
 import { ArrowUpRight } from "@/components/ui/icons";
 
-type Variant = "solid" | "outline" | "ink";
+type Variant = "solid" | "outline" | "ink" | "tint";
 
 const variants: Record<Variant, string> = {
   solid: "bg-ivory text-ink hover:bg-accent",
+  // filled with the colour in the `--tint` custom property (the plans page's plan colours)
+  tint: "bg-[var(--tint)] text-ink hover:bg-ivory",
   outline: "border border-current/30 text-current hover:border-current",
   ink: "bg-ink text-ivory hover:bg-ink-2",
 };

@@ -183,6 +183,9 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [rol
 @keyframes sketch-marquee { to { transform: translateX(-50%); } }
 @keyframes sketch-pop { 0% { transform: scale(1); } 35% { transform: scale(1.12); } 100% { transform: scale(1); } }
 .preloader-failsafe { animation: preloader-failsafe 0.6s 5s forwards; }
+/* plans page: a new post lands on the feed; the scroll cue runs down its line */
+@keyframes plans-post-in { from { opacity: 0; transform: scale(0.55); } }
+@keyframes plans-cue { from { transform: translateY(-100%); } to { transform: translateY(200%); } }
 
 @media (prefers-reduced-motion: reduce) {
   .roll-char { transition: none; }
@@ -195,3 +198,11 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [rol
 .preloader [data-dot] { opacity: 0; }
 html.is-intro { overflow: hidden; }
 
+/* the plans page's way in: until its intro starts, keep back what the intro brings in, so the first
+   frame is the title alone (see ENTER_SCRIPT in components/plans/PlansTitle.tsx) */
+html[data-enter] [data-hero-copy] > *,
+html[data-enter] [data-devices],
+html[data-enter="fresh"] [data-hero-title] [data-line],
+html[data-enter-nav] header {
+  visibility: hidden;
+}

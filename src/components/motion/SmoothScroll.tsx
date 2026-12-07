@@ -3,7 +3,8 @@
 import { useEffect, useLayoutEffect } from "react";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
-import { scroll, emitScroll, scrollTop, scrollToY, scrollSource, scroller } from "@/lib/scroll";
+import { scroll, emitScroll, scrollTop, scrollToY, scrollSource, scroller, scrollToTarget } from "@/lib/scroll";
+import { intro } from "@/lib/intro";
 import { watchQuality } from "@/lib/quality";
 
 /**
@@ -64,7 +65,26 @@ export function SmoothScroll() {
     gsap.ticker.lagSmoothing(0);
     const stopWatch = watchQuality();
 
+    // arriving from another page with a section in the address ("/#work"): go there once the
+    // intro is over (the page starts at the top above, and the preloader holds the scroll)
+    const hash = window.location.hash;
+    let goTo = 0;
+    const offHash =
+      hash.length > 1
+        ? intro.on("done", () => {
+            goTo = window.setTimeout(() => {
+              try {
+                if (document.querySelector(hash)) scrollToTarget(hash);
+              } catch {
+                /* not a valid selector: stay at the top */
+              }
+            }, 350);
+          })
+        : () => {};
+
     return () => {
+      offHash();
+      window.clearTimeout(goTo);
       stopWatch();
       gsap.ticker.remove(tick);
       scrollSource().removeEventListener("scroll", ScrollTrigger.update);

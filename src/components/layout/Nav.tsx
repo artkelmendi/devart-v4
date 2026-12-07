@@ -7,13 +7,28 @@ import { PillLink } from "@/components/ui/PillLink";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { intro } from "@/lib/intro";
 import { onScroll, scrollToTarget, lockScroll } from "@/lib/scroll";
+import { asset } from "@/lib/asset";
 import { site } from "@/content/site";
+
+export type NavLink = { label: string; href: string };
+
+/** "#…" stays on the page; "/…" is a page of the site, so it gets the deploy base path */
+export const navHref = (href: string) => (href.startsWith("#") ? href : asset(href));
 
 /**
  * Fixed header. Transparent over the hero, gains a solid ink bar once scrolled,
  * hides while scrolling down and returns on scroll up. Mobile gets a full-screen menu.
+ * Other pages pass their own links, where the wordmark goes (`home`) and the pill (`cta`).
  */
-export function Nav() {
+export function Nav({
+  links = site.nav,
+  home = "#top",
+  cta = site.hero.primary,
+}: {
+  links?: readonly NavLink[];
+  home?: string;
+  cta?: NavLink;
+} = {}) {
   const bar = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -76,8 +91,9 @@ export function Nav() {
   }, [open]);
 
   const go = (href: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
     setOpen(false);
+    if (!href.startsWith("#")) return; // another page: let the browser go there
+    e.preventDefault();
     scrollToTarget(href, href === "#top" ? 0 : -8);
   };
 
@@ -89,18 +105,18 @@ export function Nav() {
         className="group/nav fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-500 data-[solid=true]:border-b data-[solid=true]:border-ivory/[0.07] data-[solid=true]:bg-ink/[0.92]"
       >
         <div className="shell flex h-[var(--nav-h)] items-center justify-between gap-6">
-          <a href="#top" onClick={go("#top")} aria-label="devart. — back to top" className="block py-2">
+          <a href={navHref(home)} onClick={go(home)} aria-label={home === "#top" ? "devart. — back to top" : "devart. — home"} className="block py-2">
             <Wordmark title="" className="h-[1.35rem] w-auto text-ivory" />
           </a>
           <nav aria-label="Primary" className="hidden items-center gap-9 md:flex">
-            {site.nav.map((n) => (
-              <a key={n.href} href={n.href} onClick={go(n.href)} className="roll-host text-[0.95rem] text-stone transition-colors hover:text-ivory">
+            {links.map((n) => (
+              <a key={n.href} href={navHref(n.href)} onClick={go(n.href)} className="roll-host text-[0.95rem] text-stone transition-colors hover:text-ivory">
                 <RollText text={n.label} />
               </a>
             ))}
           </nav>
           <div className="hidden md:block">
-            <PillLink href={site.hero.primary.href} label={site.hero.primary.label} size="sm" />
+            <PillLink href={cta.href} label={cta.label} size="sm" />
           </div>
           <button
             type="button"
@@ -122,9 +138,9 @@ export function Nav() {
       >
         <nav aria-label="Mobile">
           <ul className="space-y-1">
-            {site.nav.map((n) => (
+            {links.map((n) => (
               <li key={n.href} className="overflow-hidden">
-                <a href={n.href} onClick={go(n.href)} data-menu-item="" className="type-h2 block py-1">
+                <a href={navHref(n.href)} onClick={go(n.href)} data-menu-item="" className="type-h2 block py-1">
                   {n.label}
                 </a>
               </li>

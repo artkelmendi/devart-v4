@@ -185,7 +185,7 @@ export const MOODS: Record<MoodId, Mood> = {
 export function domainFor(name: string) {
   return `${handleFor(name)}.com`;
 }
-const handleFor = (name: string) =>
+export const handleFor = (name: string) =>
   name
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -855,7 +855,7 @@ function tileFor(chars: string[], t: number, count: number, m: Mood) {
   return { shape: m.shapes[(h >>> 4) % m.shapes.length], rot: ((h >>> 12) % 4) * 90, bg: m.palette[bg], fill: m.palette[fill] };
 }
 
-function Tiles({ shown, m, cols, rows, radius = "0", gap = "0", style }: { shown: string; m: Mood; cols: number; rows: number; radius?: string; gap?: string; style?: CSSProperties }) {
+export function Tiles({ shown, m, cols, rows, radius = "0", gap = "0", style }: { shown: string; m: Mood; cols: number; rows: number; radius?: string; gap?: string; style?: CSSProperties }) {
   const chars = Array.from(shown);
   const count = cols * rows;
   const ease = "ease-[cubic-bezier(0.16,1,0.3,1)]";

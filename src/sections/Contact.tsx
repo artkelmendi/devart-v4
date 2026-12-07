@@ -16,7 +16,16 @@ const FIELD_UNIFORMS = {
   uC: "--color-accent",
 } as const;
 
-export function Contact() {
+/**
+ * The closing call: a big email link over the contour field. Other pages pass their own words
+ * and the mailto (the plans page fills in the visitor's size).
+ */
+export function Contact({
+  id = "contact",
+  title = "Let’s make something that moves.",
+  lead = "Tell me about your project: motion, a product, or a website for your business.",
+  mail = `mailto:${site.email}`,
+}: { id?: string; title?: string; lead?: string; mail?: string } = {}) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -24,28 +33,28 @@ export function Contact() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
-      window.location.href = `mailto:${site.email}`;
+      window.location.href = mail;
     }
   };
 
   return (
-    <section id="contact" className="relative z-10 overflow-hidden" data-signal="0.5" data-signal-at="0.15">
+    <section id={id} className="relative z-10 overflow-hidden" data-signal="0.5" data-signal-at="0.15">
       <div className="absolute inset-0" data-no-pulse="">
         <ShaderCanvas fragment={FIELD_FRAG} uniforms={FIELD_UNIFORMS} dprCap={1} />
       </div>
       <div className="shell relative flex min-h-[100svh] flex-col justify-center gap-[clamp(2.5rem,6vh,4.5rem)] py-[var(--section-y)]">
         <TextReveal as="h2" by="lines" className="type-display max-w-[13ch]">
-          Let’s make something that moves.
+          {title}
         </TextReveal>
         <TextReveal as="p" className="type-lead max-w-[30ch] text-stone" delay={0.15}>
-          Tell me about your project: motion, a product, or a website for your business.
+          {lead}
         </TextReveal>
 
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
             <Magnetic strength={0.12}>
               <a
-                href={`mailto:${site.email}`}
+                href={mail}
                 data-cursor="Write"
                 className="roll-host group inline-flex items-center gap-4 border-b border-ivory/30 pb-2 font-[520] tracking-[-0.03em] transition-colors hover:border-accent hover:text-accent"
                 style={{ fontSize: "clamp(1.6rem, 0.8rem + 3.4vw, 4rem)", fontVariationSettings: '"wdth" 104' }}

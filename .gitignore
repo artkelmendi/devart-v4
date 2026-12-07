@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# bottle renderer (tools/bottles)
+/tools/bottles/node_modules
+/tools/bottles/out
