@@ -6,6 +6,7 @@ import { LaptopMock } from "@/components/ui/LaptopMock";
 import { asset } from "@/lib/asset";
 import { site } from "@/content/site";
 import { quality, onQuality } from "@/lib/quality";
+import { scroller } from "@/lib/scroll";
 
 /**
  * The dive, between the work and contact: a MacBook showing this very site, and as you scroll
@@ -67,7 +68,8 @@ export function Dive() {
           png.src = asset("/work/devart-px.png");
           near.disconnect();
         },
-        { rootMargin: "150% 0px" },
+        // root: on phones the page scrolls inside #scroller, whose clip a viewport margin can't reach
+        { root: scroller(), rootMargin: "150% 0px" },
       );
       near.observe(el);
       const ready = () => jpg.complete && jpg.naturalWidth > 0 && png.complete && png.naturalWidth > 0;

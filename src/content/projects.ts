@@ -6,8 +6,9 @@ import type { PhoneScreen } from "@/components/ui/PhoneMock";
  * Add a project: drop the masters `<slug>.jpg` (1440×900 @1.5x) and `<slug>-m.jpg` in /public/work, then
  * the copies the page actually loads, each sized to what it is shown at: /public/work/thumb (960 and
  * 360 wide, hero wall), /public/work/laptop/<slug>.webp (1200 wide) and /public/work/phone/<slug>.webp
- * (400 wide) for the Websites card's devices, and a four-screen scroll capture in /public/work/scroll
- * (800×2000); then add an entry. The masters themselves are never loaded.
+ * (400 wide) for the Websites card's devices, a four-screen scroll capture in /public/work/scroll
+ * (800×2000) and a four-screen phone capture in /public/work/mstrip (600×4895: 440×897 pt Safari
+ * screens, iPhone user agent); then add an entry. The masters themselves are never loaded.
  * `<slug>-m.jpg` is the Safari web area of an iPhone Pro Max: 440×897 pt @2x (the 59 pt status bar
  * is drawn by <PhoneMock/>), captured with an iPhone Safari user agent.
  */
@@ -127,4 +128,12 @@ export function phoneScreen(p: Project): PhoneScreen {
  */
 export function laptopScreen(p: Project): PhoneScreen {
   return { ...phoneScreen(p), src: asset(`/work/laptop/${p.slug}.webp`), alt: `${p.name} website on a laptop` };
+}
+
+/**
+ * The project's phone scroll capture: four iPhone Safari screens (600×4895) for the work index's
+ * phones, which scroll it by moving [data-phone-strip].
+ */
+export function phoneStrip(p: Project): PhoneScreen {
+  return { ...phoneScreen(p), src: asset(`/work/mstrip/${p.slug}.webp`), strip: true };
 }

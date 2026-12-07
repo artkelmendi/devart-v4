@@ -2,22 +2,25 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { screenScroll } from "@/lib/screenScroll";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { ArrowUpRight } from "@/components/ui/icons";
+import { PhoneMock } from "@/components/ui/PhoneMock";
 import { asset } from "@/lib/asset";
-import { projects, type Project } from "@/content/projects";
+import { projects, phoneStrip, type Project } from "@/content/projects";
+import { WorkDeck } from "./WorkDeck";
 
 /**
  * Work: every site in full. Each one is its whole 16:10 screen, resting on its hero; hover
  * one (or tab to it) and its page starts scrolling inside the screen (a four-screen capture
- * moved by a transform, not a video), and on leave it glides back up to the hero. Touch
- * screens can't hover, so there every screen stays on its hero.
+ * moved by a transform, not a video), while an iPhone showing the same site rises at the
+ * screen's corner and scrolls with it; on leave both glide back up and the phone sinks away.
+ * Touch screens can't hover, so there every screen stays on its hero.
  * Below each screen: the name in wide type, the client and tags, and a line on what was built.
- * Two staggered columns on desktop, two even columns on tablets, one on phones. Hovering a
- * site brings it forward and steps the rest back. Captures: /work/scroll.
+ * Two staggered columns on desktop, two even columns on tablets. Hovering a site brings it
+ * forward and steps the rest back. Phones get their own swipeable row of iPhones (WorkDeck).
+ * Captures: /work/scroll (desktop), /work/mstrip (phone, loaded on the first hover).
  */
-const END = -75; // the capture is four screens, 2.5x as tall as it is wide, in a 16:10 window
-const DOWN = 9; // s to scroll from the hero to the bottom of the capture
 
 export function Work() {
   const root = useRef<HTMLElement>(null);
@@ -25,51 +28,30 @@ export function Work() {
   useGSAP(
     () => {
       // touch screens can't hover, so there the screens stay on their heroes
-      if (prefersReducedMotion() || window.matchMedia("(hover: none)").matches) return;
-      const screens = gsap.utils.toArray<HTMLElement>("[data-screen]", root.current);
+      if (window.matchMedia("(hover: none)").matches) return;
+      const reduce = prefersReducedMotion();
       const offs: (() => void)[] = [];
 
-      const players = screens.map((screen) => {
-        const img = screen.querySelector<HTMLElement>("img")!;
-        let tl: gsap.core.Timeline | null = null;
-        const at = () => gsap.getProperty(img, "yPercent") as number;
-
+      gsap.utils.toArray<HTMLElement>("[data-screen]", root.current).forEach((screen) => {
+        const link = screen.closest("a")!;
+        const phone = link.querySelector<HTMLImageElement>("[data-phone-strip]");
+        // the phone's capture loads on the first hover, not with the page
+        const wake = () => {
+          if (phone?.dataset.src && !phone.src) phone.src = phone.dataset.src;
+        };
+        const p = screenScroll(phone ? [screen.querySelector("img")!, phone] : [screen.querySelector("img")!]);
         const play = () => {
-          if (tl) return;
-          gsap.killTweensOf(img);
-          // down from wherever it is, then up and down again for as long as it stays active
-          tl = gsap
-            .timeline()
-            .to(img, { yPercent: END, duration: Math.max(1.5, (DOWN * (at() - END)) / -END), ease: "sine.out" })
-            .add(
-              gsap
-                .timeline({ repeat: -1 })
-                .to(img, { yPercent: 0, duration: 2.4, ease: "power3.inOut" }, "+=1.2")
-                .to(img, { yPercent: END, duration: DOWN, ease: "sine.inOut" }, "+=1"),
-            );
-          // ease into motion rather than jumping straight to full speed
-          tl.timeScale(0);
-          gsap.to(tl, { timeScale: 1, duration: 0.6, ease: "power1.out" });
+          wake();
+          if (!reduce) p.play();
         };
-        const stop = () => {
-          if (!tl) return;
-          gsap.killTweensOf(tl);
-          tl.kill();
-          tl = null;
-          gsap.to(img, { yPercent: 0, duration: 0.5 + (1.1 * -at()) / -END, ease: "power3.out" });
-        };
-        return { screen, play, stop };
-      });
-
-      players.forEach((p) => {
-        const link = p.screen.closest("a")!;
-        const enter = (e: PointerEvent) => e.pointerType === "mouse" && p.play();
-        const focus = () => link.matches(":focus-visible") && p.play();
+        const enter = (e: PointerEvent) => e.pointerType === "mouse" && play();
+        const focus = () => link.matches(":focus-visible") && play();
         link.addEventListener("pointerenter", enter);
         link.addEventListener("pointerleave", p.stop);
         link.addEventListener("focus", focus);
         link.addEventListener("blur", p.stop);
         offs.push(() => {
+          p.stop();
           link.removeEventListener("pointerenter", enter);
           link.removeEventListener("pointerleave", p.stop);
           link.removeEventListener("focus", focus);
@@ -109,8 +91,10 @@ export function Work() {
           </TextReveal>
         </div>
 
+        <WorkDeck />
+
         <ol
-          className="group/list mt-[clamp(2.5rem,6vw,5rem)] grid gap-x-6 gap-y-16 [--signal-x:0.955] md:grid-cols-2 md:[--signal-x:0.5] lg:gap-x-[clamp(3rem,6vw,6rem)] lg:gap-y-24 lg:pb-[14vw]"
+          className="group/list mt-[clamp(2.5rem,6vw,5rem)] hidden gap-x-6 gap-y-16 md:grid md:grid-cols-2 lg:gap-x-[clamp(3rem,6vw,6rem)] lg:gap-y-24 lg:pb-[14vw]"
           data-signal="0.5"
           data-signal-at="1"
           data-signal-spread="12"
@@ -135,18 +119,31 @@ function Item({ p }: { p: Project }) {
         data-cursor="Visit"
         className="group block"
       >
-        <div
-          data-screen=""
-          className="relative aspect-[16/10] overflow-hidden rounded-[12px] bg-ink-2 ring-1 ring-ivory/10 transition-[box-shadow,transform] duration-700 [transition-timing-function:var(--ease-expo)] group-hover:-translate-y-1.5 group-hover:shadow-[0_34px_60px_-24px_rgba(0,0,0,0.9)] group-hover:ring-ivory/25"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={asset(`/work/scroll/${p.slug}.webp`)}
-            alt={`${p.name} website, home page`}
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-x-0 top-0 block h-auto w-full max-w-none"
-          />
+        <div className="relative">
+          <div
+            data-screen=""
+            className="relative aspect-[16/10] overflow-hidden rounded-[12px] bg-ink-2 ring-1 ring-ivory/10 transition-[box-shadow,translate] duration-700 [transition-timing-function:var(--ease-expo)] group-hover:-translate-y-1.5 group-hover:shadow-[0_34px_60px_-24px_rgba(0,0,0,0.9)] group-hover:ring-ivory/25"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={asset(`/work/scroll/${p.slug}.webp`)}
+              alt={`${p.name} website, home page`}
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-x-0 top-0 block h-auto w-full max-w-none"
+            />
+          </div>
+
+          {/* the same site on a phone: rises at the corner on hover and scrolls with the screen */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none invisible absolute -right-[3.5%] -bottom-[7%] z-10 w-[21%] origin-bottom translate-y-[14%] rotate-[5deg] opacity-0 transition-[opacity,translate,rotate,visibility] duration-300 ease-out group-hover:visible group-hover:-translate-y-1.5 group-hover:rotate-0 group-hover:opacity-100 group-hover:delay-100 group-hover:duration-[900ms] group-hover:[transition-timing-function:var(--ease-expo)] group-focus-visible:visible group-focus-visible:-translate-y-1.5 group-focus-visible:rotate-0 group-focus-visible:opacity-100 motion-reduce:translate-y-0 motion-reduce:rotate-0"
+          >
+            <PhoneMock
+              screens={[{ ...phoneStrip(p), defer: true }]}
+              className="rounded-[17.5%/8.44%] shadow-[0_28px_44px_-18px_rgba(0,0,0,0.9)]"
+            />
+          </div>
         </div>
 
         <h3

@@ -9,6 +9,9 @@ import type { CSSProperties } from "react";
  *
  * Screenshots should be the Safari web area: 440×897 pt (any @x). Several `screens` stack
  * (first on top) so a parent can wipe between them via [data-phone-screen].
+ * A `strip` screen is a four-screen scroll capture (440×3588 pt) shown from its top; a parent
+ * scrolls the page by moving [data-phone-strip] (yPercent -75 reaches the last screen).
+ * `defer` leaves the image unloaded (its URL in data-src) until a parent asks for it.
  */
 
 export type PhoneScreen = {
@@ -20,6 +23,10 @@ export type PhoneScreen = {
   /** light page → dark status text, light glass; dark page → the reverse */
   tone: "light" | "dark";
   alt?: string;
+  /** src is a four-screen scroll capture, not a single screen */
+  strip?: boolean;
+  /** don't load until a parent copies data-src to src */
+  defer?: boolean;
 };
 
 // 1 pt of the 440 pt-wide screen, in units of the phone's width (screen = 91.6% of it)
@@ -39,7 +46,8 @@ export function PhoneMock({
   priority?: boolean;
 }) {
   return (
-    <div className={`relative [container-type:inline-size] ${className}`}>
+    // isolate: the layers inside keep their z-index to themselves, so a parent can lay a shade over the phone
+    <div className={`relative isolate [container-type:inline-size] ${className}`}>
       <div className="relative" style={{ aspectRatio: "100 / 207.4" }}>
         {/* side buttons: action + volume on the left, side button + camera control on the right */}
         {[
@@ -144,15 +152,33 @@ function Screen({ s, first, priority }: { s: PhoneScreen; first: boolean; priori
       </div>
 
       {/* the page */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={s.src}
-        alt={first ? s.alt ?? "" : ""}
-        loading={priority ? "eager" : "lazy"}
-        decoding="async"
-        className="absolute inset-x-0 bottom-0 block w-full object-cover object-top"
-        style={{ top: pt(59), height: `calc(100% - ${pt(59)})` }}
-      />
+      {s.strip ? (
+        // a scroll capture, clipped under the status bar so it can move without covering it
+        <div className="absolute inset-x-0 bottom-0 overflow-hidden" style={{ top: pt(59) }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            data-phone-strip=""
+            src={s.defer ? undefined : s.src}
+            data-src={s.defer ? s.src : undefined}
+            alt={first ? s.alt ?? "" : ""}
+            loading={priority ? "eager" : "lazy"}
+            decoding="async"
+            draggable={false}
+            className="block h-auto w-full max-w-none"
+            style={{ aspectRatio: "440 / 3588" }}
+          />
+        </div>
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={s.src}
+          alt={first ? s.alt ?? "" : ""}
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          className="absolute inset-x-0 bottom-0 block w-full object-cover object-top"
+          style={{ top: pt(59), height: `calc(100% - ${pt(59)})` }}
+        />
+      )}
 
       {/* iOS 26 Safari: floating back button, address field and more button */}
       <div className="absolute flex items-center" style={{ left: pt(12), right: pt(12), bottom: pt(30), height: pt(48), gap: pt(8) }}>

@@ -1,5 +1,7 @@
 "use client";
 
+import { scroller } from "@/lib/scroll";
+
 /**
  * Tells an animated piece when it is worth animating: `cb(true)` once it is on screen and not
  * buried under a stacked card (StackCards marks a card `data-covered` once the next one has slid
@@ -21,7 +23,8 @@ export function onActive(el: Element, cb: (active: boolean) => void, rootMargin 
       seen = e.isIntersecting;
       emit();
     },
-    { rootMargin },
+    // on phones the page scrolls inside #scroller; observing against it lets the margin reach
+    { root: scroller(), rootMargin },
   );
   io.observe(el);
   const mo = card ? new MutationObserver(emit) : null;

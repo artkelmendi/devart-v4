@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { onActive } from "@/lib/active";
+import { scroller } from "@/lib/scroll";
 import { projects, phoneScreen, laptopScreen } from "@/content/projects";
 import { LaptopMock } from "@/components/ui/LaptopMock";
 import { PhoneMock } from "@/components/ui/PhoneMock";
@@ -36,7 +37,8 @@ export function BrowserDemo() {
             img.decode().catch(() => {});
           });
         },
-        { rootMargin: "100% 0px" },
+        // root: on phones the page scrolls inside #scroller, whose clip a viewport margin can't reach
+        { root: scroller(), rootMargin: "100% 0px" },
       );
       near.observe(el);
       // only the screen showing and the one wiping in are drawn: the rest are hidden, so the
