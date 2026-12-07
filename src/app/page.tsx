@@ -8,6 +8,7 @@ import { Services } from "@/sections/Services";
 import { Toolbox } from "@/sections/Toolbox";
 import { Work } from "@/sections/Work";
 import { Contact } from "@/sections/Contact";
+import { Dive } from "@/sections/Dive";
 import { HeroBackdrop } from "@/components/hero/HeroBackdrop";
 
 /**
@@ -29,6 +30,7 @@ export default function Home() {
         <Services />
         <Toolbox />
         <Work />
+        <Dive />
         <Contact />
       </main>
       <Footer />

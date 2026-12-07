@@ -6,6 +6,7 @@ import { scroll } from "@/lib/scroll";
 import { intro } from "@/lib/intro";
 import { signal } from "@/lib/signal";
 import { tokenChannels } from "@/lib/palette";
+import { quality, onQuality } from "@/lib/quality";
 
 /**
  * The page's backbone: a braid of signal strands that starts in the hero, threads through
@@ -49,6 +50,8 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
     let H = 0;
     let dpr = 1;
     let pts: Anchor[] = [];
+    let endEl: Element | null = null;
+    let endCheck = 0;
     let ready = false;
     let grow = 0; // 0..1 after the intro
     let head = 0; // doc-space y of the head (smoothed)
@@ -68,9 +71,16 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
     };
 
     function measure() {
-      W = window.innerWidth;
-      H = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // the bitmap must match the canvas's own box exactly, or the drawing is stretched:
+      // - width: the page beside the scrollbar (innerWidth would include it, squeezing every
+      //   x towards the left, ~10px off by the right edge, so the line missed the footer dot)
+      // - height: 100lvh (the viewport with the browser bars hidden), so it keeps its size
+      //   when mobile toolbars slide in and out; a stretched bitmap is what made lines jump
+      const box = canvas.getBoundingClientRect();
+      W = box.width || document.documentElement.clientWidth;
+      H = box.height || window.innerHeight;
+      // 2x on sharp screens; 1x if this device can't keep up (lib/quality.ts)
+      dpr = Math.min(window.devicePixelRatio || 1, quality.low ? 1 : 2);
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       const defSpread = mobile ? 26 : 46;
@@ -102,8 +112,9 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
         raw.push({ x: c.x, y: c.y, spread: 0, m: 0, node: el, r: c.r });
       });
       const end = document.querySelector("[data-signal-end]");
-      if (end && rendered(end)) {
-        const c = centre(end);
+      endEl = end && rendered(end) ? end : null;
+      if (endEl) {
+        const c = centre(endEl);
         raw.push({ x: c.x, y: c.y, spread: 0, m: 0, r: c.r });
       }
 
@@ -115,6 +126,8 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
         if (a.y > last.y + 70) pts.push(a);
         else if (a.node && pts.length > 1 && !last.node) pts[pts.length - 1] = a; // nodes win over waypoints
       }
+      // only watch the end dot if it survived the merge above as the last point
+      if (endEl && (pts[pts.length - 1].r === undefined || pts[pts.length - 1].node)) endEl = null;
       // Catmull-Rom style tangents of x(y); vertical through origin, nodes and end
       for (let k = 0; k < pts.length; k++) {
         const p0 = pts[Math.max(0, k - 1)];
@@ -223,6 +236,21 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
       if (!reduce) time += dt;
       const sy = scroll.y;
       vel = Math.min(Math.abs(scroll.velocity), 60);
+
+      // the line has to land in the end dot: while it is near the screen, check twice a second
+      // that the dot hasn't moved (late fonts, wrapping) without the page changing size
+      endCheck -= dt;
+      if (endEl && endCheck <= 0) {
+        endCheck = 0.5;
+        const last = pts[pts.length - 1];
+        if (last.y - sy < H * 1.5) {
+          const c = centre(endEl);
+          if (Math.abs(c.x - last.x) > 0.5 || Math.abs(c.y - last.y) > 0.5) {
+            measure();
+            if (!ready) return;
+          }
+        }
+      }
 
       const start = pts[0].y;
       const end = pts[pts.length - 1].y;
@@ -414,6 +442,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
     });
     ro.observe(document.body);
     ScrollTrigger.addEventListener("refresh", measure);
+    const offQuality = onQuality(measure);
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     window.addEventListener("pointerdown", onDown, { passive: true });
@@ -430,6 +459,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
       ro.disconnect();
       window.clearTimeout(roTimer);
       ScrollTrigger.removeEventListener("refresh", measure);
+      offQuality();
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("pointerdown", onDown);
@@ -437,5 +467,5 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
     };
   }, [strands]);
 
-  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 h-full w-full" />;
+  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-0 h-lvh w-full" />;
 }

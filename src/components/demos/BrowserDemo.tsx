@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { onActive } from "@/lib/active";
 import { projects, phoneScreen, laptopScreen } from "@/content/projects";
 import { LaptopMock } from "@/components/ui/LaptopMock";
 import { PhoneMock } from "@/components/ui/PhoneMock";
@@ -24,22 +25,40 @@ export function BrowserDemo() {
       const desk = gsap.utils.toArray<HTMLElement>("[data-laptop-screen]", el);
       const phone = gsap.utils.toArray<HTMLElement>("[data-phone-screen]", el);
       const urls = gsap.utils.toArray<HTMLElement>("[data-laptop-url]", el);
-      gsap.set([...desk.slice(1), ...phone.slice(1)], { clipPath: "inset(100% 0% 0% 0%)" });
+      // hidden screens never lazy-load by themselves, so once the card is near, fetch and decode
+      // every screen ahead of time: each wipe then shows a ready image, decoded off the main thread
+      const near = new IntersectionObserver(
+        ([e]) => {
+          if (!e.isIntersecting) return;
+          near.disconnect();
+          gsap.utils.toArray<HTMLImageElement>("img", el).forEach((img) => {
+            img.loading = "eager";
+            img.decode().catch(() => {});
+          });
+        },
+        { rootMargin: "100% 0px" },
+      );
+      near.observe(el);
+      // only the screen showing and the one wiping in are drawn: the rest are hidden, so the
+      // browser doesn't repaint four stacked pages (and twelve frosted-glass bars) as the card moves
+      gsap.set([...desk.slice(1), ...phone.slice(1)], { clipPath: "inset(100% 0% 0% 0%)", visibility: "hidden" });
 
       const tl = gsap.timeline({ repeat: -1 });
       items.forEach((_, k) => {
         const n = (k + 1) % items.length;
         tl.to({}, { duration: 2.6 })
-          .set([desk[n], phone[n]], { zIndex: 2, clipPath: "inset(100% 0% 0% 0%)" })
+          .set([desk[n], phone[n]], { zIndex: 2, clipPath: "inset(100% 0% 0% 0%)", visibility: "visible" })
           .set([desk[k], phone[k]], { zIndex: 1 })
           .to(desk[n], { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "expo.inOut" })
           .to(urls[n], { duration: 0.9, scrambleText: { text: items[n].domain, chars: "abcdefghijklmnopqrstuvwxyz.-", speed: 0.6 } }, "<0.15")
           .to(phone[n], { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "expo.inOut" }, "<0.1")
-          .set([desk[k], phone[k]], { zIndex: 0 });
+          .set([desk[k], phone[k]], { zIndex: 0, visibility: "hidden" });
       });
-      const io = new IntersectionObserver(([e]) => (e.isIntersecting ? tl.resume() : tl.pause()));
-      io.observe(el);
-      return () => io.disconnect();
+      const stopActive = onActive(el, (on) => (on ? tl.resume() : tl.pause()));
+      return () => {
+        near.disconnect();
+        stopActive();
+      };
     },
     { scope: root },
   );

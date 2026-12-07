@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/gsap";
 import { tokenChannels } from "@/lib/palette";
+import { onActive } from "@/lib/active";
+import { quality } from "@/lib/quality";
 
 /**
  * Embedded card: "devart." transmitted the way a radio sends it. Each character's 8 ASCII
@@ -40,7 +42,7 @@ export function CarrierDemo() {
     let W = 0;
     let H = 0;
     let raf = 0;
-    let visible = false;
+    let drawn = 0;
     let now = 3.2; // in bits
     let last = performance.now();
     let lit = -1;
@@ -150,19 +152,22 @@ export function CarrierDemo() {
         letters.forEach((s, i) => s.classList.toggle("is-on", i === ch));
         lit = ch;
       }
-
-      if (visible && !reduce) raf = requestAnimationFrame(draw);
     };
 
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
+    // at most 60 frames a second (30 on slow devices), and only while it can be seen
+    const loop = (t: number) => {
+      raf = requestAnimationFrame(loop);
+      if (t - drawn < (quality.low ? 28 : 12)) return;
+      drawn = t;
+      draw();
+    };
+    const stopActive = onActive(cv, (on) => {
       cancelAnimationFrame(raf);
-      if (visible) {
+      if (on && !reduce) {
         last = performance.now();
-        raf = requestAnimationFrame(draw);
+        raf = requestAnimationFrame(loop);
       }
     });
-    io.observe(cv);
     const ro = new ResizeObserver(() => {
       size();
       draw();
@@ -182,7 +187,7 @@ export function CarrierDemo() {
     draw();
     return () => {
       cancelAnimationFrame(raf);
-      io.disconnect();
+      stopActive();
       ro.disconnect();
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);

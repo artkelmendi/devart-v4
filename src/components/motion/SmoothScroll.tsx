@@ -4,11 +4,13 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 import { scroll, emitScroll } from "@/lib/scroll";
+import { watchQuality } from "@/lib/quality";
 
 /**
  * Lenis smooth scroll wired into GSAP's ticker + ScrollTrigger.
  * Also maintains the shared scroll store (position, velocity, direction).
  * With reduced motion, native scroll is kept and only the store is updated.
+ * It also starts the frame-budget watchdog (lib/quality.ts).
  */
 export function SmoothScroll() {
   useEffect(() => {
@@ -49,8 +51,10 @@ export function SmoothScroll() {
     };
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
+    const stopWatch = watchQuality();
 
     return () => {
+      stopWatch();
       gsap.ticker.remove(tick);
       window.removeEventListener("scroll", ScrollTrigger.update);
       lenis?.destroy();

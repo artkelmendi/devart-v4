@@ -53,6 +53,8 @@ export function Cursor() {
     let mode: Mode = "idle";
     let target: HTMLElement | null = null;
     let label = "";
+    let labelW = 0; // half the label's size, measured when it changes rather than every frame
+    let labelH = 0;
     let arm = 6;
     let raf = 0;
 
@@ -81,7 +83,11 @@ export function Cursor() {
       mode = s.mode;
       target = s.el;
       label = s.label;
-      if (mode === "label") t.textContent = label;
+      if (mode === "label") {
+        t.textContent = label;
+        labelW = t.offsetWidth / 2 + 9;
+        labelH = t.offsetHeight / 2 + 8;
+      }
       gsap.to(t, { opacity: mode === "label" ? 1 : 0, scale: mode === "label" ? 1 : 0.85, duration: 0.3, ease: "expo.out" });
       gsap.to(d, { scale: mode === "idle" ? 1 : 0, duration: 0.25, ease: "power3.out" });
       gsap.to(cs, { opacity: mode === "hide" ? 0 : 1, duration: 0.25 });
@@ -103,12 +109,10 @@ export function Cursor() {
         rt = r.right + p;
         bt = r.bottom + p;
       } else if (mode === "label") {
-        const w = t.offsetWidth / 2 + 9;
-        const h = t.offsetHeight / 2 + 8;
-        l = px - w;
-        tp = py - h;
-        rt = px + w;
-        bt = py + h;
+        l = px - labelW;
+        tp = py - labelH;
+        rt = px + labelW;
+        bt = py + labelH;
       } else {
         const s = (IDLE + Math.min(18, speed * 0.7)) / 2 - press * 3;
         l = px - s;
@@ -145,15 +149,16 @@ export function Cursor() {
       show();
       apply(resolve(e.target as Element));
     };
-    // what's under a still pointer changes when the page scrolls
-    let pending = false;
+    // what's under a still pointer changes when the page scrolls. Checking makes the browser
+    // settle the layout there and then, so do it at most ten times a second, not every frame
+    // (the last check always lands after the scroll stops)
+    let pending = 0;
     const scroll = () => {
       if (pending || !shown) return;
-      pending = true;
-      requestAnimationFrame(() => {
-        pending = false;
+      pending = window.setTimeout(() => {
+        pending = 0;
         apply(resolve(document.elementFromPoint(px, py)));
-      });
+      }, 100);
     };
     const leave = () => {
       shown = false;
@@ -170,6 +175,7 @@ export function Cursor() {
     html.addEventListener("pointerleave", leave);
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(pending);
       html.classList.remove("has-cursor");
       window.removeEventListener("pointermove", move);
       window.removeEventListener("scroll", scroll);

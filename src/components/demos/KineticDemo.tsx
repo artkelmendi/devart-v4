@@ -2,14 +2,23 @@
 
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/gsap";
+import { onActive } from "@/lib/active";
+import { quality } from "@/lib/quality";
 
 /**
  * Motion card: a kinetic type poster. "motion" is stacked in rows (solid and outlined) and a
  * wave of weight and width travels through Archivo's variable axes, diagonally across the
  * rows. Near the cursor the letters swell toward full weight and width.
+ *
+ * Kept light on purpose: every new weight/width pair makes the browser build a new instance of
+ * the font and reshape the letter, which is what made this card stutter. So the axes move in
+ * LEVELS fixed steps (the same few instances are reused from cache, and the steps are under a
+ * pixel at this size), a letter is only touched when its step changes, updates are capped at
+ * 60 fps (30 on slow devices, see lib/quality.ts), and it rests when off screen or covered.
  */
 const WORD = "motion";
 const ROWS = 5;
+const LEVELS = 36;
 
 export function KineticDemo() {
   const root = useRef<HTMLDivElement>(null);
@@ -17,21 +26,26 @@ export function KineticDemo() {
   useEffect(() => {
     const el = root.current!;
     const letters = Array.from(el.querySelectorAll<HTMLSpanElement>("[data-k]"));
+    const shown = new Int16Array(letters.length).fill(-1); // step each letter is showing
     const reduce = prefersReducedMotion();
     const pointer = { x: 0.5, y: 0.5, on: 0, target: 0 };
     let raf = 0;
-    let visible = false;
+    let active = false;
     let t = 1.7;
     let last = performance.now();
+    let drawn = 0;
 
-    const paint = () => {
-      const now = performance.now();
+    const paint = (now = performance.now()) => {
+      if (active && !reduce) raf = requestAnimationFrame(paint);
+      // high-refresh screens don't need more than 60 updates a second; slow devices get 30
+      if (now - drawn < (quality.low ? 28 : 12)) return;
+      drawn = now;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (!reduce) t += dt;
       pointer.on += (pointer.target - pointer.on) * (1 - Math.pow(0.88, dt * 60));
       const n = WORD.length;
-      letters.forEach((s, k) => {
+      for (let k = 0; k < letters.length; k++) {
         const i = k % n;
         const r = Math.floor(k / n);
         // travelling wave, offset per letter and per row so it runs diagonally
@@ -43,22 +57,22 @@ export function KineticDemo() {
           const near = Math.exp(-(dx * dx + dy * dy) / 0.035);
           v = v * (1 - 0.55 * pointer.on) + near * pointer.on;
         }
-        const wght = Math.round(180 + 720 * v);
-        const wdth = Math.round(66 + 59 * v);
-        s.style.fontVariationSettings = `"wght" ${wght}, "wdth" ${wdth}`;
-      });
-      if (visible && !reduce) raf = requestAnimationFrame(paint);
+        const step = Math.round(v * LEVELS);
+        if (step === shown[k]) continue;
+        shown[k] = step;
+        const q = step / LEVELS;
+        letters[k].style.fontVariationSettings = `"wght" ${Math.round(180 + 720 * q)}, "wdth" ${Math.round((66 + 59 * q) * 10) / 10}`;
+      }
     };
 
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
+    const stop = onActive(el, (on) => {
+      active = on;
       cancelAnimationFrame(raf);
-      if (visible) {
+      if (on && !reduce) {
         last = performance.now();
         raf = requestAnimationFrame(paint);
       }
     });
-    io.observe(el);
 
     const move = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
@@ -73,7 +87,7 @@ export function KineticDemo() {
 
     return () => {
       cancelAnimationFrame(raf);
-      io.disconnect();
+      stop();
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
     };
@@ -82,7 +96,7 @@ export function KineticDemo() {
   return (
     <div
       ref={root}
-      className="relative flex h-full min-h-[18rem] select-none flex-col justify-center overflow-hidden [container-type:inline-size]"
+      className="relative flex h-full min-h-[18rem] select-none flex-col justify-center overflow-hidden [contain:layout_paint] [container-type:inline-size]"
       role="img"
       aria-label="The word motion stacked in five rows, its letters swelling in weight and width in a travelling wave"
     >

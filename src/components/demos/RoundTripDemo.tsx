@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { tokenRgba } from "@/lib/palette";
+import { onActive } from "@/lib/active";
 
 /**
  * Full-stack card demo: one change, all the way down. A small orders screen (the product),
@@ -208,8 +209,7 @@ export function RoundTripDemo() {
       }
     };
     timer = window.setTimeout(tick, 1800);
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-    io.observe(el);
+    const stopActive = onActive(el, (on) => (visible = on));
     const on = () => (engaged = true);
     const off = () => (engaged = false);
     el.addEventListener("pointerenter", on);
@@ -218,7 +218,7 @@ export function RoundTripDemo() {
     el.addEventListener("focusout", off);
     return () => {
       clearTimeout(timer);
-      io.disconnect();
+      stopActive();
       tl.current?.kill();
       el.removeEventListener("pointerenter", on);
       el.removeEventListener("pointerleave", off);

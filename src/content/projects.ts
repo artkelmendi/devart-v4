@@ -3,7 +3,11 @@ import type { PhoneScreen } from "@/components/ui/PhoneMock";
 
 /**
  * Selected work. Screenshots live in /public/work (captured from the live sites on 2026-12-06).
- * Add a project: drop `<slug>.jpg` (1440×900 @1.5x) and `<slug>-m.jpg` in /public/work and add an entry.
+ * Add a project: drop the masters `<slug>.jpg` (1440×900 @1.5x) and `<slug>-m.jpg` in /public/work, then
+ * the copies the page actually loads, each sized to what it is shown at: /public/work/thumb (960 and
+ * 360 wide, hero wall), /public/work/laptop/<slug>.webp (1200 wide) and /public/work/phone/<slug>.webp
+ * (400 wide) for the Websites card's devices, and a four-screen scroll capture in /public/work/scroll
+ * (800×2000); then add an entry. The masters themselves are never loaded.
  * `<slug>-m.jpg` is the Safari web area of an iPhone Pro Max: 440×897 pt @2x (the 59 pt status bar
  * is drawn by <PhoneMock/>), captured with an iPhone Safari user agent.
  */
@@ -90,12 +94,26 @@ export const projects: Project[] = [
     domain: "wolfshop.style",
     phone: { bar: "#fafbf9", tone: "light" },
   },
+  {
+    slug: "miliexpress",
+    name: "MILIEXPRESS",
+    client: "Independent news gazette",
+    summary: "An Albanian news site set like a broadsheet: a front page of top stories, sections from politics to culture, and room for ads built in.",
+    tags: ["News", "Albanian", "Editorial"],
+    url: "https://artkelmendi.github.io/miliexpress/",
+    domain: "miliexpress",
+    phone: { bar: "#faf9f4", tone: "light" },
+  },
 ];
 
-/** The phone-mock screen for a project: its Safari capture, host and status-bar tint. */
+/**
+ * The phone-mock screen for a project: its Safari capture, host and status-bar tint. The phone is
+ * at most ~130 px wide, so a 400 px copy is sharp even at 3x; the 880 px master cost the GPU
+ * seven times the pixels for nothing.
+ */
 export function phoneScreen(p: Project): PhoneScreen {
   return {
-    src: asset(`/work/${p.slug}-m.jpg`),
+    src: asset(`/work/phone/${p.slug}.webp`),
     url: new URL(p.url).hostname.replace(/^www\./, ""),
     bar: p.phone.bar,
     tone: p.phone.tone,
@@ -103,7 +121,10 @@ export function phoneScreen(p: Project): PhoneScreen {
   };
 }
 
-/** The project's desktop capture as a laptop screen (Safari toolbar tinted like the phone's status bar). */
+/**
+ * The project's desktop capture as a laptop screen (Safari toolbar tinted like the phone's status
+ * bar). The laptop is at most ~530 px wide, so the 1200 px copy covers 2x screens.
+ */
 export function laptopScreen(p: Project): PhoneScreen {
-  return { ...phoneScreen(p), src: asset(`/work/${p.slug}.jpg`), alt: `${p.name} website on a laptop` };
+  return { ...phoneScreen(p), src: asset(`/work/laptop/${p.slug}.webp`), alt: `${p.name} website on a laptop` };
 }

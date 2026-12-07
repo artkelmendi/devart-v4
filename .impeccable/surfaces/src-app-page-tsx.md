@@ -11,7 +11,7 @@ Home page of devart. (single scroll page). Mode: Experience (portfolio) with a P
 
 ## Audience and job
 
-Business owners, founders and agencies judging, in under a minute, whether Art can carry motion, product and website work. Proof: seven live client sites plus live in-page demos. Action: email inquiry (placeholder address until supplied).
+Business owners, founders and agencies judging, in under a minute, whether Art can carry motion, product and website work. Proof: eight live client sites plus live in-page demos. Action: email inquiry (placeholder address until supplied).
 
 ## Direction contract
 
@@ -19,7 +19,7 @@ THESIS: "Software that moves." The page is one signal path: a braided carrier li
 
 OWN-WORLD: Brand ink ground (#0d0c0c / #171717), ivory type (#F5F1EA), ice blue (#8FB8FF, the `--color-accent` token; the user rejected the brand's dusty rose, then amber) as the signal colour, deep ice / cobalt (#2451A2) for the Full-stack card (pine was rejected there), pine (#34483F) only in the contact shader as the deep secondary field; stone for quiet text. Archivo variable (wdth + wght) for all type, JetBrains Mono only for code, counters and measured readouts. Wordmark always the outlined brand vectors. Components: drenched brand-colour stacking cards, hairline rules, pill controls, ice dot as the recurring mark.
 
-STORY: Visitor sees the logo assemble, learns "software that moves signals / brands / products / people", understands the day-job rigor, scrolls four live service demos (kinetic type poster, an orders app whose clicks travel as an API call into live Postgres rows, MacBook Pro + iPhone in Safari, a BPSK carrier sending "devart."; never chart-widget demos, which the user called AI slop), sees the toolbox, browses seven real shipped sites, then emails.
+STORY: Visitor sees the logo assemble, learns "software that moves signals / brands / products / people", understands the day-job rigor, scrolls four live service demos (kinetic type poster, an orders app whose clicks travel as an API call into live Postgres rows, MacBook Pro + iPhone in Safari, a BPSK carrier sending "devart."; never chart-widget demos, which the user called AI slop), sees the toolbox, browses eight real shipped sites running live in an index, dives through a MacBook showing this site down into one ice pixel of the wordmark dot, then emails.
 
 FIRST VIEWPORT: Preloader: wordmark letters rise from a baseline, accent dot drops in, mono counter 000-100, then the wordmark FLIPs to its hero slot. Hero: h1 "Software that moves [scrambling word]" top-left at display size with variable-font proximity hover; short intro + "Start a project" ivory pill + "See the work" link top-right; full-width giant wordmark along the bottom with magnetic letters; signal line emerging from its dot. Behind it all, the Work wall: the real client sites drifting in columns on a tilted plane, dimmed into the ink, with a fine grain.
 

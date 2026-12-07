@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { gsap, useGSAP, isFinePointer, prefersReducedMotion } from "@/lib/gsap";
 import { asset } from "@/lib/asset";
 import { projects } from "@/content/projects";
+import { quality, onQuality } from "@/lib/quality";
 
 /**
  * Behind the hero: the real client sites drifting in columns on a tilted plane, dimmed into
@@ -30,12 +31,12 @@ function Grain() {
 
 /* ------------------------------------------------------------------ work wall */
 const COLS: { kind: "d" | "m"; order: number[]; dur: number; up: boolean }[] = [
-  { kind: "d", order: [0, 1, 2, 3, 4, 5, 6], dur: 100, up: true },
-  { kind: "m", order: [3, 6, 5, 1, 4, 0, 2], dur: 80, up: false },
-  { kind: "d", order: [2, 4, 0, 6, 5, 1, 3], dur: 115, up: true },
-  { kind: "d", order: [5, 3, 1, 6, 0, 2, 4], dur: 95, up: false },
-  { kind: "m", order: [1, 0, 4, 2, 6, 5, 3], dur: 85, up: true },
-  { kind: "d", order: [6, 4, 2, 5, 1, 3, 0], dur: 110, up: false },
+  { kind: "d", order: [0, 1, 2, 3, 4, 5, 6, 7], dur: 110, up: true },
+  { kind: "m", order: [3, 7, 6, 5, 1, 4, 0, 2], dur: 90, up: false },
+  { kind: "d", order: [2, 4, 7, 0, 6, 5, 1, 3], dur: 125, up: true },
+  { kind: "d", order: [5, 3, 1, 6, 7, 0, 2, 4], dur: 105, up: false },
+  { kind: "m", order: [1, 0, 4, 2, 6, 7, 5, 3], dur: 95, up: true },
+  { kind: "d", order: [7, 6, 4, 2, 5, 1, 3, 0], dur: 120, up: false },
 ];
 
 function WorkWall() {
@@ -66,12 +67,20 @@ function WorkWall() {
       };
       if (fine && !reduce) window.addEventListener("pointermove", move);
 
-      // columns only run while the hero is on screen
-      const io = new IntersectionObserver(([e]) => tweens.forEach((tw) => (e.isIntersecting && !reduce ? tw.resume() : tw.pause())));
+      // columns only run while the hero is on screen, and hold still on a device that can't keep
+      // up (lib/quality.ts): the wall is the busiest thing to composite on the page
+      let seen = false;
+      const sync = () => tweens.forEach((tw) => (seen && !reduce && !quality.low ? tw.resume() : tw.pause()));
+      const io = new IntersectionObserver(([e]) => {
+        seen = e.isIntersecting;
+        sync();
+      });
       io.observe(el);
+      const offQuality = onQuality(sync);
 
       return () => {
         io.disconnect();
+        offQuality();
         window.removeEventListener("pointermove", move);
       };
     },

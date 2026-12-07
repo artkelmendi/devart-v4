@@ -54,11 +54,16 @@ export function ProximityText({
         active = false;
         tos.forEach((to) => to(0));
       };
+      // only touch a letter when its value moved: at rest this does nothing at all
+      const shown = state.map(() => 0);
       const render = () => {
         for (let i = 0; i < chars.length; i++) {
-          const t = state[i].t;
-          if (t < 0.001 && !chars[i].style.fontVariationSettings) continue;
-          chars[i].style.fontVariationSettings = `"wght" ${(rest.wght + (peak.wght - rest.wght) * t).toFixed(0)}, "wdth" ${(rest.wdth + (peak.wdth - rest.wdth) * t).toFixed(1)}`;
+          const t = state[i].t < 0.001 ? 0 : state[i].t;
+          if (Math.abs(t - shown[i]) < 0.002) continue;
+          shown[i] = t;
+          chars[i].style.fontVariationSettings = t
+            ? `"wght" ${(rest.wght + (peak.wght - rest.wght) * t).toFixed(0)}, "wdth" ${(rest.wdth + (peak.wdth - rest.wdth) * t).toFixed(1)}`
+            : "";
         }
       };
       const host = root.closest<HTMLElement>("[data-proximity-host]") ?? root;

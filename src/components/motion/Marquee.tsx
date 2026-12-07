@@ -3,6 +3,7 @@
 import { useRef, type ReactNode } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { scroll } from "@/lib/scroll";
+import { onActive } from "@/lib/active";
 
 /**
  * Infinite marquee whose speed and direction react to scroll velocity.
@@ -38,9 +39,16 @@ export function Marquee({
       let hover = 1;
       let boost = 1;
       let dir = 1;
+      // the track's width comes from a ResizeObserver: reading scrollWidth every frame made the
+      // browser redo the page layout mid-frame whenever anything had changed it
+      let half = 0;
+      const ro = new ResizeObserver(() => (half = t.scrollWidth / 2));
+      ro.observe(t);
+      // and it only runs while it can be seen
+      let on = false;
+      const stopActive = onActive(root.current!, (a) => (on = a));
       const tick = (_: number, dms: number) => {
-        const half = t.scrollWidth / 2;
-        if (!half) return;
+        if (!on || !half) return;
         const v = scroll.velocity;
         dir = Math.abs(v) > 0.4 ? Math.sign(v) : dir;
         boost += (1 + Math.min(Math.abs(v) * velocityFactor * 10, 6) - boost) * 0.1;
@@ -56,6 +64,8 @@ export function Marquee({
       el.addEventListener("pointerleave", fast);
       return () => {
         gsap.ticker.remove(tick);
+        ro.disconnect();
+        stopActive();
         el.removeEventListener("pointerenter", slow);
         el.removeEventListener("pointerleave", fast);
       };
