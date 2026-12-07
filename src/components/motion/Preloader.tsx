@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { intro } from "@/lib/intro";
-import { scroll } from "@/lib/scroll";
+import { lockScroll } from "@/lib/scroll";
 
 const SESSION_KEY = "devart:intro-seen";
 
@@ -30,7 +30,7 @@ export function Preloader() {
       const finish = () => {
         el.style.display = "none";
         html.classList.remove("is-intro");
-        scroll.lenis?.start();
+        lockScroll(false);
         intro.emit("done");
       };
 
@@ -43,7 +43,7 @@ export function Preloader() {
       }
       el.classList.remove("preloader-failsafe");
       html.classList.add("is-intro");
-      scroll.lenis?.stop();
+      lockScroll(true);
 
       let seen = false;
       try {

@@ -48,6 +48,8 @@ html {
   /* keep the scrollbar's space reserved while the intro locks scrolling; otherwise the page
      narrows the moment the intro ends and the hero wordmark jumps under the handoff */
   scrollbar-gutter: stable;
+  /* phones: no rubber-band past the top or the bottom of the page (and no pull-to-refresh) */
+  overscroll-behavior: none;
 }
 
 body {
@@ -58,6 +60,7 @@ body {
   font-variation-settings: "wdth" 100;
   caret-color: var(--color-accent);
   overflow-x: clip;
+  overscroll-behavior: none;
 }
 
 ::selection {
@@ -86,6 +89,7 @@ a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
 html.lenis, html.lenis body { height: auto; }
 /* hidden (not clip): with clip the reserved scrollbar gutter collapses while scrolling is locked */
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: hidden; }
+html.scroll-locked { overflow: hidden; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 

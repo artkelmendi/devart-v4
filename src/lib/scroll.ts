@@ -37,6 +37,16 @@ export function onScroll(fn: Listener) {
   };
 }
 
+/**
+ * Stop or allow page scrolling (the intro, the mobile menu). Works with or without Lenis:
+ * phones scroll natively (see SmoothScroll), so the lock is a class on <html> as well.
+ */
+export function lockScroll(on: boolean) {
+  document.documentElement.classList.toggle("scroll-locked", on);
+  if (on) scroll.lenis?.stop();
+  else scroll.lenis?.start();
+}
+
 /** Smoothly scroll to an element, a selector or a y value. Falls back to native when Lenis is off. */
 export function scrollToTarget(target: string | HTMLElement | number, offset = 0) {
   if (scroll.lenis) {

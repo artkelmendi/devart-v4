@@ -6,7 +6,7 @@ import { RollText } from "@/components/motion/RollText";
 import { PillLink } from "@/components/ui/PillLink";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { intro } from "@/lib/intro";
-import { onScroll, scroll, scrollToTarget } from "@/lib/scroll";
+import { onScroll, scrollToTarget, lockScroll } from "@/lib/scroll";
 import { site } from "@/content/site";
 
 /**
@@ -54,7 +54,7 @@ export function Nav() {
     if (!p) return;
     const links = p.querySelectorAll<HTMLElement>("[data-menu-item]");
     if (open) {
-      scroll.lenis?.stop();
+      lockScroll(true);
       gsap.set(p, { display: "flex" });
       gsap.fromTo(p, { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "expo.inOut" });
       gsap.fromTo(links, { yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.06, delay: 0.3, ease: "expo.out" });
@@ -71,7 +71,7 @@ export function Nav() {
           gsap.set(p, { display: "none" });
         },
       });
-      scroll.lenis?.start();
+      lockScroll(false);
     }
   }, [open]);
 
