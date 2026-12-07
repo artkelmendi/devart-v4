@@ -11,6 +11,7 @@ import type { PhoneScreen } from "./PhoneMock";
  * Screenshots are the Safari web area of a 1512×982 pt display (1512×898 pt; a 16:10
  * capture is cropped from the bottom). Several `screens` stack (first on top) so a parent
  * can wipe between them via [data-laptop-screen]; [data-laptop-url] is each layer's host.
+ * A screen with `content` shows live markup in the web area (sized in cqw of it) instead.
  */
 export type LaptopScreen = PhoneScreen;
 
@@ -26,7 +27,7 @@ const SYS = '"SF Pro Text",-apple-system,system-ui,"Segoe UI",sans-serif';
 
 export function LaptopMock({ screens, className = "" }: { screens: LaptopScreen[]; className?: string }) {
   return (
-    <div className={`relative [container-type:inline-size] ${className}`}>
+    <div className={`relative isolate [container-type:inline-size] ${className}`}>
       {/* lid: 88% of the base's width, which reads as the base's front edge being nearer */}
       <div className="relative mx-auto w-[88%] [container-type:inline-size]">
         <div
@@ -198,15 +199,21 @@ function SafariWindow({ s, first }: { s: LaptopScreen; first: boolean }) {
           </svg>
         </span>
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={s.src}
-        alt={first ? s.alt ?? "" : ""}
-        loading="lazy"
-        decoding="async"
-        className="absolute inset-x-0 bottom-0 block w-full object-cover object-top"
-        style={{ top: pt(TOOLBAR), height: `calc(100% - ${pt(TOOLBAR)})` }}
-      />
+      {s.content ? (
+        <div className="absolute inset-x-0 bottom-0 overflow-hidden [container-type:inline-size]" style={{ top: pt(TOOLBAR) }}>
+          {s.content}
+        </div>
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={s.src}
+          alt={first ? s.alt ?? "" : ""}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-x-0 bottom-0 block w-full object-cover object-top"
+          style={{ top: pt(TOOLBAR), height: `calc(100% - ${pt(TOOLBAR)})` }}
+        />
+      )}
     </div>
   );
 }

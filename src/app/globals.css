@@ -176,6 +176,9 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [rol
 
 /* Preloader failsafe: if JS never takes over, fade the overlay out */
 @keyframes preloader-failsafe { to { opacity: 0; visibility: hidden; } }
+/* site builder: the old mood is wiped away to the right; new content rises in */
+@keyframes sketch-wipe { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
+@keyframes sketch-in { from { opacity: 0; transform: translateY(1.2cqw); } }
 .preloader-failsafe { animation: preloader-failsafe 0.6s 5s forwards; }
 
 @media (prefers-reduced-motion: reduce) {

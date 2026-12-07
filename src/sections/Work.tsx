@@ -6,6 +6,8 @@ import { screenScroll } from "@/lib/screenScroll";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { ArrowUpRight } from "@/components/ui/icons";
 import { PhoneMock } from "@/components/ui/PhoneMock";
+import { ClientLogo } from "@/components/ui/ClientLogo";
+import { scrollToTarget } from "@/lib/scroll";
 import { asset } from "@/lib/asset";
 import { projects, phoneStrip, type Project } from "@/content/projects";
 import { WorkDeck } from "./WorkDeck";
@@ -19,11 +21,27 @@ import { WorkDeck } from "./WorkDeck";
  * Below each screen: the name in wide type, the client and tags, and a line on what was built.
  * Two staggered columns on desktop, two even columns on tablets. Hovering a site brings it
  * forward and steps the rest back. Phones get their own swipeable row of iPhones (WorkDeck).
+ * Under the intro, the clients' logos as an index (tablet and desktop): hover one to pick its
+ * site out of the grid (the rest step back), click it to go there. On phones the logos are the
+ * row's dial instead (WorkDeck).
  * Captures: /work/scroll (desktop), /work/mstrip (phone, loaded on the first hover).
  */
 
 export function Work() {
   const root = useRef<HTMLElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+
+  // a logo in the index picks its site out of the grid, as hovering the site itself would
+  const pick = (slug: string | null) => {
+    const ol = list.current;
+    if (!ol) return;
+    ol.toggleAttribute("data-pick", slug !== null);
+    ol.querySelectorAll<HTMLElement>(":scope > li").forEach((li) => li.toggleAttribute("data-picked", li.dataset.slug === slug));
+  };
+  const goTo = (slug: string) => {
+    const li = list.current?.querySelector<HTMLElement>(`[data-slug="${slug}"]`);
+    if (li) scrollToTarget(li, -Math.max(96, (window.innerHeight - li.offsetHeight) / 2));
+  };
 
   useGSAP(
     () => {
@@ -91,10 +109,39 @@ export function Work() {
           </TextReveal>
         </div>
 
+        {/* the clients as an index, in two halves either side of the signal line */}
+        <div className="mt-[clamp(2.5rem,5vw,4.5rem)] hidden grid-cols-2 gap-x-6 md:grid lg:gap-x-[clamp(3rem,6vw,6rem)]">
+          {[projects.slice(0, 4), projects.slice(4)].map((half, k) => (
+            <ul key={k} className="flex items-center justify-between gap-4">
+              {half.map((p) => (
+                <li key={p.slug}>
+                  <a
+                    href={`#work-${p.slug}`}
+                    aria-label={`${p.name}, in the list below`}
+                    data-cursor="View"
+                    onPointerEnter={(e) => e.pointerType === "mouse" && pick(p.slug)}
+                    onPointerLeave={() => pick(null)}
+                    onFocus={() => pick(p.slug)}
+                    onBlur={() => pick(null)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      goTo(p.slug);
+                    }}
+                    className="grid h-14 place-items-center text-ivory/45 transition-colors duration-300 hover:text-ivory focus-visible:text-ivory"
+                  >
+                    <ClientLogo p={p} size="clamp(1.05rem, 0.7rem + 0.7vw, 1.4rem)" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+
         <WorkDeck />
 
         <ol
-          className="group/list mt-[clamp(2.5rem,6vw,5rem)] hidden gap-x-6 gap-y-16 md:grid md:grid-cols-2 lg:gap-x-[clamp(3rem,6vw,6rem)] lg:gap-y-24 lg:pb-[14vw]"
+          ref={list}
+          className="group/list mt-[clamp(2.5rem,5vw,4.5rem)] hidden gap-x-6 gap-y-16 md:grid md:grid-cols-2 lg:gap-x-[clamp(3rem,6vw,6rem)] lg:gap-y-24 lg:pb-[14vw]"
           data-signal="0.5"
           data-signal-at="1"
           data-signal-spread="12"
@@ -111,7 +158,11 @@ export function Work() {
 function Item({ p }: { p: Project }) {
   return (
     // the right column sits lower, so the two columns read as a staggered spread, not a card grid
-    <li className="transition-opacity duration-500 lg:group-hover/list:opacity-45 lg:hover:opacity-100! lg:even:translate-y-[38%]">
+    <li
+      id={`work-${p.slug}`}
+      data-slug={p.slug}
+      className="transition-opacity duration-500 lg:group-hover/list:opacity-45 lg:group-data-pick/list:opacity-45 lg:hover:opacity-100! lg:data-picked:opacity-100! lg:even:translate-y-[38%]"
+    >
       <a
         href={p.url}
         target="_blank"

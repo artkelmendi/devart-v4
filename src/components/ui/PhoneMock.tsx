@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 /**
  * A Pro Max-class iPhone showing a page in Safari: titanium band, uniform bezels, Dynamic
@@ -12,6 +12,8 @@ import type { CSSProperties } from "react";
  * A `strip` screen is a four-screen scroll capture (440×3588 pt) shown from its top; a parent
  * scrolls the page by moving [data-phone-strip] (yPercent -75 reaches the last screen).
  * `defer` leaves the image unloaded (its URL in data-src) until a parent asks for it.
+ * `content` puts live markup in the web area instead of a capture (sized in cqw of that area;
+ * `src` is then only a key).
  */
 
 export type PhoneScreen = {
@@ -27,6 +29,8 @@ export type PhoneScreen = {
   strip?: boolean;
   /** don't load until a parent copies data-src to src */
   defer?: boolean;
+  /** live markup for the web area instead of an image; 100cqw = the page's width */
+  content?: ReactNode;
 };
 
 // 1 pt of the 440 pt-wide screen, in units of the phone's width (screen = 91.6% of it)
@@ -152,7 +156,11 @@ function Screen({ s, first, priority }: { s: PhoneScreen; first: boolean; priori
       </div>
 
       {/* the page */}
-      {s.strip ? (
+      {s.content ? (
+        <div className="absolute inset-x-0 bottom-0 overflow-hidden [container-type:inline-size]" style={{ top: pt(59) }}>
+          {s.content}
+        </div>
+      ) : s.strip ? (
         // a scroll capture, clipped under the status bar so it can move without covering it
         <div className="absolute inset-x-0 bottom-0 overflow-hidden" style={{ top: pt(59) }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

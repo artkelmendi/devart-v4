@@ -9,6 +9,8 @@ import type { PhoneScreen } from "@/components/ui/PhoneMock";
  * (400 wide) for the Websites card's devices, a four-screen scroll capture in /public/work/scroll
  * (800×2000) and a four-screen phone capture in /public/work/mstrip (600×4895: 440×897 pt Safari
  * screens, iPhone user agent); then add an entry. The masters themselves are never loaded.
+ * Logos: /public/logos/<slug>.png, a white-on-transparent mask 128 px tall captured from the live
+ * site's header (the clients agreed to their logos being shown); `logo` is its width ÷ height.
  * `<slug>-m.jpg` is the Safari web area of an iPhone Pro Max: 440×897 pt @2x (the 59 pt status bar
  * is drawn by <PhoneMock/>), captured with an iPhone Safari user agent.
  */
@@ -22,6 +24,8 @@ export type Project = {
   domain: string;
   /** phone mock chrome: status-bar colour (the page's top colour) and whether the page is light or dark */
   phone: { bar: string; tone: "light" | "dark" };
+  /** width ÷ height of the client's logo, /public/logos/<slug>.png (see <ClientLogo/>) */
+  logo: number;
 };
 
 export const projects: Project[] = [
@@ -34,6 +38,7 @@ export const projects: Project[] = [
     url: "https://ecc-ks.com/",
     domain: "ecc-ks.com",
     phone: { bar: "#2c3544", tone: "dark" },
+    logo: 3.93,
   },
   {
     slug: "baulipa",
@@ -44,6 +49,7 @@ export const projects: Project[] = [
     url: "https://artkelmendi.github.io/baulipa/",
     domain: "baulipa",
     phone: { bar: "#e3f2ef", tone: "light" },
+    logo: 3.359,
   },
   {
     slug: "curri",
@@ -54,6 +60,7 @@ export const projects: Project[] = [
     url: "https://curriarch.com/",
     domain: "curriarch.com",
     phone: { bar: "#0b0b0b", tone: "dark" },
+    logo: 5.422,
   },
   {
     slug: "aureberries",
@@ -64,6 +71,7 @@ export const projects: Project[] = [
     url: "https://artkelmendi.github.io/blueberries/", // TODO: switch back to http://aureberries.com/ once its DNS stops serving a GitHub Pages 404
     domain: "aureberries.com",
     phone: { bar: "#13111f", tone: "dark" },
+    logo: 3.164,
   },
   {
     slug: "gphotel",
@@ -74,6 +82,7 @@ export const projects: Project[] = [
     url: "https://gphotelsupplies.com/",
     domain: "gphotelsupplies.com",
     phone: { bar: "#eef3f7", tone: "light" },
+    logo: 5.758,
   },
   {
     slug: "ziposhop",
@@ -84,6 +93,7 @@ export const projects: Project[] = [
     url: "https://artkelmendi.github.io/ziposhop/",
     domain: "ziposhop",
     phone: { bar: "#ffffff", tone: "light" },
+    logo: 4.953,
   },
   {
     slug: "wolfshop",
@@ -94,6 +104,7 @@ export const projects: Project[] = [
     url: "https://wolfshop.style/",
     domain: "wolfshop.style",
     phone: { bar: "#fafbf9", tone: "light" },
+    logo: 1.219,
   },
   {
     slug: "miliexpress",
@@ -104,6 +115,7 @@ export const projects: Project[] = [
     url: "https://artkelmendi.github.io/miliexpress/",
     domain: "miliexpress",
     phone: { bar: "#faf9f4", tone: "light" },
+    logo: 9.055,
   },
 ];
 

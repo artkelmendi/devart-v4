@@ -12,13 +12,14 @@ import {
 import { screenScroll } from "@/lib/screenScroll";
 import { PhoneMock } from "@/components/ui/PhoneMock";
 import { ArrowUpRight } from "@/components/ui/icons";
+import { ClientLogo } from "@/components/ui/ClientLogo";
 import { projects, phoneStrip } from "@/content/projects";
 
 /**
  * Selected work on phones: every site on a real iPhone, side by side in a row you swipe. The
  * phone in the middle faces you; its neighbours turn in toward it, shrink and dim as they slide
  * out (all from the row's own scroll position, so the turn follows the finger). Under the row:
- * dots to jump and a hint, then the middle site's name, client, tags and a line on what was
+ * the clients' logos as a dial that turns with it (tap one to jump) and a hint, then the middle site's name, client, tags and a line on what was
  * built, crossfading as the row moves.
  * Nothing moves on its own (the user chose still phones): press and hold the middle phone and
  * it lifts and its page scrolls, as if under a thumb; let go and it glides back to the top.
@@ -32,6 +33,8 @@ const HOLD = 230; // ms before a press counts as a hold
 const SLOP = 8; // px a finger may wander before the press counts as a swipe
 const STEPS = 3; // sites the page scroll carries the row through while it is pinned
 const STEP_SVH = 60; // page scroll per site, in svh
+const DIAL_IN = 12; // px: the dial's middle logo sits this far in, past the fade at its left edge
+const DIAL_FADE = `linear-gradient(90deg, transparent 0, #000 ${DIAL_IN}px, #000 55%, transparent)`;
 
 export function WorkDeck() {
   const root = useRef<HTMLDivElement>(null);
@@ -54,6 +57,8 @@ export function WorkDeck() {
     );
     const infos = Array.from(deck.querySelectorAll<HTMLElement>("[data-info]"));
     const dots = Array.from(deck.querySelectorAll<HTMLElement>("[data-dot]"));
+    const dial = deck.querySelector<HTMLElement>("[data-dial]")!;
+    let dialX: number[] = [];
     const reduce = prefersReducedMotion();
     const players = strips.map((img) => screenScroll([img], { down: 6 }));
     const last = slides.length - 1;
@@ -87,6 +92,11 @@ export function WorkDeck() {
         const turn = Math.max(-34, Math.min(34, -d * 30));
         ph.style.transform = `perspective(1100px) translateY(${(a * 4).toFixed(2)}%) rotateY(${turn.toFixed(2)}deg) scale(${(1 - 0.15 * a).toFixed(4)})`;
       });
+      // the dial turns with the row, so the logo of the phone in the middle stays at its left
+      const p = Math.max(0, Math.min(last, pos));
+      const lo = Math.floor(p);
+      const x = dialX.length ? dialX[lo] + ((dialX[Math.min(last, lo + 1)] ?? 0) - dialX[lo]) * (p - lo) : 0;
+      dial.style.transform = `translate3d(${(DIAL_IN - x).toFixed(1)}px,0,0)`;
       const n = Math.max(0, Math.min(last, Math.round(pos)));
       if (n === cur) return;
       cur = n;
@@ -100,6 +110,7 @@ export function WorkDeck() {
     };
 
     const measure = () => {
+      dialX = dots.map((d) => d.offsetLeft);
       step = slides[1].offsetLeft - slides[0].offsetLeft || 1;
       c0 =
         slides[0].offsetLeft +
@@ -363,23 +374,30 @@ export function WorkDeck() {
           </div>
 
           <div className="flex items-center justify-between gap-4">
-            <div className="-ml-[0.4375rem] flex">
-              {projects.map((p, i) => (
-                <button
-                  key={p.slug}
-                  type="button"
-                  data-dot=""
-                  data-on={i === 0 ? "" : undefined}
-                  aria-current={i === 0 ? "true" : undefined}
-                  aria-label={`Show ${p.name}`}
-                  onClick={() => goTo.current(i)}
-                  className="group/dot grid h-8 w-[1.375rem] place-items-center"
-                >
-                  <span className="block h-1.5 w-1.5 rounded-full bg-ivory/30 transition-[width,background-color] duration-500 [transition-timing-function:var(--ease-expo)] group-data-on/dot:w-4 group-data-on/dot:bg-accent" />
-                </button>
-              ))}
+            {/* the clients' logos are the row's dial: it turns with the phones, the middle site's
+                logo bright at the left; tap one to jump there */}
+            <div
+              className="relative -ml-3 h-10 min-w-0 flex-1 overflow-hidden"
+              style={{ maskImage: DIAL_FADE, WebkitMaskImage: DIAL_FADE }}
+            >
+              <div data-dial="" className="absolute inset-y-0 left-0 flex items-center gap-7">
+                {projects.map((p, i) => (
+                  <button
+                    key={p.slug}
+                    type="button"
+                    data-dot=""
+                    data-on={i === 0 ? "" : undefined}
+                    aria-current={i === 0 ? "true" : undefined}
+                    aria-label={`Show ${p.name}`}
+                    onClick={() => goTo.current(i)}
+                    className="grid h-10 shrink-0 place-items-center text-ivory/35 transition-colors duration-500 data-on:text-ivory"
+                  >
+                    <ClientLogo p={p} size="1.1rem" />
+                  </button>
+                ))}
+              </div>
             </div>
-            <p className="text-[0.8125rem] text-mute">Hold to scroll</p>
+            <p className="shrink-0 text-[0.8125rem] text-mute">Hold to scroll</p>
           </div>
 
           {/* the middle site's details: all stacked in one cell so the height never jumps */}
