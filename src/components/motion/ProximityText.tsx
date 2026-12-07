@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP, isFinePointer, prefersReducedMotion } from "@/lib/gsap";
+import { scrollSource } from "@/lib/scroll";
 
 type Axes = { wght: number; wdth: number };
 
@@ -69,12 +70,12 @@ export function ProximityText({
       const host = root.closest<HTMLElement>("[data-proximity-host]") ?? root;
       host.addEventListener("pointermove", move);
       host.addEventListener("pointerleave", leave);
-      window.addEventListener("scroll", leave, { passive: true });
+      scrollSource().addEventListener("scroll", leave, { passive: true });
       gsap.ticker.add(render);
       return () => {
         host.removeEventListener("pointermove", move);
         host.removeEventListener("pointerleave", leave);
-        window.removeEventListener("scroll", leave);
+        scrollSource().removeEventListener("scroll", leave);
         gsap.ticker.remove(render);
       };
     },

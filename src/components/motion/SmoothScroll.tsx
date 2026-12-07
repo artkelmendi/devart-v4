@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
-import { scroll, emitScroll } from "@/lib/scroll";
+import { scroll, emitScroll, scrollTop, scrollToY, scrollSource, scroller } from "@/lib/scroll";
 import { watchQuality } from "@/lib/quality";
 
 /**
@@ -15,14 +15,22 @@ import { watchQuality } from "@/lib/quality";
  * It also starts the frame-budget watchdog (lib/quality.ts).
  */
 export function SmoothScroll() {
+  // phones scroll #scroller, not the page (lib/scroll.ts). Every ScrollTrigger must know before
+  // it is made: this layout effect runs before the page's, since this sits before #scroller.
+  // (An element, not "#scroller": selectors resolve inside each component's scope.)
+  useLayoutEffect(() => {
+    const el = scroller();
+    if (el) ScrollTrigger.defaults({ scroller: el });
+  }, []);
+
   useEffect(() => {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    window.scrollTo(0, 0);
+    scrollToY(0);
 
     const reduce = prefersReducedMotion();
     const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
     let lenis: Lenis | null = null;
-    let last = window.scrollY;
+    let last = scrollTop();
 
     const update = (y: number) => {
       const v = y - last;
@@ -39,7 +47,7 @@ export function SmoothScroll() {
       scroll.lenis = lenis;
       lenis.on("scroll", ScrollTrigger.update);
     } else {
-      window.addEventListener("scroll", ScrollTrigger.update, { passive: true });
+      scrollSource().addEventListener("scroll", ScrollTrigger.update, { passive: true });
     }
 
     const tick = (time: number) => {
@@ -47,7 +55,7 @@ export function SmoothScroll() {
         lenis.raf(time * 1000);
         update(lenis.animatedScroll);
       } else {
-        update(window.scrollY);
+        update(scrollTop());
       }
       // decay velocity when idle
       scroll.velocity *= 0.92;
@@ -59,7 +67,7 @@ export function SmoothScroll() {
     return () => {
       stopWatch();
       gsap.ticker.remove(tick);
-      window.removeEventListener("scroll", ScrollTrigger.update);
+      scrollSource().removeEventListener("scroll", ScrollTrigger.update);
       lenis?.destroy();
       scroll.lenis = null;
     };

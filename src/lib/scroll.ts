@@ -38,6 +38,27 @@ export function onScroll(fn: Listener) {
 }
 
 /**
+ * What scrolls. On desktop that's the page (window); on phones it's #scroller (layout.tsx,
+ * globals.css), so the browser toolbar stays put. Everything that reads or sets the scroll
+ * position goes through these, never window.scrollY / window.scrollTo directly.
+ */
+let box: HTMLElement | null | undefined;
+export function scroller(): HTMLElement | null {
+  if (box === undefined && typeof window !== "undefined") {
+    const el = document.getElementById("scroller");
+    box = el && /auto|scroll/.test(getComputedStyle(el).overflowY) ? el : null;
+  }
+  return box ?? null;
+}
+export const scrollTop = () => scroller()?.scrollTop ?? window.scrollY;
+export const scrollHeight = () => scroller()?.scrollHeight ?? document.documentElement.scrollHeight;
+/** where to listen for "scroll" */
+export const scrollSource = (): HTMLElement | Window => scroller() ?? window;
+export function scrollToY(y: number, smooth = false) {
+  (scroller() ?? window).scrollTo({ top: y, behavior: smooth ? "smooth" : "auto" });
+}
+
+/**
  * Stop or allow page scrolling (the intro, the mobile menu). Works with or without Lenis:
  * phones scroll natively (see SmoothScroll), so the lock is a class on <html> as well.
  */
@@ -54,9 +75,9 @@ export function scrollToTarget(target: string | HTMLElement | number, offset = 0
     return;
   }
   if (typeof target === "number") {
-    window.scrollTo({ top: target + offset, behavior: "smooth" });
+    scrollToY(target + offset, true);
     return;
   }
   const el = typeof target === "string" ? document.querySelector<HTMLElement>(target) : target;
-  if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset, behavior: "smooth" });
+  if (el) scrollToY(el.getBoundingClientRect().top + scrollTop() + offset, true);
 }

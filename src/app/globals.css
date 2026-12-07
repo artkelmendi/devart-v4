@@ -89,7 +89,23 @@ a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
 html.lenis, html.lenis body { height: auto; }
 /* hidden (not clip): with clip the reserved scrollbar gutter collapses while scrolling is locked */
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: hidden; }
-html.scroll-locked { overflow: hidden; }
+html.scroll-locked, html.scroll-locked #scroller { overflow: hidden; }
+
+/* Phones: the page itself never scrolls; #scroller (layout.tsx) does. Mobile browsers only slide
+   their toolbars in and out when the page scrolls, and that resize was making everything sized
+   to the screen jump. The box stops 1px short of the bottom: Chrome and Brave hand a scroller
+   that covers the exact screen back the page's behaviour, toolbar hiding included. */
+@media (hover: none) and (pointer: coarse) {
+  html, body { height: 100%; overflow: hidden; }
+  #scroller {
+    position: fixed;
+    inset: 0 0 1px 0;
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+  }
+}
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 

@@ -39,7 +39,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${archivo.variable} ${jetbrains.variable}`}>
       <body>
         <SmoothScroll />
-        {children}
+        {/* on phones this box is what scrolls, not the page, so the browser's toolbar never
+            slides in and out (see "Phones" in globals.css and lib/scroll.ts) */}
+        <div id="scroller">{children}</div>
         <Cursor />
       </body>
     </html>

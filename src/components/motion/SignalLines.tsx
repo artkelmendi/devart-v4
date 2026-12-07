@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
-import { scroll } from "@/lib/scroll";
+import { scroll, scrollTop, scrollHeight } from "@/lib/scroll";
 import { intro } from "@/lib/intro";
 import { signal } from "@/lib/signal";
 import { tokenChannels } from "@/lib/palette";
@@ -63,7 +63,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
     const rings: { x: number; y: number; r: number; life: number }[] = [];
 
     /* ---------------------------- geometry ---------------------------- */
-    const docY = (r: DOMRect, at = 0.5) => r.top + window.scrollY + r.height * at;
+    const docY = (r: DOMRect, at = 0.5) => r.top + scrollTop() + r.height * at;
     const rendered = (el: Element) => el.getClientRects().length > 0;
     const centre = (el: Element) => {
       const r = el.getBoundingClientRect();
@@ -258,7 +258,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
 
       // the head follows the viewport; it always reaches the hero node, and near the
       // bottom of the page it speeds up so it lands in the footer dot
-      const maxScroll = document.documentElement.scrollHeight - H;
+      const maxScroll = scrollHeight() - H;
       const tail = Math.min(1, Math.max(0, (sy - (maxScroll - H * 0.7)) / (H * 0.7)));
       let target = sy + H * (0.64 + 0.4 * tail);
       if (firstNode) target = Math.max(target, firstNode.y + 70);
@@ -441,6 +441,9 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
       roTimer = window.setTimeout(measure, 120);
     });
     ro.observe(document.body);
+    // on phones the body is the screen's size and the content scrolls inside #scroller
+    const main = document.querySelector("main");
+    if (main) ro.observe(main);
     ScrollTrigger.addEventListener("refresh", measure);
     const offQuality = onQuality(measure);
     window.addEventListener("pointermove", onMove, { passive: true });

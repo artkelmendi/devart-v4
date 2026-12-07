@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { gsap, isFinePointer, prefersReducedMotion } from "@/lib/gsap";
+import { scrollSource } from "@/lib/scroll";
 
 /**
  * Custom cursor: a reticle. A dot sits exactly on the pointer inside four corner brackets
@@ -169,7 +170,7 @@ export function Cursor() {
 
     raf = requestAnimationFrame(frame);
     window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("scroll", scroll, { passive: true });
+    scrollSource().addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("pointerdown", down);
     window.addEventListener("pointerup", up);
     html.addEventListener("pointerleave", leave);
@@ -178,7 +179,7 @@ export function Cursor() {
       window.clearTimeout(pending);
       html.classList.remove("has-cursor");
       window.removeEventListener("pointermove", move);
-      window.removeEventListener("scroll", scroll);
+      scrollSource().removeEventListener("scroll", scroll);
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("pointerup", up);
       html.removeEventListener("pointerleave", leave);
