@@ -11,8 +11,10 @@ import { quality, onQuality } from "@/lib/quality";
 /**
  * The page's backbone: a braid of signal strands that starts in the hero, threads through
  * the wordmark's dot, winds behind every section and ends in the footer wordmark's dot.
- * Strands are drawn down to a "head" that follows the scroll. Packets of light run along
- * them (faster while you scroll); each burst that passes a node makes it ring.
+ * Strands are drawn down to a "head" that follows the scroll; just above it they pinch together
+ * and run into it, and the head is a small receiver (core, ring, turning reticle arcs, a dashed
+ * lead of the path ahead) that flashes as each burst of packets arrives. Packets of light run
+ * along them (faster while you scroll); each burst that passes a node makes it ring.
  * The cursor parts and lights the strands; a click sends a burst down the line.
  *
  * Steer it from markup, no code changes needed:
@@ -58,6 +60,8 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
     let time = 0;
     let flow = 0; // packet travel, px
     let lastBeat = -10;
+    let spin = 0; // reticle turn, rad
+    let hit = 0; // 1 when a burst reaches the head, decays
     const mouse = { x: -1e4, y: -1e4, sx: -1e4, sy: -1e4, on: 0, speed: 0 };
     const bursts: { y: number; life: number }[] = [];
     const rings: { x: number; y: number; r: number; life: number }[] = [];
@@ -167,6 +171,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
     const GAP = mobile ? 780 : 980; // doc px between packet bursts
     const LAG = 26; // px between strands inside a burst
     const PACKET = mobile ? 34 : 46; // packet length
+    const PINCH = mobile ? 120 : 170; // px above the head over which the strands close into it
 
     // per-frame state used by pointAt()
     let mx = 0;
@@ -182,7 +187,9 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
       const inv = 1 / Math.sqrt(1 + dxdy * dxdy);
       const near = Math.exp(-Math.pow((yy - head) / 420, 2));
       const ripple = reduce ? 0 : (1 + vel * 0.3) * near * Math.sin(yy * 0.05 - time * 3.2 + i * 0.9);
-      const off = spreadAt(yy) * amps[i] * Math.sin(yy * 0.0036 + phases[i] + time * 0.5) + ripple;
+      // close the braid into the head, so every strand ends in it
+      const pinch = smooth(Math.min(1, Math.max(0, (head - yy) / PINCH)));
+      const off = (spreadAt(yy) * amps[i] * Math.sin(yy * 0.0036 + phases[i] + time * 0.5) + ripple) * pinch;
       let px = cx + inv * off;
       let py = yy - dxdy * inv * off;
       if (R && mouse.on > 0.01) {
@@ -338,10 +345,15 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
           const lag = i * LAG;
           for (let y = start + ((flow - lag) % GAP + GAP) % GAP; y <= limit + PACKET; y += GAP) {
             if (y < top || y > limit) continue;
-            const fade = Math.min(1, (head - y) / 140) * Math.min(1, (y - start) / 120);
+            const fade = Math.min(1, (y - start) / 120);
             packet(i, y, PACKET, 0.85 * grow * fade, 1.5, sy, start);
           }
         }
+        // a burst arriving at the head makes it flash (its distance to the next burst jumps by
+        // about a GAP when one passes; the head's own movement only nudges it)
+        const mid = ((N - 1) / 2) * LAG;
+        const toHead = (v: number) => (((head - start - (v - mid)) % GAP) + GAP) % GAP;
+        if (toHead(flow) > toHead(prevFlow) + GAP / 2 && head > start + 120) hit = 1;
         // a burst crossing the first node makes it ring (and tells the page, see lib/signal)
         if (firstNode?.node && head > firstNode.y) {
           const mid = ((N - 1) / 2) * LAG;
@@ -384,31 +396,79 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
         ctx.stroke();
       }
 
-      // 7. the head: small halo + bright core, or once delivered, a soft breath on the end dot
-      if (head >= end - 4) {
-        const ex = pts[pts.length - 1].x;
-        const ey = end - sy;
+      // 7. the head: a small receiver the strands run into. Once delivered it settles around the
+      //    end dot (bigger, so the dot shows inside) and breathes.
+      hit *= Math.pow(0.04, dt); // ~0.6 s flash
+      spin += dt * (0.35 + vel * 0.05) * (reduce ? 0 : 1);
+      const done = head >= end - 4;
+      const ex = done ? pts[pts.length - 1].x : hx;
+      const ey = done ? end - sy : hy;
+      const core = done ? (pts[pts.length - 1].r ?? 6) : 0;
+      if (done) {
         const breath = 0.7 + 0.3 * Math.sin(time * 2.2);
         const eg = ctx.createRadialGradient(ex, ey, 0, ex, ey, 120);
-        eg.addColorStop(0, `rgba(${ACCENT},${0.22 * breath})`);
+        eg.addColorStop(0, `rgba(${ACCENT},${0.2 * breath})`);
         eg.addColorStop(1, `rgba(${ACCENT},0)`);
         ctx.fillStyle = eg;
         ctx.beginPath();
         ctx.arc(ex, ey, 120, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        const rr = mobile ? 34 : 46;
+        // the path ahead, dashed and fading: where the signal is going next
+        const ahead = Math.min(mobile ? 56 : 80, end - head);
+        if (ahead > 8) {
+          ctx.setLineDash([2, 5]);
+          ctx.lineDashOffset = -flow * 0.25;
+          const lg = ctx.createLinearGradient(0, hy, 0, hy + ahead);
+          lg.addColorStop(0, `rgba(${ACCENT},${0.5 * grow})`);
+          lg.addColorStop(1, `rgba(${ACCENT},0)`);
+          ctx.strokeStyle = lg;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let d = 10; d <= ahead; d += 6) {
+            const ax = xAt(head + d);
+            if (d === 10) ctx.moveTo(ax, hy + d);
+            else ctx.lineTo(ax, hy + d);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        const rr = (mobile ? 30 : 40) * (1 + hit * 0.25);
         const orb = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr);
-        orb.addColorStop(0, `rgba(${ACCENT},${0.2 * grow})`);
+        orb.addColorStop(0, `rgba(${ACCENT},${(0.18 + hit * 0.16) * grow})`);
         orb.addColorStop(1, `rgba(${ACCENT},0)`);
         ctx.fillStyle = orb;
         ctx.beginPath();
         ctx.arc(hx, hy, rr, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = `rgba(${IVORY},${0.9 * grow})`;
+        // core
+        ctx.fillStyle = `rgba(${IVORY},${(0.85 + hit * 0.15) * grow})`;
         ctx.beginPath();
-        ctx.arc(hx, hy, 2 + Math.sin(time * 3) * 0.35, 0, Math.PI * 2);
+        ctx.arc(hx, hy, 2.1 + hit * 0.9, 0, Math.PI * 2);
         ctx.fill();
+      }
+      // ring: tightens a little on each arrival
+      const r1 = core + 6.5 - hit * 1.5;
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(${ACCENT},${(0.5 + hit * 0.4) * grow})`;
+      ctx.beginPath();
+      ctx.arc(ex, ey, r1, 0, Math.PI * 2);
+      ctx.stroke();
+      // reticle: four short arcs turning slowly (faster while scrolling), opening out on arrival
+      const r2 = core + 12.5 + hit * 3;
+      ctx.strokeStyle = `rgba(${IVORY},${(0.42 + hit * 0.3) * grow})`;
+      for (let q = 0; q < 4; q++) {
+        const a = spin + (q * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.arc(ex, ey, r2, a - 0.32, a + 0.32);
+        ctx.stroke();
+      }
+      // arrival flash: a thin ring that runs out and fades
+      if (hit > 0.02) {
+        ctx.strokeStyle = `rgba(${ACCENT},${0.6 * hit * hit * grow})`;
+        ctx.beginPath();
+        ctx.arc(ex, ey, r2 + (1 - hit) * 22, 0, Math.PI * 2);
+        ctx.stroke();
       }
       ctx.globalCompositeOperation = "source-over";
     }

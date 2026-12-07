@@ -67,7 +67,7 @@ export function Footer() {
             </button>
           </div>
           {/* the end of the signal path */}
-          <p className="ml-auto inline-flex items-center gap-3 text-stone">
+          <p className="ml-auto inline-flex items-center gap-7 text-stone">
             {site.hero.status}
             <span className="relative inline-flex size-3">
               <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-50 motion-reduce:hidden" />
