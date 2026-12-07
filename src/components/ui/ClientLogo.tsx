@@ -4,7 +4,7 @@ import type { Project } from "@/content/projects";
 
 /**
  * A client's logo in one colour (currentColor), from its mask in /public/logos. Logos come in
- * every shape, from Wolf Shop's near-square tag to MILIEXPRESS's long masthead, so they are sized
+ * every shape, from Wolf Shop's near-square tag to Great Prosperity's long wordmark, so they are sized
  * by optical weight rather than height: `size` is the height a 4:1 logo gets, squarer ones grow
  * and longer ones shrink (height ∝ aspect^-0.4), which makes a row of them read as even.
  *   <ClientLogo p={project} size="1.25rem" className="text-mute" />
