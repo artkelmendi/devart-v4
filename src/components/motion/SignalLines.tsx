@@ -17,6 +17,9 @@ import { quality, onQuality } from "@/lib/quality";
  * lead of the path ahead) that flashes as each burst of packets arrives. Packets of light run
  * along them (faster while you scroll); each burst that passes a node makes it ring.
  * The cursor parts and lights the strands; a click sends a burst down the line.
+ * With a palette (on /plans, the plan colours) each strand takes one colour, the cursor lights
+ * them in their own colour, and signal "focus" events brighten one colour's strands, send a
+ * burst down them and tint the head.
  *
  * Steer it from markup, no code changes needed:
  *   data-signal-origin             start point (first rendered one wins, so responsive
@@ -36,7 +39,9 @@ type Anchor = { x: number; y: number; spread: number; m: number; node?: Element;
 const follow = (rate: number, dt: number) => 1 - Math.pow(1 - rate, dt * 60);
 const smooth = (v: number) => v * v * (3 - 2 * v);
 
-export function SignalLines({ strands = 6 }: { strands?: number }) {
+const rgb = (s: string) => s.split(",").map(Number);
+
+export function SignalLines({ strands = 6, palette }: { strands?: number; palette?: string[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -53,6 +58,8 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
     let HEAD = "";
     let BASE = 0.12;
     let LAMP = 0.42;
+    let LIGHT = false;
+    let COLS: string[] | null = null; // per palette colour, "r,g,b"
     const paint = () => {
       const light = theme() === "light";
       IVORY = tokenChannels("--color-ivory", "#f5f1ea");
@@ -60,6 +67,8 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
       HEAD = light ? ACCENT : IVORY;
       BASE = light ? 0.16 : 0.12;
       LAMP = light ? 0.3 : 0.42;
+      LIGHT = light;
+      COLS = palette?.length ? palette.map((n) => tokenChannels(n, "#8fb8ff")) : null;
     };
     paint();
 
@@ -78,7 +87,15 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
     let spin = 0; // reticle turn, rad
     let hit = 0; // 1 when a burst reaches the head, decays
     const mouse = { x: -1e4, y: -1e4, sx: -1e4, sy: -1e4, on: 0, speed: 0 };
-    const bursts: { y: number; life: number }[] = [];
+    const bursts: { y: number; life: number; plan?: number }[] = [];
+    // palette focus: how bright each colour's strands are (eased), and the head's colour
+    const P = palette?.length ?? 0;
+    let focus: number | null = null;
+    const weight = Array.from({ length: P }, () => 1);
+    let headRgb = rgb(tokenChannels("--color-accent", "#8fb8ff"));
+    const plan = (i: number) => (P ? i % P : 0);
+    const colOf = (i: number) => (COLS ? COLS[plan(i)] : ACCENT);
+    const wOf = (i: number) => (P ? weight[plan(i)] : 1);
     const rings: { x: number; y: number; r: number; life: number }[] = [];
 
     /* ---------------------------- geometry ---------------------------- */
@@ -241,12 +258,13 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
         if (c === y) break;
       }
       const g = ctx.createLinearGradient(tx, ty, hx, hy);
-      g.addColorStop(0, `rgba(${ACCENT},0)`);
-      g.addColorStop(1, `rgba(${ACCENT},${alpha})`);
+      const col = colOf(i);
+      g.addColorStop(0, `rgba(${col},0)`);
+      g.addColorStop(1, `rgba(${col},${alpha})`);
       ctx.strokeStyle = g;
       ctx.lineWidth = width;
       ctx.stroke(p);
-      ctx.fillStyle = `rgba(${HEAD},${alpha * 0.9})`;
+      ctx.fillStyle = `rgba(${COLS && LIGHT ? col : HEAD},${alpha * 0.9})`;
       ctx.beginPath();
       ctx.arc(hx, hy, width * 0.8, 0, Math.PI * 2);
       ctx.fill();
@@ -294,8 +312,12 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
       mouse.speed *= Math.pow(0.9, dt * 60);
       mx = mouse.sx;
       my = mouse.sy + sy;
-      R = mobile ? 0 : 200;
-      push = (28 + Math.min(mouse.speed, 40) * 1.1) * mouse.on;
+      R = mobile ? 0 : P ? 240 : 200;
+      push = ((P ? 36 : 28) + Math.min(mouse.speed, 40) * (P ? 1.4 : 1.1)) * mouse.on;
+      for (let k = 0; k < P; k++) weight[k] += ((focus === null || focus === k ? 1 : 0.4) - weight[k]) * follow(0.08, dt);
+      const want = rgb(COLS && focus !== null ? COLS[focus] : ACCENT);
+      headRgb = headRgb.map((v, k) => v + (want[k] - v) * follow(0.08, dt));
+      const AC = headRgb.map(Math.round).join(",");
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
@@ -326,29 +348,43 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(${IVORY},${BASE * grow})`;
-      for (const p of paths) ctx.stroke(p);
+      if (COLS)
+        paths.forEach((p, i) => {
+          ctx.strokeStyle = `rgba(${colOf(i)},${(LIGHT ? 0.4 : 0.38) * grow * wOf(i)})`;
+          ctx.stroke(p);
+        });
+      else {
+        ctx.strokeStyle = `rgba(${IVORY},${BASE * grow})`;
+        for (const p of paths) ctx.stroke(p);
+      }
 
       ctx.globalCompositeOperation = "lighter";
       const hx = xAt(Math.min(head, end));
       const hy = head - sy;
 
       // 2. a soft accent tint where the head is (kept small on purpose)
-      const tint = ctx.createRadialGradient(hx, hy, 0, hx, hy, mobile ? 180 : 260);
-      tint.addColorStop(0, `rgba(${ACCENT},${0.42 * grow})`);
-      tint.addColorStop(1, `rgba(${ACCENT},0)`);
-      ctx.strokeStyle = tint;
       ctx.lineWidth = 1.1;
-      for (const p of paths) ctx.stroke(p);
+      paths.forEach((p, i) => {
+        const col = COLS ? colOf(i) : ACCENT;
+        const tint = ctx.createRadialGradient(hx, hy, 0, hx, hy, mobile ? 180 : 260);
+        tint.addColorStop(0, `rgba(${col},${0.42 * grow * wOf(i)})`);
+        tint.addColorStop(1, `rgba(${col},0)`);
+        ctx.strokeStyle = tint;
+        ctx.stroke(p);
+      });
 
       // 3. cursor light
       if (mouse.on > 0.01 && R) {
-        const cg = ctx.createRadialGradient(mx, my - sy, 0, mx, my - sy, R * 1.1);
-        cg.addColorStop(0, `rgba(${IVORY},${LAMP * mouse.on})`);
-        cg.addColorStop(1, `rgba(${IVORY},0)`);
-        ctx.strokeStyle = cg;
-        ctx.lineWidth = 1.1;
-        for (const p of paths) ctx.stroke(p);
+        ctx.lineWidth = COLS ? 1.4 : 1.1;
+        paths.forEach((p, i) => {
+          const col = COLS ? colOf(i) : IVORY;
+          const a = COLS ? (LIGHT ? 0.75 : 0.9) * Math.max(0.5, wOf(i)) : LAMP;
+          const cg = ctx.createRadialGradient(mx, my - sy, 0, mx, my - sy, R * 1.1);
+          cg.addColorStop(0, `rgba(${col},${a * mouse.on})`);
+          cg.addColorStop(1, `rgba(${col},0)`);
+          ctx.strokeStyle = cg;
+          ctx.stroke(p);
+        });
       }
 
       // 4. packets: bursts of light that run down the strands, faster while scrolling
@@ -361,7 +397,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
           for (let y = start + ((flow - lag) % GAP + GAP) % GAP; y <= limit + PACKET; y += GAP) {
             if (y < top || y > limit) continue;
             const fade = Math.min(1, (y - start) / 120);
-            packet(i, y, PACKET, 0.85 * grow * fade, 1.5, sy, start);
+            packet(i, y, PACKET, 0.85 * grow * fade * wOf(i), 1.5, sy, start);
           }
         }
         // a burst arriving at the head makes it flash (its distance to the next burst jumps by
@@ -392,7 +428,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
           continue;
         }
         if (b.y < top || b.y > bottom) continue;
-        for (let i = 0; i < N; i++) packet(i, b.y - i * 10, PACKET * 1.8, b.life, 1.8, sy, start);
+        for (let i = 0; i < N; i++) if (b.plan === undefined || plan(i) === b.plan) packet(i, b.y - i * 10, PACKET * 1.8, b.life, 1.8, sy, start);
       }
 
       // 6. rings on nodes
@@ -405,7 +441,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
           continue;
         }
         const e = 1 - r.life;
-        ctx.strokeStyle = `rgba(${ACCENT},${0.55 * r.life * r.life})`;
+        ctx.strokeStyle = `rgba(${AC},${0.55 * r.life * r.life})`;
         ctx.beginPath();
         ctx.arc(r.x, r.y - sy, r.r + 6 + e * 54, 0, Math.PI * 2);
         ctx.stroke();
@@ -422,8 +458,8 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
       if (done) {
         const breath = 0.7 + 0.3 * Math.sin(time * 2.2);
         const eg = ctx.createRadialGradient(ex, ey, 0, ex, ey, 120);
-        eg.addColorStop(0, `rgba(${ACCENT},${0.2 * breath})`);
-        eg.addColorStop(1, `rgba(${ACCENT},0)`);
+        eg.addColorStop(0, `rgba(${AC},${0.2 * breath})`);
+        eg.addColorStop(1, `rgba(${AC},0)`);
         ctx.fillStyle = eg;
         ctx.beginPath();
         ctx.arc(ex, ey, 120, 0, Math.PI * 2);
@@ -435,8 +471,8 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
           ctx.setLineDash([2, 5]);
           ctx.lineDashOffset = -flow * 0.25;
           const lg = ctx.createLinearGradient(0, hy, 0, hy + ahead);
-          lg.addColorStop(0, `rgba(${ACCENT},${0.5 * grow})`);
-          lg.addColorStop(1, `rgba(${ACCENT},0)`);
+          lg.addColorStop(0, `rgba(${AC},${0.5 * grow})`);
+          lg.addColorStop(1, `rgba(${AC},0)`);
           ctx.strokeStyle = lg;
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -450,8 +486,8 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
         }
         const rr = (mobile ? 30 : 40) * (1 + hit * 0.25);
         const orb = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr);
-        orb.addColorStop(0, `rgba(${ACCENT},${(0.18 + hit * 0.16) * grow})`);
-        orb.addColorStop(1, `rgba(${ACCENT},0)`);
+        orb.addColorStop(0, `rgba(${AC},${(0.18 + hit * 0.16) * grow})`);
+        orb.addColorStop(1, `rgba(${AC},0)`);
         ctx.fillStyle = orb;
         ctx.beginPath();
         ctx.arc(hx, hy, rr, 0, Math.PI * 2);
@@ -465,7 +501,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
       // ring: tightens a little on each arrival
       const r1 = core + 6.5 - hit * 1.5;
       ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(${ACCENT},${(0.5 + hit * 0.4) * grow})`;
+      ctx.strokeStyle = `rgba(${AC},${(0.5 + hit * 0.4) * grow})`;
       ctx.beginPath();
       ctx.arc(ex, ey, r1, 0, Math.PI * 2);
       ctx.stroke();
@@ -480,7 +516,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
       }
       // arrival flash: a thin ring that runs out and fades
       if (hit > 0.02) {
-        ctx.strokeStyle = `rgba(${ACCENT},${0.6 * hit * hit * grow})`;
+        ctx.strokeStyle = `rgba(${AC},${0.6 * hit * hit * grow})`;
         ctx.beginPath();
         ctx.arc(ex, ey, r2 + (1 - hit) * 22, 0, Math.PI * 2);
         ctx.stroke();
@@ -526,6 +562,14 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
     window.addEventListener("pointerdown", onDown, { passive: true });
     gsap.ticker.add(frame);
     const offTheme = onTheme(paint);
+    const offFocus = signal.on("focus", ({ i, burst }) => {
+      focus = i !== null && i >= 0 && i < P ? i : null;
+      // a burst down that colour's strands, from the top of the screen
+      if (burst && focus !== null && ready && !reduce) {
+        if (bursts.length > 3) bursts.shift();
+        bursts.push({ y: Math.max(pts[0].y, scroll.y + 40), life: 1, plan: focus });
+      }
+    });
 
     const offIntro = intro.on("done", () => {
       measure();
@@ -536,6 +580,7 @@ export function SignalLines({ strands = 6 }: { strands?: number }) {
     return () => {
       offIntro();
       offTheme();
+      offFocus();
       ro.disconnect();
       window.clearTimeout(roTimer);
       ScrollTrigger.removeEventListener("refresh", measure);

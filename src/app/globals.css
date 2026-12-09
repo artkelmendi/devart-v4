@@ -264,6 +264,8 @@ html.is-intro { overflow: hidden; }
 /* the plans page's way in: until its intro starts, keep back what the intro brings in, so the first
    frame is the title alone (see ENTER_SCRIPT in components/plans/PlansTitle.tsx) */
 html[data-enter] [data-hero-copy] > *,
+html[data-enter] [data-hero-cards] > *,
+html[data-enter] [data-hero-wall],
 html[data-enter] [data-devices],
 html[data-enter="fresh"] [data-hero-title] [data-line],
 html[data-enter-nav] header {

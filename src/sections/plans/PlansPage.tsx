@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { SignalLines } from "@/components/motion/SignalLines";
+
+/** the signal strands take the plan colours on this page (see SignalLines) */
+const PLAN_COLOURS = ["--plan-1", "--plan-2", "--plan-3"];
 import { Nav, type NavLink } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 import { Contact } from "@/sections/Contact";
@@ -43,7 +46,7 @@ export function PlansPage() {
 
   return (
     <>
-      <SignalLines />
+      <SignalLines palette={PLAN_COLOURS} />
       <Nav links={NAV} home="/" cta={{ label: "Ask about a plan", href: "#ask" }} />
       <main className="relative">
         <PlansStage size={size} setSize={setSize} />

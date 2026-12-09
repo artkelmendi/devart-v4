@@ -13,6 +13,9 @@ import { ReelScreen, EditStrip, type ReelBus } from "@/components/plans/Reel";
 import { ShopSite } from "@/components/plans/ShopSite";
 import { PlansTitle, PLANS_HERO_POS } from "@/components/plans/PlansTitle";
 import { PlanMark } from "@/components/plans/PlanMark";
+import { PlansWall } from "@/components/plans/PlansWall";
+import { signal } from "@/lib/signal";
+import { ArrowDown } from "@/components/ui/icons";
 import { plans, sizes, example, planMail, type Size } from "@/content/plans";
 import { site } from "@/content/site";
 
@@ -73,13 +76,18 @@ export function PlansStage({ size, setSize }: { size: Size; setSize: (s: Size) =
           if (s !== cur) {
             cur = s;
             setStep(s);
+            if (inside) signal.emit("focus", { i: s, burst: true });
           }
           const e = px > INTRO * V() * 0.7;
           if (e !== inside) {
             inside = e;
             setEntered(e);
+            signal.emit("focus", { i: e ? cur : null, burst: e });
           }
         },
+        // past the stage, every colour shines again
+        onLeave: () => signal.emit("focus", { i: null }),
+        onEnterBack: () => inside && signal.emit("focus", { i: cur }),
       });
 
       const hero = q("[data-hero]");
@@ -92,12 +100,15 @@ export function PlansStage({ size, setSize }: { size: Size; setSize: (s: Size) =
       handover
         // the hero is fully gone before the plan's words arrive, so the two never overlap
         .to(q("[data-hero-copy]"), { y: -70, autoAlpha: 0, ease: "power2.in", duration: 0.3 }, 0)
+        .to(q("[data-hero-cards] > *"), { y: -90, autoAlpha: 0, ease: "power2.in", duration: 0.3, stagger: 0.035 }, 0)
+        .to(q("[data-hero-wall]"), { yPercent: -12, autoAlpha: 0, ease: "power2.in", duration: 0.45 }, 0)
         .to(q("[data-hero-title]"), { scale: 0.62, yPercent: -40, autoAlpha: 0, ease: "power2.in", transformOrigin: "0% 0%", duration: 0.45 }, 0.05)
-        // on phones the devices take the hero's place, so they wait until the title has nearly gone
-        .fromTo(area.current, wide ? { yPercent: 46, scale: 0.94 } : { yPercent: 70, autoAlpha: 0 }, { yPercent: 0, scale: 1, autoAlpha: 1, ease: "power2.out", duration: wide ? 0.9 : 0.65 }, wide ? 0 : 0.32)
+        // the shop (Esenca) waits below the screen while the hero shows the plans; it rises in once
+        // the cards have gone, a little way into the scroll
+        .fromTo(area.current, { yPercent: wide ? 60 : 70, scale: wide ? 0.94 : 1, autoAlpha: 0 }, { yPercent: 0, scale: 1, autoAlpha: 1, ease: "power2.out", duration: wide ? 0.7 : 0.65 }, wide ? 0.22 : 0.32)
         .fromTo(q("[data-panel], [data-caption]"), { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, ease: "power2.out", duration: 0.45 }, 0.55)
         .fromTo(bar.current, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, ease: "power2.out", duration: 0.45 }, 0.55)
-        .set(hero, { pointerEvents: "none" }, 0.5);
+        .set([...hero, ...q("[data-hero-cards]")], { pointerEvents: "none" }, 0.3);
       // the way in: the title rises line by line, then the words under it and the devices. Coming
       // from the studio page, its way out left the title in place, so that part is skipped. The
       // page's first paint already hid these (ENTER_SCRIPT); they are hidden here the same way,
@@ -107,9 +118,11 @@ export function PlansStage({ size, setSize }: { size: Size; setSize: (s: Size) =
       if (mode && !reduce) {
         const lines = q("[data-hero-title] [data-line]");
         const copy = q("[data-hero-copy] > *");
+        const cards = q("[data-hero-cards] > *");
+        const wall = q("[data-hero-wall]");
         const devices = q("[data-devices]");
         const fresh = mode === "fresh";
-        gsap.set([...copy, ...devices], { autoAlpha: 0 });
+        gsap.set([...copy, ...cards, ...wall, ...devices], { autoAlpha: 0 });
         if (fresh) gsap.set(lines, { yPercent: 115 });
         delete html.dataset.enter;
         const enter = gsap.timeline({ delay: 0.05 });
@@ -120,7 +133,9 @@ export function PlansStage({ size, setSize }: { size: Size; setSize: (s: Size) =
         }
         enter
           .fromTo(copy, { y: 28, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, stagger: 0.09, ease: "expo.out" }, fresh ? 0.45 : 0)
-          .fromTo(devices, { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.3, ease: "expo.out" }, fresh ? 0.6 : 0.1);
+          .fromTo(wall, { yPercent: 6, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 2, ease: "expo.out" }, fresh ? 0.4 : 0)
+          .fromTo(cards, { y: 70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.2, stagger: 0.1, ease: "expo.out" }, fresh ? 0.65 : 0.15)
+          .set(devices, { autoAlpha: 1 });
       } else {
         delete html.dataset.enter;
       }
@@ -287,6 +302,41 @@ export function PlansStage({ size, setSize }: { size: Size; setSize: (s: Size) =
                 No price list. Scroll to see what each plan does.
               </p>
             </div>
+          </div>
+
+          {/* ---------- the plans at a glance: Esenca's work drifting behind, three cards stepping up ---------- */}
+          <PlansWall data-hero-wall="" className="absolute inset-0 -mx-[var(--gutter)]" />
+          <div
+            data-hero-cards=""
+            className="absolute inset-x-[var(--gutter)] bottom-[clamp(1rem,3svh,2rem)] z-20 grid grid-cols-3 items-end gap-2 lg:bottom-[clamp(2rem,9svh,6rem)] lg:left-auto lg:w-[min(46rem,52%)] lg:gap-3"
+          >
+            {plans.map((p, i) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => jump(i)}
+                onPointerEnter={() => signal.emit("focus", { i, burst: true })}
+                onPointerLeave={() => signal.emit("focus", { i: null })}
+                onFocus={() => signal.emit("focus", { i })}
+                onBlur={() => signal.emit("focus", { i: null })}
+                aria-label={`${p.name}: ${p.what}. ${p.title} Show this plan`}
+                className="group flex flex-col gap-1.5 rounded-[14px] border border-ivory/12 bg-ink-2/85 p-3 text-left backdrop-blur-[6px] transition-[border-color,translate] duration-500 ease-[var(--ease-expo)] hover:-translate-y-1.5 hover:border-[var(--tint)] lg:gap-3 lg:p-5"
+                style={{ "--tint": p.color, marginBottom: `calc(${i} * clamp(0.6rem, 2.2svh, 1.75rem))` } as CSSProperties}
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className="text-[clamp(1.05rem,0.8rem+1vw,1.6rem)] font-[560] leading-none tracking-[-0.03em] [font-variation-settings:'wdth'_106]" style={{ color: p.color }}>
+                    {p.name}
+                  </span>
+                  <PlanMark n={i + 1} color={p.color} className="text-[0.75rem] lg:text-[0.95rem]" />
+                </span>
+                <span className="text-[0.75rem] leading-snug text-stone lg:text-[0.875rem]">{i === 0 ? p.what : `+ ${p.word}`}</span>
+                <span className="hidden text-[0.9375rem] leading-[1.35] text-ivory lg:block">{p.title}</span>
+                <span className="mt-1 hidden items-center gap-1.5 text-[0.8125rem] text-mute transition-colors duration-300 group-hover:text-ivory lg:flex">
+                  See {p.name}
+                  <ArrowDown aria-hidden="true" className="size-[1em] transition-transform duration-500 ease-[var(--ease-expo)] group-hover:translate-y-0.5" />
+                </span>
+              </button>
+            ))}
           </div>
 
           {/* ---------- the picker: Website + Social + Video, lit up to the current plan ---------- */}
