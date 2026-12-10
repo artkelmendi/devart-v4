@@ -34,7 +34,8 @@ const SIZE: Record<Tile["kind"], string> = {
   reel: "aspect-[9/16] w-[11vmax] rounded-[0.9vmax]",
 };
 
-export function PlansWall({ className = "", ...rest }: HTMLAttributes<HTMLDivElement>) {
+/** mask: [phones, laptops] radial masks, to place the clear part somewhere else (the studio page) */
+export function PlansWall({ className = "", mask, ...rest }: HTMLAttributes<HTMLDivElement> & { mask?: [string, string] }) {
   const root = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -79,8 +80,8 @@ export function PlansWall({ className = "", ...rest }: HTMLAttributes<HTMLDivEle
   // clearest behind the cards, gone toward the title and the copy. On phones the copy fills the
   // width, so the wall only shows low down, behind the row of cards
   const masks = {
-    "--m-lg": "radial-gradient(ellipse 70% 72% at 74% 78%, #000 16%, rgba(0,0,0,0.45) 52%, transparent 84%)",
-    "--m-sm": "radial-gradient(ellipse 120% 40% at 72% 100%, #000 26%, rgba(0,0,0,0.5) 58%, transparent 88%)",
+    "--m-lg": mask?.[1] ?? "radial-gradient(ellipse 70% 72% at 74% 78%, #000 16%, rgba(0,0,0,0.45) 52%, transparent 84%)",
+    "--m-sm": mask?.[0] ?? "radial-gradient(ellipse 120% 40% at 72% 100%, #000 26%, rgba(0,0,0,0.5) 58%, transparent 88%)",
   } as CSSProperties;
 
   return (
@@ -96,7 +97,7 @@ export function PlansWall({ className = "", ...rest }: HTMLAttributes<HTMLDivEle
                 <div data-col="" className="flex flex-col items-center gap-[1.4vmax] pb-[1.4vmax]">
                   {[...c.tiles, ...c.tiles].map((t, k) => (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img key={k} src={shot(t.src)} alt="" decoding="async" className={`block max-w-none object-cover ring-1 ring-ivory/10 ${SIZE[t.kind]}`} />
+                    <img key={k} src={shot(t.src)} alt="" loading="lazy" decoding="async" className={`block max-w-none object-cover ring-1 ring-ivory/10 ${SIZE[t.kind]}`} />
                   ))}
                 </div>
               </div>

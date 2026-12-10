@@ -26,6 +26,12 @@ export const ArrowRight = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+export const ArrowLeft = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M16.5 10h-13M8.5 5l-5 5 5 5" />
+  </svg>
+);
+
 export const ArrowDown = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}>
     <path d="M10 3.5v13M5 11.5l5 5 5-5" />

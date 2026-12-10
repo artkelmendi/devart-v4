@@ -5,7 +5,9 @@ import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type Reac
 /**
  * The site builder's live sketch: a small but whole home page for a business name, a kind of
  * business and a mood. Each mood is its own art direction, not a recolour:
- *   Calm   centred and editorial: serif, warm paper, a printed-menu strip
+ *   Warm   a deep green hero panel on cream: a big serif name, the pattern in an arch window
+ *          with a terracotta stamp, a menu with dotted leaders (replaced the plain "Calm"
+ *          editorial page, which the user found too dry, 2026-12-10)
  *   Sharp  Swiss: a full-width wordmark, hairline columns, a table that inverts when picked
  *   Bold   a poster: condensed capitals, a turning badge, a ticker band, chunky chips
  * Every page carries a tile pattern made from the name (one tile per letter, so it fills in as
@@ -16,7 +18,7 @@ import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type Reac
  */
 
 export type KindId = "cafe" | "clinic" | "shop" | "studio";
-export type MoodId = "calm" | "sharp" | "bold";
+export type MoodId = "warm" | "sharp" | "bold";
 type Item = [string, string];
 
 type Kind = {
@@ -114,6 +116,8 @@ type Mood = {
   onAccent: string;
   /** quiet fill: empty tiles, panels */
   panel: string;
+  /** the picker's swatch, when it isn't the page colours */
+  swatch?: { bg: string; ink: string };
   tone: "light" | "dark";
   display: CSSProperties;
   /** tile colours */
@@ -127,18 +131,20 @@ const SERIF = "var(--font-serif), Georgia, serif";
 const SANS = "var(--font-archivo), ui-sans-serif, system-ui, sans-serif";
 
 export const MOODS: Record<MoodId, Mood> = {
-  calm: {
-    label: "Calm",
-    bg: "#efe9df",
-    ink: "#1f2620",
-    soft: "rgba(31,38,32,0.66)",
-    line: "rgba(31,38,32,0.16)",
-    accent: "#43594a",
-    onAccent: "#f4efe6",
-    panel: "#e5dccd",
+  warm: {
+    label: "Warm",
+    bg: "#f4ead8",
+    ink: "#1d2b22",
+    soft: "rgba(29,43,34,0.64)",
+    line: "rgba(29,43,34,0.16)",
+    accent: "#cf5b37",
+    onAccent: "#fff6e8",
+    // the hero panel, and the empty tiles in it (so the arch fills in as the name is typed)
+    panel: "#21402f",
     tone: "light",
     display: { fontFamily: SERIF, fontWeight: 400, letterSpacing: "-0.02em", lineHeight: 0.95 },
-    palette: ["#43594a", "#c27a57", "#dccbb0", "#f6f1e8", "#2b3a30"],
+    swatch: { bg: "#21402f", ink: "#f4ead8" },
+    palette: ["#cf5b37", "#8fae8b", "#efc26a", "#f4ead8", "#2f5a43"],
     shapes: ["circle", "quarter", "half", "leaf", "arch", "dot"],
     charW: 0.46,
   },
@@ -265,7 +271,7 @@ function Page({ name, kind, mood, layout, picked, onPick, still = false }: Props
     still,
     rise: still ? "" : "animate-[sketch-in_0.7s_var(--ease-expo)_both] motion-reduce:animate-none",
   };
-  const P = layout === "desktop" ? { calm: CalmDesk, sharp: SharpDesk, bold: BoldDesk }[mood] : { calm: CalmPhone, sharp: SharpPhone, bold: BoldPhone }[mood];
+  const P = layout === "desktop" ? { warm: WarmDesk, sharp: SharpDesk, bold: BoldDesk }[mood] : { warm: WarmPhone, sharp: SharpPhone, bold: BoldPhone }[mood];
   return (
     <div className="absolute inset-0 flex flex-col overflow-hidden" style={{ background: m.bg, color: m.ink, fontFamily: SANS }}>
       <P {...v} />
@@ -273,107 +279,153 @@ function Page({ name, kind, mood, layout, picked, onPick, still = false }: Props
   );
 }
 
-/* ------------------------------ Calm ------------------------------ */
+/* ------------------------------ Warm ------------------------------ */
+// a cream page with a deep green hero panel: the name in a big serif, the name's pattern framed
+// in an arch window with a terracotta stamp on it, and a menu with dotted leaders
 
-function CalmDesk(v: View) {
+function Stamp({ v, size, style }: { v: View; size: string; style?: CSSProperties }) {
   const { m, k } = v;
+  const [label, value] = k.facts(v.handle, v.host)[0];
+  return (
+    <div
+      className="absolute grid place-items-center rounded-full text-center"
+      style={{ width: size, height: size, background: m.accent, color: m.onAccent, rotate: "-9deg", boxShadow: `0 0 0 0.35em ${m.bg}`, ...style }}
+    >
+      <span style={{ fontSize: `calc(${size} * 0.1)`, lineHeight: 1.2, padding: "0 13%", textWrap: "balance" }}>
+        <span className="block" style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "1.9em", lineHeight: 1, marginBottom: "0.2em" }}>
+          {label}
+        </span>
+        <span className="block" style={{ opacity: 0.9 }}>
+          {value}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+function Arch({ v, cols, rows, style }: { v: View; cols: number; rows: number; style?: CSSProperties }) {
+  return (
+    // framed in cream like a window, so its outline reads even where a tile shares the panel's green
+    <div style={{ padding: "0.32em", borderRadius: "999px 999px 0.7em 0.7em", background: v.m.bg, ...style }}>
+      <div className="overflow-hidden" style={{ borderRadius: "999px 999px 0.4em 0.4em" }}>
+        <Tiles shown={v.shown} m={v.m} cols={cols} rows={rows} />
+      </div>
+    </div>
+  );
+}
+
+/** a menu line: name, dotted leader, price (or time), and the add / choose mark */
+function Leader({ v, i, a, b, size, mark }: { v: View; i: number; a: string; b: string; size: string; mark: string }) {
+  const { m } = v;
+  return (
+    <Pick v={v} i={i} className="flex w-full items-center text-left" style={{ gap: "0.6em", fontSize: size }}>
+      <span className="shrink-0" style={{ fontFamily: SERIF, fontSize: "1.2em", lineHeight: 1.1 }}>
+        {a}
+      </span>
+      <span className="min-w-[1em] flex-1 self-end" style={{ borderBottom: `0.14em dotted ${m.soft}`, marginBottom: "0.38em" }} />
+      <span className="shrink-0" style={{ color: m.soft }}>
+        {b}
+      </span>
+      <Mark v={v} on={v.picked.includes(i)} size={mark} />
+    </Pick>
+  );
+}
+
+function WarmDesk(v: View) {
+  const { m, k } = v;
+  const cream = m.bg;
   return (
     <>
-      <div className="flex shrink-0 items-center justify-center" style={{ height: "2.5cqw", background: m.accent, color: m.onAccent, fontSize: "0.92cqw" }}>
-        {k.note}
-      </div>
-      <div
-        className="grid shrink-0 items-center"
-        style={{ gridTemplateColumns: "1fr auto 1fr", height: "6cqw", paddingInline: "4cqw", borderBottom: `1px solid ${m.line}` }}
-      >
-        <span className="flex" style={{ gap: "2.4cqw", fontSize: "1.1cqw", color: m.soft }}>
+      <div className="grid shrink-0 items-center" style={{ gridTemplateColumns: "1fr auto 1fr", height: "5.6cqw", paddingInline: "3.4cqw" }}>
+        <Logo v={v} size="1.75cqw" max="30cqw" />
+        <span className="flex" style={{ gap: "2.6cqw", fontSize: "1.1cqw", color: m.soft }}>
           <span>{k.nav[0]}</span>
           <span>{k.nav[1]}</span>
+          <span>{k.list.title}</span>
         </span>
-        <Logo v={v} size="1.9cqw" max="30cqw" />
         <span className="flex justify-end">
-          <NavBtn v={v} style={{ border: `1px solid ${m.ink}`, borderRadius: 999, padding: "0.65cqw 1.5cqw", fontSize: "1.05cqw" }} />
+          <NavBtn v={v} style={{ background: m.accent, color: m.onAccent, borderRadius: 999, padding: "0.75cqw 1.6cqw", fontSize: "1.05cqw" }} />
         </span>
       </div>
 
-      <div key={v.kind} className={`grid min-h-0 flex-1 items-center ${v.rise}`} style={{ gridTemplateColumns: "1fr 28cqw", gap: "5cqw", padding: "2.6cqw 4cqw" }}>
-        <div className="min-w-0">
-          <Fit text={v.shown} max={8.2} width={50} m={m} />
-          <p style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "2.3cqw", lineHeight: 1.15, marginTop: "1.8cqw", maxWidth: "38cqw" }}>{k.head}</p>
-          <p style={{ fontSize: "1.12cqw", lineHeight: 1.55, marginTop: "1.3cqw", color: m.soft, maxWidth: "33cqw" }}>{k.line}</p>
-          <div className="flex items-center" style={{ gap: "2.2cqw", marginTop: "2.4cqw", fontSize: "1.1cqw" }}>
-            <span style={{ background: m.accent, color: m.onAccent, borderRadius: 999, padding: "1cqw 2.1cqw", fontWeight: 500 }}>{k.cta}</span>
-            <span style={{ textDecoration: "underline", textUnderlineOffset: "0.35em", textDecorationThickness: "1px" }}>{k.second}</span>
+      <div key={v.kind} className={`flex min-h-0 flex-1 flex-col ${v.rise}`}>
+        <div
+          className="relative grid min-h-0 flex-1 items-center"
+          style={{ margin: "0 2cqw", borderRadius: "2.2cqw", background: m.panel, color: cream, gridTemplateColumns: "1fr 21cqw", gap: "4cqw", padding: "2.6cqw 3.6cqw 2.6cqw 3.6cqw" }}
+        >
+          <div className="min-w-0">
+            <p className="flex items-center" style={{ gap: "0.7cqw", fontSize: "1cqw", opacity: 0.8 }}>
+              <span className="rounded-full" style={{ width: "0.6cqw", height: "0.6cqw", background: m.palette[2] }} />
+              {k.note}
+            </p>
+            <div style={{ marginTop: "1.4cqw" }}>
+              <Fit text={v.shown} max={8.6} width={48} m={m} />
+            </div>
+            <p style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "2.25cqw", lineHeight: 1.15, marginTop: "1.4cqw", maxWidth: "36cqw", color: m.palette[2] }}>{k.head}</p>
+            <p style={{ fontSize: "1.1cqw", lineHeight: 1.55, marginTop: "1.2cqw", opacity: 0.75, maxWidth: "34cqw" }}>{k.line}</p>
+            <div className="flex items-center" style={{ gap: "2cqw", marginTop: "2.2cqw", fontSize: "1.1cqw" }}>
+              <span style={{ background: cream, color: m.panel, borderRadius: 999, padding: "1cqw 2.1cqw", fontWeight: 560 }}>{k.cta}</span>
+              <span style={{ textDecoration: "underline", textUnderlineOffset: "0.35em", textDecorationThickness: "1px" }}>{k.second}</span>
+            </div>
+          </div>
+          <div className="relative self-end">
+            <Arch v={v} cols={2} rows={3} style={{ fontSize: "1.6cqw" }} />
+            <Stamp v={v} size="8.4cqw" style={{ left: "-4.6cqw", top: "8cqw" }} />
           </div>
         </div>
-        <Tiles shown={v.shown} m={m} cols={3} rows={3} radius="1.6cqw" />
-      </div>
 
-      <div className="grid shrink-0" style={{ gridTemplateColumns: "12cqw repeat(4, minmax(0, 1fr))", borderTop: `1px solid ${m.line}`, paddingInline: "4cqw" }}>
-        <p style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "1.9cqw", paddingBlock: "1.5cqw" }}>{k.list.title}</p>
-        {k.list.items.slice(0, 4).map(([a, b], i) => (
-          <Pick key={a} v={v} i={i} className="flex items-center justify-between text-left" style={{ borderLeft: `1px solid ${m.line}`, padding: "1.3cqw 1.5cqw", gap: "1cqw" }}>
-            <span className="min-w-0">
-              <span className="block truncate" style={{ fontFamily: SERIF, fontSize: "1.45cqw", lineHeight: 1.15 }}>
-                {a}
-              </span>
-              <span className="block" style={{ fontSize: "0.95cqw", color: m.soft, marginTop: "0.3cqw" }}>
-                {b}
-              </span>
-            </span>
-            <Mark v={v} on={v.picked.includes(i)} size="2.2cqw" />
-          </Pick>
-        ))}
+        <div className="grid shrink-0 items-center" style={{ gridTemplateColumns: "11cqw 1fr 1fr", columnGap: "3.4cqw", rowGap: "0.7cqw", padding: "1.7cqw 3.6cqw 2cqw" }}>
+          <p className="row-span-2" style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "2.3cqw", lineHeight: 1 }}>
+            {k.list.title}
+          </p>
+          {k.list.items.slice(0, 4).map(([a, b], i) => (
+            <Leader key={a} v={v} i={i} a={a} b={b} size="1.05cqw" mark="1.9cqw" />
+          ))}
+        </div>
       </div>
     </>
   );
 }
 
-function CalmPhone(v: View) {
+function WarmPhone(v: View) {
   const { m, k } = v;
+  const cream = m.bg;
   return (
     <PhoneShell
       v={v}
-      top={
-        <div className="flex items-center justify-center text-center" style={{ minHeight: "8cqw", padding: "1.6cqw 6cqw", background: m.accent, color: m.onAccent, fontSize: "2.9cqw" }}>
-          {k.note}
-        </div>
-      }
       nav={(burger) => (
-        <div className="flex items-center justify-between" style={{ height: "15cqw", paddingInline: "6cqw", borderBottom: `1px solid ${m.line}` }}>
-          <Logo v={v} size="4.6cqw" max="66cqw" />
+        <div className="flex items-center justify-between" style={{ height: "15cqw", paddingInline: "6cqw" }}>
+          <Logo v={v} size="4.8cqw" max="62cqw" />
           {burger}
         </div>
       )}
     >
       <div key={v.kind} className={v.rise}>
-        <div style={{ padding: "9cqw 6cqw 0" }}>
-          <Fit text={v.shown} max={17} width={88} m={m} />
-          <p style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "6.2cqw", lineHeight: 1.12, marginTop: "3.5cqw" }}>{k.head}</p>
-          <p style={{ fontSize: "3.7cqw", lineHeight: 1.5, marginTop: "3.5cqw", color: m.soft }}>{k.line}</p>
-          <div className="grid place-items-center" style={{ height: "12.5cqw", marginTop: "7cqw", background: m.accent, color: m.onAccent, borderRadius: 999, fontSize: "3.9cqw", fontWeight: 500 }}>
+        <div className="relative" style={{ margin: "1cqw 3.5cqw 0", borderRadius: "7cqw", background: m.panel, color: cream, padding: "8cqw 6cqw 6cqw" }}>
+          <p className="flex items-center" style={{ gap: "2cqw", fontSize: "3cqw", opacity: 0.8 }}>
+            <span className="shrink-0 rounded-full" style={{ width: "1.8cqw", height: "1.8cqw", background: m.palette[2] }} />
+            {k.note}
+          </p>
+          <div style={{ marginTop: "4cqw" }}>
+            <Fit text={v.shown} max={17} width={80} m={m} />
+          </div>
+          <p style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "6.4cqw", lineHeight: 1.12, marginTop: "3.5cqw", color: m.palette[2] }}>{k.head}</p>
+          <p style={{ fontSize: "3.6cqw", lineHeight: 1.5, marginTop: "3.5cqw", opacity: 0.75 }}>{k.line}</p>
+          <div className="grid place-items-center" style={{ height: "12.5cqw", marginTop: "6cqw", background: cream, color: m.panel, borderRadius: 999, fontSize: "3.9cqw", fontWeight: 560 }}>
             {k.cta}
           </div>
-          <p className="text-center" style={{ marginTop: "4.5cqw", fontSize: "3.8cqw", textDecoration: "underline", textUnderlineOffset: "0.35em" }}>
-            {k.second}
-          </p>
+          <div className="relative" style={{ margin: "9cqw 5cqw 0" }}>
+            <Arch v={v} cols={3} rows={3} style={{ fontSize: "4cqw" }} />
+            <Stamp v={v} size="25cqw" style={{ right: "-6cqw", top: "-5cqw" }} />
+          </div>
         </div>
-        <Tiles shown={v.shown} m={m} cols={3} rows={2} radius="4cqw" style={{ margin: "10cqw 6cqw 0" }} />
         <div style={{ padding: "11cqw 6cqw 0" }}>
-          <p style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "7.4cqw", marginBottom: "3cqw" }}>{k.list.title}</p>
-          {k.list.items.map(([a, b], i) => (
-            <Pick key={a} v={v} i={i} className="flex w-full items-center justify-between text-left" style={{ borderTop: `1px solid ${m.line}`, padding: "3.8cqw 0", gap: "4cqw" }}>
-              <span className="min-w-0">
-                <span className="block" style={{ fontFamily: SERIF, fontSize: "5.2cqw", lineHeight: 1.1 }}>
-                  {a}
-                </span>
-                <span className="block" style={{ fontSize: "3.3cqw", color: m.soft, marginTop: "1cqw" }}>
-                  {b}
-                </span>
-              </span>
-              <Mark v={v} on={v.picked.includes(i)} size="8cqw" />
-            </Pick>
-          ))}
+          <p style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "8.4cqw", marginBottom: "5cqw", lineHeight: 1 }}>{k.list.title}</p>
+          <div className="flex flex-col" style={{ gap: "4.6cqw" }}>
+            {k.list.items.map(([a, b], i) => (
+              <Leader key={a} v={v} i={i} a={a} b={b} size="3.6cqw" mark="7cqw" />
+            ))}
+          </div>
         </div>
         <Facts v={v} label={{ fontSize: "3.1cqw", color: m.soft }} value={{ fontFamily: SERIF, fontSize: "5.4cqw", marginTop: "0.8cqw" }} pad="6cqw" />
         <Foot v={v} pad="6cqw" />
@@ -660,13 +712,15 @@ function Logo({ v, size, max }: { v: View; size: string; max: string }) {
       {v.shown}
     </span>
   );
-  if (m === MOODS.calm)
+  if (m === MOODS.warm)
     return (
-      <span className="flex min-w-0 items-center" style={{ fontSize: size, gap: "0.5em" }}>
-        <span className="grid shrink-0 place-items-center rounded-full" style={{ width: "1.55em", height: "1.55em", border: `1px solid ${m.ink}`, fontFamily: SERIF, fontStyle: "italic", fontSize: "0.95em" }}>
+      <span className="flex min-w-0 items-center" style={{ fontSize: size, gap: "0.45em" }}>
+        <span className="grid shrink-0 place-items-center" style={{ width: "1.3em", height: "1.55em", borderRadius: "999px 999px 0.15em 0.15em", background: m.panel, color: m.bg, fontFamily: SERIF, fontStyle: "italic", fontSize: "0.95em", paddingTop: "0.15em" }}>
           {v.initial}
         </span>
-        {name}
+        <span className="truncate" style={{ ...m.display, fontStyle: "italic", lineHeight: 1.15, maxWidth: max }}>
+          {v.shown}
+        </span>
       </span>
     );
   if (m === MOODS.sharp)
@@ -707,7 +761,7 @@ function Pick({ v, i, className, style, children }: { v: View; i: number; classN
   );
 }
 
-/** Calm's round add / choose mark: a plus (or an empty ring for one-of) that becomes a tick */
+/** Warm's round add / choose mark: a plus (or an empty ring for one-of) that becomes a tick */
 function Mark({ v, on, size }: { v: View; on: boolean; size: string }) {
   const { m } = v;
   return (

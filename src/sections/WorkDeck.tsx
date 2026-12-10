@@ -1,17 +1,11 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/gsap";
-import {
-  scroll,
-  scroller,
-  scrollTop,
-  scrollToY,
-  scrollSource,
-} from "@/lib/scroll";
+import { scroller } from "@/lib/scroll";
 import { screenScroll } from "@/lib/screenScroll";
 import { PhoneMock } from "@/components/ui/PhoneMock";
-import { ArrowUpRight } from "@/components/ui/icons";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "@/components/ui/icons";
 import { ClientLogo } from "@/components/ui/ClientLogo";
 import { projects, phoneStrip } from "@/content/projects";
 
@@ -24,15 +18,12 @@ import { projects, phoneStrip } from "@/content/projects";
  * Nothing moves on its own (the user chose still phones): press and hold the middle phone and
  * it lifts and its page scrolls, as if under a thumb; let go and it glides back to the top.
  * Tapping a side phone brings it to the middle; tapping the middle one opens the site.
- * So nobody scrolls straight past after one site, the row pins (a sticky full-screen stage) and
- * scrolling the page carries it sideways through the next STEPS sites before the page moves on;
- * if the scroll stops between two sites, it settles on the nearer one. Reduced motion: no pin.
+ * The page scrolls past it freely, up and down (it used to pin and walk the row sideways; the
+ * user asked for it not to, 2026-12-10); a line above the row says to swipe for more work.
  * Captures: /work/mstrip (four iPhone screens per site, loaded two ahead of the middle).
  */
 const HOLD = 230; // ms before a press counts as a hold
 const SLOP = 8; // px a finger may wander before the press counts as a swipe
-const STEPS = 3; // sites the page scroll carries the row through while it is pinned
-const STEP_SVH = 60; // page scroll per site, in svh
 const DIAL_IN = 12; // px: the dial's middle logo sits this far in, past the fade at its left edge
 const DIAL_FADE = `linear-gradient(90deg, transparent 0, #000 ${DIAL_IN}px, #000 55%, transparent)`;
 
@@ -118,7 +109,6 @@ export function WorkDeck() {
         track.clientWidth / 2;
       paint();
     };
-    const at = () => (track.scrollLeft - c0) / step;
     const go = (i: number) =>
       track.scrollTo({
         left: c0 + i * step,
@@ -133,80 +123,6 @@ export function WorkDeck() {
     const ro = new ResizeObserver(measure);
     ro.observe(track);
     measure();
-
-    /* ------------ pinned: scrolling the page carries the row through the first sites ------------ */
-    const pin = deck.querySelector<HTMLElement>("[data-pin]")!;
-    const stage = deck.querySelector<HTMLElement>("[data-stage]")!;
-    let pinTop = 0; // page scroll at which the stage sticks
-    let stepLen = 1; // px of page scroll per site
-    let driven = 0; // how far the page has carried the row, in sites (0..STEPS)
-    let settle = 0;
-    let fingers = 0;
-    let rest = 0; // the site the page last came to rest on
-    const drive = () =>
-      Math.max(0, Math.min(STEPS, (scrollTop() - pinTop) / stepLen));
-    const between = (d: number) =>
-      d > 0 && d < STEPS && Math.abs(d - Math.round(d)) > 0.002;
-    const measurePin = () => {
-      pinTop = pin.getBoundingClientRect().top + scrollTop();
-      stepLen = Math.max(1, (pin.offsetHeight - stage.offsetHeight) / STEPS);
-    };
-
-    // move the row with the page: the sites the visitor swiped to themselves stay added on top
-    const onPage = () => {
-      const d = drive();
-      if (d !== driven) {
-        const base = Math.round(at() - driven);
-        driven = d;
-        // the row's own snapping would fight a row that is moving with the page
-        track.style.scrollSnapType = between(d) ? "none" : "";
-        track.scrollLeft = c0 + Math.max(0, Math.min(last, base + d)) * step;
-      }
-      clearTimeout(settle);
-      if (between(d)) settle = window.setTimeout(land, 160);
-      else rest = Math.round(d);
-    };
-    // the scroll stopped between two sites: glide on to the next one if it moved a fifth of the
-    // way there, otherwise back
-    const land = () => {
-      if (fingers) return; // touchend tries again
-      const d = drive();
-      if (!between(d)) return;
-      const lo = Math.floor(d);
-      const to = d > rest ? lo + (d - lo > 0.2 ? 1 : 0) : lo + (d - lo > 0.8 ? 1 : 0);
-      const y = pinTop + to * stepLen;
-      if (scroll.lenis) scroll.lenis.scrollTo(y, { duration: 0.7 });
-      else scrollToY(y, true);
-    };
-    const touchDown = (e: TouchEvent) => {
-      fingers = e.touches.length;
-      clearTimeout(settle);
-    };
-    const touchUp = (e: TouchEvent) => {
-      fingers = e.touches.length;
-      clearTimeout(settle);
-      if (!fingers && between(drive())) settle = window.setTimeout(land, 160);
-    };
-
-    const page = scrollSource();
-    const pageRo = new ResizeObserver(measurePin);
-    if (!reduce) {
-      pageRo.observe(pin);
-      pageRo.observe(document.querySelector("main") ?? document.body);
-      measurePin();
-      driven = drive();
-      track.scrollLeft = c0 + Math.min(last, Math.round(driven)) * step;
-      page.addEventListener("scroll", onPage, { passive: true });
-      page.addEventListener("touchstart", touchDown as EventListener, {
-        passive: true,
-      });
-      page.addEventListener("touchend", touchUp as EventListener, {
-        passive: true,
-      });
-      page.addEventListener("touchcancel", touchUp as EventListener, {
-        passive: true,
-      });
-    }
 
     // on phones the page scrolls inside #scroller, so watch against it for the margin to work
     const io = new IntersectionObserver(
@@ -298,12 +214,6 @@ export function WorkDeck() {
       cancelAnimationFrame(raf);
       track.removeEventListener("scroll", onScroll);
       ro.disconnect();
-      clearTimeout(settle);
-      pageRo.disconnect();
-      page.removeEventListener("scroll", onPage);
-      page.removeEventListener("touchstart", touchDown as EventListener);
-      page.removeEventListener("touchend", touchUp as EventListener);
-      page.removeEventListener("touchcancel", touchUp as EventListener);
       io.disconnect();
       offs.forEach((off) => off());
     };
@@ -317,17 +227,16 @@ export function WorkDeck() {
       data-signal-at="1"
       data-signal-spread="12"
     >
-      {/* tall enough for the stage to stay pinned while the page scroll walks the row STEPS sites */}
-      <div
-        data-pin=""
-        className="relative h-[var(--pin-h)] motion-reduce:h-auto"
-        style={{ "--pin-h": `${100 + STEPS * STEP_SVH}svh` } as CSSProperties}
-      >
-        {/* the stage: one screen tall, so the phone, the dots and the caption all fit while pinned */}
-        <div
-          data-stage=""
-          className="sticky top-0 flex h-svh flex-col justify-center [--phone-w:min(54vw,max(7.5rem,calc((100svh_-_18.5rem)/2.074)))] motion-reduce:static motion-reduce:h-auto motion-reduce:[--phone-w:min(54vw,34svh)]"
-        >
+      <div>
+        <div className="flex flex-col [--phone-w:min(58vw,max(7.5rem,calc((100svh_-_18.5rem)/2.074)))]">
+          {/* the row moves sideways only: say so */}
+          <p className="flex items-center gap-2.5 text-[0.875rem] text-stone">
+            <span aria-hidden="true" className="flex items-center gap-1 text-accent">
+              <ArrowLeft className="size-3.5 animate-[swipe-l_2.4s_var(--ease-in-out-expo)_infinite] motion-reduce:animate-none" />
+              <ArrowRight className="size-3.5 animate-[swipe-r_2.4s_var(--ease-in-out-expo)_infinite] motion-reduce:animate-none" />
+            </span>
+            Swipe left or right to see more of the work
+          </p>
           {/* the row: full-bleed, the first and last phones can still reach the middle */}
           <div
             data-track=""

@@ -248,6 +248,9 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [rol
 .preloader-failsafe { animation: preloader-failsafe 0.6s 5s forwards; }
 /* plans page: a new post lands on the feed; the scroll cue runs down its line */
 @keyframes plans-post-in { from { opacity: 0; transform: scale(0.55); } }
+/* the phone work row's "swipe" arrows: a small nudge each way (WorkDeck) */
+@keyframes swipe-l { 0%, 55%, 100% { translate: 0; } 25% { translate: -4px; } }
+@keyframes swipe-r { 0%, 55%, 100% { translate: 0; } 25% { translate: 4px; } }
 @keyframes plans-cue { from { transform: translateY(-100%); } to { transform: translateY(200%); } }
 
 @media (prefers-reduced-motion: reduce) {

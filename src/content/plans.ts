@@ -72,6 +72,14 @@ export const plans: Plan[] = [
   },
 ];
 
+/** the plans' short introduction on the studio page (sections/PlansIntro), linking here */
+export const intro = {
+  title: "Looked after, all year.",
+  body: "Not every business needs a big project. Most need a website that keeps working, an Instagram that keeps up and a few good videos. That’s what the plans are for: Solo, Duo and Trio, each one the one before it plus one more thing.",
+  cta: "See what each plan includes",
+  note: "No price list: every business gets its own quote.",
+};
+
 export const sizes: Record<Size, { label: string; who: string; promise: string }> = {
   small: {
     label: "Small business",

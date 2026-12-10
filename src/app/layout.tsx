@@ -13,7 +13,7 @@ const archivo = Archivo({
   display: "swap",
 });
 
-// only the site builder's "Calm" sketch sets type in it; not preloaded, so it costs nothing until then
+// only the site builder's "Warm" sketch sets type in it; not preloaded, so it costs nothing until then
 const serif = Instrument_Serif({
   variable: "--font-serif",
   subsets: ["latin"],

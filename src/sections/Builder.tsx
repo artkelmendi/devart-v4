@@ -24,7 +24,7 @@ const moods = Object.keys(MOODS) as MoodId[];
 export function Builder() {
   const [name, setName] = useState("");
   const [kind, setKind] = useState<KindId>("cafe");
-  const [mood, setMood] = useState<MoodId>("calm");
+  const [mood, setMood] = useState<MoodId>("warm");
   const [picked, setPicked] = useState<number[]>([]);
   const [device, setDevice] = useState<"phone" | "laptop">("phone");
   const swipe = useRef<{ x: number; y: number } | null>(null);
@@ -182,7 +182,7 @@ export function Builder() {
                   <label key={id} className="cursor-pointer">
                     <input type="radio" name="mood" value={id} checked={mood === id} onChange={() => setMood(id)} className="peer sr-only" />
                     <span className="block rounded-[14px] p-1.5 ring-1 ring-ivory/15 transition-shadow duration-300 hover:ring-ivory/45 peer-checked:ring-2 peer-checked:ring-ivory peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
-                      <span className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[9px]" style={{ background: o.bg, color: o.ink }}>
+                      <span className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[9px]" style={{ background: o.swatch?.bg ?? o.bg, color: o.swatch?.ink ?? o.ink }}>
                         <span style={{ ...o.display, fontSize: "clamp(1.5rem, 1rem + 1vw, 2rem)", lineHeight: 1 }}>Aa</span>
                         <span className="absolute bottom-2 right-2 size-2 rounded-full" style={{ background: o.accent, boxShadow: `0 0 0 1px ${o.line}` }} />
                       </span>
