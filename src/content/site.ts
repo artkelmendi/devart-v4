@@ -6,7 +6,9 @@ export const site = {
   name: "devart.",
   person: "Art Kelmendi",
   email: "hello@devart.dev", // placeholder
-  url: "https://devart.dev", // placeholder, used for metadata only
+  // the live address, used for canonical links, social cards, the sitemap and structured data.
+  // Moving to your own domain: set NEXT_PUBLIC_SITE_URL in the deploy (no trailing slash).
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://artkelmendi.github.io/devart-v4",
   description:
     "devart. is the studio of Art Kelmendi, a software engineer building motion design, full-stack products and websites for businesses.",
   socials: [{ label: "GitHub", href: "https://github.com/artkelmendi" }],

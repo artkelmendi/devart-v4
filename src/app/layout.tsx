@@ -3,7 +3,7 @@ import { Archivo, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { Cursor } from "@/components/motion/Cursor";
 import { LoadAhead } from "@/components/motion/LoadAhead";
-import { site } from "@/content/site";
+import { rootMeta } from "@/lib/seo";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -30,16 +30,8 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "devart. — Art Kelmendi · Motion, products & websites",
-  description: site.description,
-  icons: { icon: [{ url: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/icon.svg`, type: "image/svg+xml" }] },
-  openGraph: {
-    title: "devart. — Software that moves",
-    description: site.description,
-    type: "website",
-  },
-};
+// search and sharing: see lib/seo.ts (each page sets its own title, canonical and card)
+export const metadata: Metadata = rootMeta;
 
 export const viewport: Viewport = {
   themeColor: "#0d0c0c",

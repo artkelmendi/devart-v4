@@ -341,3 +341,15 @@ The site has to feel quick on mid-range laptops and phones, not just a fast mach
 - **Don't** introduce a second accent colour.
 - **Don't** build dashboard-widget demos: plotted curves on axes, constellation scatter plots, stat readouts in boxes. The user rejected the easing graph and the 16-QAM plot as AI slop. Demos are type, real signal or real screenshots.
 - **Don't** draw a generic phone or a browser window floating on its own. Device frames are `LaptopMock` (MacBook Pro) and `PhoneMock` (Pro Max-class iPhone), both in Safari and fed real captures; the user rejected the plain browser frame with a phone overlapping it.
+
+## Search and sharing (2026-12-12)
+
+All of it lives in `src/lib/seo.ts` and is built from the content files, so copy changes carry through.
+
+- **Address:** `site.url` (content/site.ts) is the live address, `https://artkelmendi.github.io/devart-v4`; on a real domain set `NEXT_PUBLIC_SITE_URL` in the deploy workflow (no trailing slash). Canonicals, social cards, the sitemap and the structured data all follow it.
+- **Per page:** `PAGES.home` and `PAGES.plans` hold each page's title (~55–60 characters), description (~150) and social card; `pageMeta()` turns one into the canonical, Open Graph and X card.
+- **Social cards:** `public/og/home.png` and `public/og/plans.png`, 1200×630 captures of the real pages' first screen (dark theme, intro skipped). Re-capture them when the hero changes.
+- **Structured data (JSON-LD):** home has WebSite, Organization (devart.), Person (Art), WebPage and an ItemList of the eight work sites; plans has a breadcrumb and an OfferCatalog of Solo/Duo/Trio as Services, without prices (there are none).
+- **Generated files:** `sitemap.xml`, `robots.txt`, `manifest.webmanifest` and `llms.txt` (a plain summary for AI search). Under the GitHub Pages sub-path crawlers ignore this robots.txt (only a domain's root one counts), so the sitemap is submitted in Search Console; `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` adds the verification tag.
+- **Icons:** the "d." favicon (`icon.svg`, the wordmark's first letter and dot, not the brand symbol) as PNGs: apple-touch-icon 180, icon 192/512 and a maskable 512 with extra padding.
+- **404:** `app/not-found.tsx` (GitHub Pages serves it as 404.html), noindex, linking back to both pages.

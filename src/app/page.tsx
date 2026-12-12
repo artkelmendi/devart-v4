@@ -13,6 +13,7 @@ import { Contact } from "@/sections/Contact";
 import { Dive } from "@/sections/Dive";
 import { HeroBackdrop } from "@/components/hero/HeroBackdrop";
 import { PlansOutro } from "@/components/plans/PlansOutro";
+import { homeLd, ld } from "@/lib/seo";
 
 /**
  * Page composition. Sections are self-contained; reorder or remove freely.
@@ -22,6 +23,7 @@ import { PlansOutro } from "@/components/plans/PlansOutro";
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(homeLd) }} />
       <Preloader />
       {/* before SignalLines: same z-index, so the lines draw over it */}
       <HeroBackdrop />
