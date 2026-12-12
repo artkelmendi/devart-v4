@@ -15,9 +15,15 @@ import { scroller } from "@/lib/scroll";
  * pixel fills the view. Then the page moves on to the email.
  *
  * The section is 420svh tall with a sticky 100svh stage, so it needs no JS pin and does not
- * move when mobile toolbars slide in and out. Up to about 1.4 screen pixels per image pixel the
- * DOM laptop is scaled; past that a canvas takes over and draws the capture pixel for pixel
- * (/work/devart.webp, with a lossless crop around the target, /work/devart-px.png).
+ * move when mobile toolbars slide in and out. The DOM laptop is scaled throughout, but early on
+ * (×1.5–2, on every screen) a canvas takes over its screen: it draws the capture inside the
+ * screen's rectangle only, so the laptop's bezel and base stay the real ones, and the DOM
+ * screenshot is hidden. The handover used to wait for ~1.3 screen px per image px, which on a
+ * phone (small laptop) meant ×10: the browser was scaling a 2160 px screenshot tenfold (dropped
+ * frames on phones) and any sub-pixel difference between the two showed as a doubled picture.
+ * Both images are decoded before the canvas may take over, so its first draw doesn't stall. Once
+ * the screen covers the whole view the laptop is hidden. Deep in, the canvas draws the capture
+ * pixel for pixel (/work/devart.webp, with a lossless crop around the target, /work/devart-px.png).
  */
 
 // /work/devart.webp: this site's hero in Safari's web area, 1512×898 pt at 2160 px wide
@@ -72,7 +78,17 @@ export function Dive() {
         { root: scroller(), rootMargin: "150% 0px" },
       );
       near.observe(el);
-      const ready = () => jpg.complete && jpg.naturalWidth > 0 && png.complete && png.naturalWidth > 0;
+      // decoded off the main thread first, so the canvas's first draw doesn't stall a frame
+      let decoded = 0;
+      const decode = (img: HTMLImageElement) => () =>
+        img
+          .decode()
+          .then(() => {
+            decoded++;
+            render(last);
+          })
+          .catch(() => {});
+      const ready = () => decoded >= 2;
 
       // one LCD pixel: a red, a green and a blue bar with dark gaps. Multiplied over the image at
       // full strength, each pixel of colour (r,g,b) becomes bars lit (r,0,0), (0,g,0), (0,0,b).
@@ -139,11 +155,17 @@ export function Dive() {
         const ty = cy - T.y * s;
         const c = k * s; // screen px per image px
 
-        const canvasOn = ready() ? clamp((c - 1.15) / 0.35) : 0;
-        world.style.visibility = canvasOn >= 1 ? "hidden" : "visible";
-        if (canvasOn < 1) world.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
+        // the canvas takes the screen over early, then the screenshot under it goes; the laptop
+        // stays until the screen covers the whole view
+        const canvasOn = ready() ? clamp((s - 1.5) / 0.5) : 0;
+        const ox = tx + imgL * s;
+        const oy = ty + imgT * s;
+        const covers = canvasOn >= 1 && ox <= 0 && oy <= 0 && ox + NAT.w * c >= W && oy + NAT.h * c >= H;
+        world.style.visibility = covers ? "hidden" : "visible";
+        if (!covers) world.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
+        shot.style.visibility = canvasOn >= 1 ? "hidden" : "";
         canvas.style.opacity = String(canvasOn);
-        if (canvasOn > 0) draw(tx + imgL * s, ty + imgT * s, c);
+        if (canvasOn > 0) draw(ox, oy, c);
 
         caps.forEach((cap, i) => {
           const o = window01(p, CAPS[i].at[0], CAPS[i].at[1]);
@@ -165,14 +187,21 @@ export function Dive() {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.globalCompositeOperation = "source-over";
         ctx.globalAlpha = 1;
+        ctx.clearRect(0, 0, W, H);
+        // only inside the laptop's screen: around it the real laptop shows
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(ox, oy, NAT.w * c, NAT.h * c);
+        ctx.clip();
         ctx.fillStyle = BEZEL;
         ctx.fillRect(0, 0, W, H);
+        ctx.imageSmoothingQuality = "high";
         // image pixels on screen
         const u0 = Math.max(0, Math.floor(-ox / c));
         const u1 = Math.min(NAT.w, Math.ceil((W - ox) / c));
         const v0 = Math.max(0, Math.floor(-oy / c));
         const v1 = Math.min(NAT.h, Math.ceil((H - oy) / c));
-        if (u1 <= u0 || v1 <= v0) return;
+        if (u1 <= u0 || v1 <= v0) return ctx.restore();
         const blit = (img: HTMLImageElement, a0: number, b0: number, a1: number, b1: number, sx: number, sy: number) =>
           ctx.drawImage(img, a0 - sx, b0 - sy, a1 - a0, b1 - b0, ox + a0 * c, oy + b0 * c, (a1 - a0) * c, (b1 - b0) * c);
 
@@ -216,11 +245,13 @@ export function Dive() {
           for (let u = u0; u <= u1; u++) ctx.fillRect(ox + u * c - g / 2, 0, g, H);
           for (let v = v0; v <= v1; v++) ctx.fillRect(0, oy + v * c - g / 2, W, g);
         }
+        ctx.restore();
       };
 
-      const onLoad = () => render(last);
-      jpg.addEventListener("load", onLoad);
-      png.addEventListener("load", onLoad);
+      const onJpg = decode(jpg);
+      const onPng = decode(png);
+      jpg.addEventListener("load", onJpg);
+      png.addEventListener("load", onPng);
       // the screen's box is laid out before its image loads, so this can run right away
       measure();
       ScrollTrigger.addEventListener("refresh", measure);
@@ -248,8 +279,8 @@ export function Dive() {
         near.disconnect();
         offQuality();
         ScrollTrigger.removeEventListener("refresh", measure);
-        jpg.removeEventListener("load", onLoad);
-        png.removeEventListener("load", onLoad);
+        jpg.removeEventListener("load", onJpg);
+        png.removeEventListener("load", onPng);
       };
     },
     { scope: root },

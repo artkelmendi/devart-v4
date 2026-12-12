@@ -15,12 +15,15 @@ import { projects, phoneStrip } from "@/content/projects";
  * out (all from the row's own scroll position, so the turn follows the finger). Under the row:
  * the clients' logos as a dial that turns with it (tap one to jump) and a hint, then the middle site's name, client, tags and a line on what was
  * built, crossfading as the row moves.
- * Nothing moves on its own (the user chose still phones): press and hold the middle phone and
- * it lifts and its page scrolls, as if under a thumb; let go and it glides back to the top.
+ * While the row is in view the middle phone reads itself: its page scrolls slowly down and back
+ * (user, 2026-12-12: few people hover, and phones can't; earlier they had asked for still
+ * phones). It pauses while the row is being swiped and picks up on the new middle phone. Press
+ * and hold the middle phone and it lifts as if under a thumb; let go and it carries on.
  * Tapping a side phone brings it to the middle; tapping the middle one opens the site.
  * The page scrolls past it freely, up and down (it used to pin and walk the row sideways; the
  * user asked for it not to, 2026-12-10); a line above the row says to swipe for more work.
- * Captures: /work/mstrip (four iPhone screens per site, loaded two ahead of the middle).
+ * Captures: /work/mstrip (four iPhone screens per site): the middle phone and two either side
+ * start loading about three screens before the row arrives, the rest right after them.
  */
 const HOLD = 230; // ms before a press counts as a hold
 const SLOP = 8; // px a finger may wander before the press counts as a swipe
@@ -54,17 +57,34 @@ export function WorkDeck() {
     const players = strips.map((img) => screenScroll([img], { down: 6 }));
     const last = slides.length - 1;
 
+    /* the middle phone reads itself while the row is in view and not being swiped or held */
+    let inView = false;
+    let swiping = false;
+    let auto = -1;
+    let swipeT = 0;
+    let holding = false;
+    const autoSync = () => {
+      const want = !reduce && inView && !swiping && !holding && cur >= 0 ? cur : -1;
+      if (want === auto) return;
+      if (auto >= 0) players[auto].stop();
+      auto = want;
+      if (auto >= 0) players[auto].play();
+    };
+
     let c0 = 0; // the scrollLeft that centres the first phone
     let step = 1; // px from one phone to the next
     let cur = -1;
     let raf = 0;
     let near = false;
 
-    // the middle phone and the two either side of it load first, then the rest as you swipe
+    // the middle phone and the two either side of it load first, then all the rest, so a swipe
+    // never lands on a blank phone
+    let restT = 0;
     const load = () => {
       if (!near) return;
       for (let i = Math.max(0, cur - 2); i <= Math.min(last, cur + 2); i++)
         strips[i].loading = "eager";
+      restT ||= window.setTimeout(() => strips.forEach((s) => (s.loading = "eager")), 1200);
     };
 
     const paint = () => {
@@ -98,6 +118,7 @@ export function WorkDeck() {
         else el.removeAttribute("aria-current");
       });
       load();
+      autoSync();
     };
 
     const measure = () => {
@@ -118,6 +139,13 @@ export function WorkDeck() {
 
     const onScroll = () => {
       raf ||= requestAnimationFrame(paint);
+      swiping = true;
+      autoSync();
+      clearTimeout(swipeT);
+      swipeT = window.setTimeout(() => {
+        swiping = false;
+        autoSync();
+      }, 260);
     };
     track.addEventListener("scroll", onScroll, { passive: true });
     const ro = new ResizeObserver(measure);
@@ -132,9 +160,17 @@ export function WorkDeck() {
         load();
         io.disconnect();
       },
-      { root: scroller(), rootMargin: "120% 0px" },
+      { root: scroller(), rootMargin: "300% 0px" },
     );
     io.observe(deck);
+    const seenIo = new IntersectionObserver(
+      ([e]) => {
+        inView = e.isIntersecting;
+        autoSync();
+      },
+      { root: scroller(), threshold: 0.55 },
+    );
+    seenIo.observe(track);
 
     /* ---------------------- hold the middle phone to scroll it ---------------------- */
     let timer = 0;
@@ -149,8 +185,10 @@ export function WorkDeck() {
       timer = 0;
       if (held < 0) return;
       slides[held].removeAttribute("data-held");
-      players[held].stop();
       held = -1;
+      holding = false;
+      // it carries on reading (or glides back if the row has gone)
+      if (auto < 0) autoSync();
     };
 
     const offs: (() => void)[] = [];
@@ -177,7 +215,12 @@ export function WorkDeck() {
           held = i;
           swallow = true;
           slide.setAttribute("data-held", "");
-          players[i].play();
+          holding = true;
+          if (auto !== i) {
+            if (auto >= 0) players[auto].stop();
+            auto = i;
+            players[i].play();
+          }
         }, HOLD);
       });
       on(slide, "pointermove", (e) => {
@@ -211,6 +254,10 @@ export function WorkDeck() {
 
     return () => {
       release();
+      players.forEach((pl) => pl.stop());
+      clearTimeout(swipeT);
+      clearTimeout(restT);
+      seenIo.disconnect();
       cancelAnimationFrame(raf);
       track.removeEventListener("scroll", onScroll);
       ro.disconnect();
@@ -306,7 +353,7 @@ export function WorkDeck() {
                 ))}
               </div>
             </div>
-            <p className="shrink-0 text-[0.8125rem] text-mute">Hold to scroll</p>
+            <p className="shrink-0 text-[0.8125rem] text-mute">Tap to visit</p>
           </div>
 
           {/* the middle site's details: all stacked in one cell so the height never jumps */}

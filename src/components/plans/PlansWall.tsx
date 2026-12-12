@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, type CSSProperties, type HTMLAttributes } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from "react";
 import { gsap, useGSAP, isFinePointer, prefersReducedMotion } from "@/lib/gsap";
 import { quality, onQuality } from "@/lib/quality";
+import { scroller } from "@/lib/scroll";
 import { shot } from "@/components/plans/example";
 
 /**
@@ -37,6 +38,21 @@ const SIZE: Record<Tile["kind"], string> = {
 /** mask: [phones, laptops] radial masks, to place the clear part somewhere else (the studio page) */
 export function PlansWall({ className = "", mask, ...rest }: HTMLAttributes<HTMLDivElement> & { mask?: [string, string] }) {
   const root = useRef<HTMLDivElement>(null);
+  // the pictures sit on a 3D-tilted plane, where the browser's own lazy loading never sees them
+  // (they stayed blank on the studio page), so the wall loads them itself when it gets near
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setNear(true);
+        io.disconnect();
+      },
+      { root: scroller(), rootMargin: "250% 0px" },
+    );
+    io.observe(root.current!);
+    return () => io.disconnect();
+  }, []);
 
   useGSAP(
     () => {
@@ -97,7 +113,7 @@ export function PlansWall({ className = "", mask, ...rest }: HTMLAttributes<HTML
                 <div data-col="" className="flex flex-col items-center gap-[1.4vmax] pb-[1.4vmax]">
                   {[...c.tiles, ...c.tiles].map((t, k) => (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img key={k} src={shot(t.src)} alt="" loading="lazy" decoding="async" className={`block max-w-none object-cover ring-1 ring-ivory/10 ${SIZE[t.kind]}`} />
+                    <img key={k} src={near ? shot(t.src) : undefined} alt="" decoding="async" className={`block max-w-none object-cover ring-1 ring-ivory/10 ${SIZE[t.kind]}`} />
                   ))}
                 </div>
               </div>

@@ -7,7 +7,7 @@ import { TextReveal } from "@/components/motion/TextReveal";
 import { ArrowUpRight } from "@/components/ui/icons";
 import { PhoneMock } from "@/components/ui/PhoneMock";
 import { ClientLogo } from "@/components/ui/ClientLogo";
-import { scrollToTarget } from "@/lib/scroll";
+import { scrollToTarget, scroller } from "@/lib/scroll";
 import { asset } from "@/lib/asset";
 import { projects, phoneStrip, type Project } from "@/content/projects";
 import { WorkDeck } from "./WorkDeck";
@@ -17,7 +17,10 @@ import { WorkDeck } from "./WorkDeck";
  * one (or tab to it) and its page starts scrolling inside the screen (a four-screen capture
  * moved by a transform, not a video), while an iPhone showing the same site rises at the
  * screen's corner and scrolls with it; on leave both glide back up and the phone sinks away.
- * Touch screens can't hover, so there every screen stays on its hero.
+ * Few people hover (and touch screens can't), so as you scroll one screen at a time, picked at
+ * random from those in view, reads itself (its page scrolls, the phone stays down); when it
+ * leaves the view another one in view takes over. Hovering a screen plays that one instead
+ * (user, 2026-12-12: "make one of these scroll randomly while scrolling").
  * Below each screen: the name in wide type, the client and tags, and a line on what was built.
  * Two staggered columns on desktop, two even columns on tablets. Hovering a site brings it
  * forward and steps the rest back. Phones get their own swipeable row of iPhones (WorkDeck).
@@ -45,10 +48,40 @@ export function Work() {
 
   useGSAP(
     () => {
-      // touch screens can't hover, so there the screens stay on their heroes
-      if (window.matchMedia("(hover: none)").matches) return;
       const reduce = prefersReducedMotion();
+      if (reduce) return;
+      const hover = !window.matchMedia("(hover: none)").matches;
       const offs: (() => void)[] = [];
+
+      /* ---- the tour: one screen in view at a time plays on its own ---- */
+      type Tour = { li: Element; play: () => void; stop: () => void };
+      const tours: Tour[] = [];
+      const seen = new Set<Element>();
+      let on: Tour | null = null; // the one playing on its own
+      let held: Tour | null = null; // the one under the pointer
+      let lastLi: Element | null = null;
+      const pickNext = () => {
+        if (held) return;
+        if (on && seen.has(on.li)) return;
+        on?.stop();
+        on = null;
+        const pool = tours.filter((t) => seen.has(t.li));
+        const fresh = pool.filter((t) => t.li !== lastLi);
+        const from = fresh.length ? fresh : pool;
+        if (!from.length) return;
+        on = from[Math.floor(Math.random() * from.length)];
+        lastLi = on.li;
+        on.play();
+      };
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+          pickNext();
+        },
+        // "in view": its screen well inside the middle of the window
+        { root: scroller(), rootMargin: "-18% 0px -18% 0px", threshold: 0.6 },
+      );
+      offs.push(() => io.disconnect());
 
       gsap.utils.toArray<HTMLElement>("[data-screen]", root.current).forEach((screen) => {
         const link = screen.closest("a")!;
@@ -58,22 +91,37 @@ export function Work() {
           if (phone?.dataset.src && !phone.src) phone.src = phone.dataset.src;
         };
         const p = screenScroll(phone ? [screen.querySelector("img")!, phone] : [screen.querySelector("img")!]);
+        const tour: Tour = { li: screen, play: p.play, stop: p.stop };
+        tours.push(tour);
+        io.observe(screen);
+        // hovering (or tabbing to) a screen plays that one; the tour picks up again after
         const play = () => {
           wake();
-          if (!reduce) p.play();
+          if (on && on !== tour) on.stop();
+          on = null;
+          held = tour;
+          p.play();
+        };
+        const leave = () => {
+          if (held !== tour) return;
+          held = null;
+          p.stop();
+          pickNext();
         };
         const enter = (e: PointerEvent) => e.pointerType === "mouse" && play();
         const focus = () => link.matches(":focus-visible") && play();
-        link.addEventListener("pointerenter", enter);
-        link.addEventListener("pointerleave", p.stop);
+        if (hover) {
+          link.addEventListener("pointerenter", enter);
+          link.addEventListener("pointerleave", leave);
+        }
         link.addEventListener("focus", focus);
-        link.addEventListener("blur", p.stop);
+        link.addEventListener("blur", leave);
         offs.push(() => {
           p.stop();
           link.removeEventListener("pointerenter", enter);
-          link.removeEventListener("pointerleave", p.stop);
+          link.removeEventListener("pointerleave", leave);
           link.removeEventListener("focus", focus);
-          link.removeEventListener("blur", p.stop);
+          link.removeEventListener("blur", leave);
         });
       });
       return () => offs.forEach((off) => off());
