@@ -30,6 +30,17 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: "tuningshop",
+    name: "Tuning Shop",
+    client: "Car tuning parts, Kosovo",
+    summary: "A phone-first catalogue of tuning parts sorted by make and model, with an order list sent over Viber and its own admin for adding new products.",
+    tags: ["Next.js", "Supabase", "GSAP"],
+    url: "https://tuningshop-ks.com/",
+    domain: "tuningshop-ks.com",
+    phone: { bar: "#0c0c0d", tone: "dark" },
+    logo: 10.305,
+  },
+  {
     slug: "ecoclean",
     name: "Eco Clean",
     client: "Industrial laundry, Kosovo",

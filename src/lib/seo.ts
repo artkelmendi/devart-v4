@@ -23,7 +23,7 @@ export const PAGES = {
     path: "/",
     title: "devart. — Websites, products & motion by Art Kelmendi",
     description:
-      "Art Kelmendi’s studio for business websites, full-stack products and motion design. See eight sites built for businesses, and the monthly plans.",
+      "Art Kelmendi’s studio for business websites, full-stack products and motion design. See nine sites built for businesses, and the monthly plans.",
     image: "/og/home.png",
     imageAlt: "devart.: “Software that moves brands.” over a wall of client websites",
   },

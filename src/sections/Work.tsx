@@ -152,14 +152,14 @@ export function Work() {
             className="max-w-[38ch] text-stone md:col-span-5 md:col-start-8 md:justify-self-end"
             delay={0.1}
           >
-            Eight recent builds for businesses, from a blueberry farm to a pool
-            builder. Each one is running live below.
+            Nine recent builds for businesses, from a blueberry farm to a tuning
+            parts shop. Each one is running live below.
           </TextReveal>
         </div>
 
         {/* the clients as an index, in two halves either side of the signal line */}
         <div className="mt-[clamp(2.5rem,5vw,4.5rem)] hidden grid-cols-2 gap-x-6 md:grid lg:gap-x-[clamp(3rem,6vw,6rem)]">
-          {[projects.slice(0, 4), projects.slice(4)].map((half, k) => (
+          {[projects.slice(0, Math.ceil(projects.length / 2)), projects.slice(Math.ceil(projects.length / 2))].map((half, k) => (
             <ul key={k} className="flex items-center justify-between gap-4">
               {half.map((p) => (
                 <li key={p.slug}>
