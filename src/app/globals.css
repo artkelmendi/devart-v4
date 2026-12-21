@@ -192,23 +192,10 @@ html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: hidden; }
 html.scroll-locked, html.scroll-locked #scroller { overflow: hidden; }
 
-/* Phones: the page itself never scrolls; #scroller (layout.tsx) does. Mobile browsers only slide
-   their toolbars in and out when the page scrolls, and that resize was making everything sized
-   to the screen jump. The box stops 1px short of the bottom: Chrome and Brave hand a scroller
-   that covers the exact screen back the page's behaviour, toolbar hiding included.
-   Asked by pointer alone: some Android phones claim they can hover, and with "hover: none" in
-   the question they fell through to page scrolling and jumped. Same query in SmoothScroll.tsx. */
-@media (pointer: coarse) {
-  html, body { height: 100%; overflow: hidden; }
-  #scroller {
-    position: fixed;
-    inset: 0 0 1px 0;
-    overflow-x: clip;
-    overflow-y: auto;
-    overscroll-behavior: none;
-    -webkit-overflow-scrolling: touch;
-  }
-}
+/* Phones scroll the page itself, so the browser's toolbar slides in and out as usual. Nothing may
+   move with it: screen-tall things are svh, the fixed signal canvas is lvh. (Until 2026-12-21
+   phones scrolled a fixed #scroller instead, which held the toolbar still; lib/scroll.ts still
+   works with either.) */
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 

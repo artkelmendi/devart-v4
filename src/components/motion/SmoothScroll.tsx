@@ -29,7 +29,7 @@ export function SmoothScroll() {
     // start at the top. On phones only while the intro covers the page: someone who began scrolling
     // before the scripts arrived must not be pulled back up
     const touch = window.matchMedia("(pointer: coarse)").matches;
-    if (!scroller() || document.documentElement.classList.contains("scroll-locked")) scrollToY(0);
+    if (!touch || document.documentElement.classList.contains("scroll-locked")) scrollToY(0);
 
     const reduce = prefersReducedMotion();
     let lenis: Lenis | null = null;
