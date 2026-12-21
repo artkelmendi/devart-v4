@@ -19,13 +19,16 @@ const FIELD_UNIFORMS = {
 /**
  * The closing call: a big email link over the contour field. Other pages pass their own words
  * and the mailto (the plans page fills in the visitor's size).
+ * `landing`: this follows the dive (sections/Dive.tsx), whose last pixel lands here. The section
+ * is pulled up under it, and the title's full stop is a real ice pixel, [data-land].
  */
 export function Contact({
   id = "contact",
   title = "Let’s make something that moves.",
   lead = "Tell me about your project: motion, a product, or a website for your business.",
   mail = `mailto:${site.email}`,
-}: { id?: string; title?: string; lead?: string; mail?: string } = {}) {
+  landing = false,
+}: { id?: string; title?: string; lead?: string; mail?: string; landing?: boolean } = {}) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -38,14 +41,33 @@ export function Contact({
   };
 
   return (
-    <section id={id} className="relative z-10 overflow-hidden" data-signal="0.5" data-signal-at="0.15">
-      <div className="absolute inset-0" data-no-pulse="">
+    <section
+      id={id}
+      // clipped sideways: while the landing pixel is wider than the screen, a phone would take it for
+      // a wider page and everything would be measured again mid-swipe
+      className={`relative z-10 ${landing ? "-mt-[100lvh] overflow-x-clip motion-reduce:mt-0" : ""}`}
+      data-signal="0.5"
+      data-signal-at="0.15"
+    >
+      <div className="absolute inset-0 overflow-hidden" data-no-pulse="">
         <ShaderCanvas fragment={FIELD_FRAG} uniforms={FIELD_UNIFORMS} dprCap={1} />
       </div>
       <div className="shell relative flex min-h-[100svh] flex-col justify-center gap-[clamp(2.5rem,6svh,4.5rem)] py-[var(--section-y)]">
-        <TextReveal as="h2" by="lines" className="type-display max-w-[13ch]">
-          {title}
-        </TextReveal>
+        {landing ? (
+          // no reveal of its own: the landing pixel uncovers it. z-10 so the pixel covers the rest
+          <h2 className="type-display relative z-10 max-w-[13ch]">
+            {title.slice(0, title.lastIndexOf(" ") + 1)}
+            <span className="whitespace-nowrap">
+              {title.slice(title.lastIndexOf(" ") + 1, -1)}
+              <span className="sr-only">.</span>
+              <span data-land="" aria-hidden="true" className="pointer-events-none relative ml-[0.055em] inline-block size-[0.165em] bg-accent" />
+            </span>
+          </h2>
+        ) : (
+          <TextReveal as="h2" by="lines" className="type-display max-w-[13ch]">
+            {title}
+          </TextReveal>
+        )}
         <TextReveal as="p" className="type-lead max-w-[30ch] text-stone" delay={0.15}>
           {lead}
         </TextReveal>

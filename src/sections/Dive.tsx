@@ -7,15 +7,25 @@ import { asset } from "@/lib/asset";
 import { site } from "@/content/site";
 import { quality, onQuality } from "@/lib/quality";
 import { scroller } from "@/lib/scroll";
+import { onTheme } from "@/lib/theme";
+import { tokenChannels } from "@/lib/palette";
 
 /**
  * The dive, between the work and contact: a MacBook showing this very site, and as you scroll
  * the camera flies into its screen, into the ice dot of the "devart." wordmark, until single
  * pixels show (with the grid between them and the RGB stripes inside), and finally one ice
- * pixel fills the view. Then the page moves on to the email.
+ * pixel fills the view. Then that pixel lands: it shrinks into the full stop of the next heading
+ * ("Let's make something that moves.").
  *
- * The section is 420svh tall with a sticky 100svh stage, so it needs no JS pin and does not
- * move when mobile toolbars slide in and out. The DOM laptop is scaled throughout, but early on
+ * The camera takes 320svh of scroll, the last frame rests for 30, the landing takes 100, over a
+ * sticky stage as tall as the screen ever gets (100lvh, so nothing shows under it once a phone's
+ * toolbar has slid away; its words sit in the 100svh that are always visible). No JS pin, so
+ * nothing moves when mobile toolbars slide in and out.
+ *
+ * The landing: Contact is pulled up one stage height, so it slides in under this section while
+ * the stage is still stuck. Its full stop, [data-land], is the pixel: scaled up to cover the
+ * screen, then down to its own size. It belongs to the heading, so it scrolls with it natively
+ * and can't tremble against it on a phone. The DOM laptop is scaled throughout, but early on
  * (×1.5–2, on every screen) a canvas takes over its screen: it draws the capture inside the
  * screen's rectangle only, so the laptop's bezel and base stay the real ones, and the DOM
  * screenshot is hidden. The handover used to wait for ~1.3 screen px per image px, which on a
@@ -33,6 +43,10 @@ const TARGET = { x: 1897, y: 1098 };
 // /work/devart-px.png: a lossless crop around it
 const CROP = { x: 1717, y: 978, w: 360, h: 240 };
 const BEZEL = "#060607";
+const ICE = "#8fb8ff"; // the pixel's own colour, in either theme
+// scroll, in screens (100svh): the flight, a rest on the last frame, the landing
+const FLIGHT = 3.2;
+const REST = 0.3;
 
 const CAPS = [
   { at: [-1, 0.22], text: "From across the room, it’s a website." },
@@ -41,6 +55,7 @@ const CAPS = [
 ];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease01 = (v: number) => v * v * (3 - 2 * v);
 const window01 = (p: number, a: number, b: number, f = 0.035) => clamp((p - a) / f) * clamp((b - p) / f);
 
 export function Dive() {
@@ -60,6 +75,9 @@ export function Dive() {
       const readout = el.querySelector<HTMLElement>("[data-readout]")!;
       const zoomOut = el.querySelector<HTMLElement>("[data-zoom]")!;
       const pxOut = el.querySelector<HTMLElement>("[data-pxinfo]")!;
+      const cam = el.querySelector<HTMLElement>("[data-cam]")!;
+      const safe = el.querySelector<HTMLElement>("[data-safe]")!;
+      const land = document.querySelector<HTMLElement>("[data-land]");
       const reduce = prefersReducedMotion();
 
       // the canvas's two images only load once the section is about a screen and a half away
@@ -118,7 +136,19 @@ export function Dive() {
       let lap = { l: 0, t: 0, r: 0, b: 0 };
       let spot = { x: 0, y: 0 };
 
+      // the landing: the full stop's centre and size, from the top left of its own section
+      let dot = { x: 0, y: 0, w: 1, h: 1 };
+      let landed = 0;
+      let vh = 1; // 100svh in px
+
       const measure = () => {
+        vh = safe.offsetHeight || 1;
+        if (land) {
+          land.style.transform = "none";
+          const d = land.getBoundingClientRect();
+          const s = land.closest("section")!.getBoundingClientRect();
+          dot = { x: d.left - s.left + d.width / 2, y: d.top - s.top + d.height / 2, w: d.width || 1, h: d.height || 1 };
+        }
         world.style.transform = "none";
         const st = stage.getBoundingClientRect();
         const r = shot.getBoundingClientRect();
@@ -138,6 +168,32 @@ export function Dive() {
         // end with the target pixel about 1.6× the larger side of the screen
         sEnd = (1.6 * Math.max(W, H)) / k;
         render(last);
+        touchDown(landed);
+      };
+
+      // l: 0 the pixel fills the screen, 1 it is the full stop and Contact has arrived
+      const touchDown = (l: number) => {
+        landed = l;
+        if (!land || reduce) return;
+        const on = l > 0;
+        cam.style.visibility = on ? "hidden" : "";
+        safe.style.opacity = String(1 - clamp(l / 0.2));
+        fin.style.translate = `0 ${-clamp(l / 0.2) * 28}px`;
+        // it touches down a little early, then rides in with the heading
+        const q = ease01(clamp(l / 0.88));
+        if (!on || q >= 1) {
+          land.style.transform = "none";
+          land.style.backgroundColor = "";
+          return;
+        }
+        // sizes on a log scale, like the zoom in; it starts well past the edges of the screen
+        const size = (from: number, to: number) => Math.exp(Math.log(from) + (Math.log(to) - Math.log(from)) * q);
+        const y = dot.y + (1 - l) * vh; // where the full stop is on screen by itself
+        const dx = (W / 2 - dot.x) * (1 - q);
+        const dy = (H / 2 - y) * (1 - q);
+        land.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${size(W * 1.7, dot.w) / dot.w}, ${size(H * 1.7, dot.h) / dot.h})`;
+        // ice on the way down, the theme's signal colour by the time it is type
+        land.style.backgroundColor = gsap.utils.interpolate(ICE, `rgb(${tokenChannels("--color-accent", ICE)})`, clamp((q - 0.5) / 0.5));
       };
 
       const render = (p: number) => {
@@ -270,14 +326,26 @@ export function Dive() {
         p: 1,
         ease: "none",
         onUpdate: () => render(state.p),
-        scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: 0.6 },
+        scrollTrigger: { trigger: el, start: "top top", end: () => `+=${FLIGHT * safe.offsetHeight}`, scrub: 0.6, invalidateOnRefresh: true },
+      });
+      const onLand = (self: ScrollTrigger) => touchDown(self.progress);
+      ScrollTrigger.create({
+        trigger: el,
+        start: () => `top+=${(FLIGHT + REST) * safe.offsetHeight} top`,
+        end: () => `+=${safe.offsetHeight}`,
+        invalidateOnRefresh: true,
+        onUpdate: onLand,
+        onRefresh: onLand,
       });
 
       const offQuality = onQuality(measure);
+      const offTheme = onTheme(() => touchDown(landed));
 
       return () => {
         near.disconnect();
         offQuality();
+        offTheme();
+        if (land) land.style.cssText = "";
         ScrollTrigger.removeEventListener("refresh", measure);
         jpg.removeEventListener("load", onJpg);
         png.removeEventListener("load", onPng);
@@ -290,57 +358,63 @@ export function Dive() {
     <section
       ref={root}
       aria-labelledby="dive-title"
-      className="relative z-10 h-[420svh] motion-reduce:h-[100svh]"
+      // above Contact, which slides in under it; nothing in here is for clicking
+      className="pointer-events-none relative z-20 h-[calc(450svh+100lvh)] motion-reduce:h-[100svh]"
       data-signal="0.94"
-      data-signal-at="0.06"
+      data-signal-at="0.05"
       data-signal-spread="12"
     >
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px" data-signal="0.94" data-signal-at="1" data-signal-spread="12" />
-      <div data-stage="" className="sticky top-0 h-[100svh] overflow-hidden">
-        <div data-world="" className="absolute inset-0 origin-top-left">
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div data-lap="" className="w-[min(90vw,120svh)] md:w-[min(66vw,118svh)]">
-              <LaptopMock
-                screens={[{ src: asset("/work/devart.webp"), url: host, bar: "#0d0c0a", tone: "dark", alt: "This site, devart., open in Safari on a MacBook" }]}
-              />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-[100lvh] h-px motion-reduce:bottom-0" data-signal="0.94" data-signal-at="1" data-signal-spread="12" />
+      <div data-stage="" className="sticky top-0 h-[100lvh] overflow-hidden motion-reduce:h-[100svh]">
+        <div data-cam="">
+          <div data-world="" className="absolute inset-0 origin-top-left">
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div data-lap="" className="w-[min(90vw,120svh)] md:w-[min(66vw,118svh)]">
+                <LaptopMock
+                  screens={[{ src: asset("/work/devart.webp"), url: host, bar: "#0d0c0a", tone: "dark", alt: "This site, devart., open in Safari on a MacBook" }]}
+                />
+              </div>
             </div>
           </div>
-        </div>
-        <canvas data-px="" aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ opacity: 0 }} />
-
-        {/* readout, top left: how far in we are, and the pixel we land on */}
-        <div
-          aria-hidden="true"
-          data-readout=""
-          className="type-mono pointer-events-none absolute left-[var(--gutter)] top-[calc(var(--nav-h)+1rem)] flex flex-col gap-1 text-ivory transition-colors duration-500"
-        >
-          <span data-zoom="">×1.0</span>
-          <span data-pxinfo="" style={{ opacity: 0 }}>
-            px {TARGET.x}, {TARGET.y} · #8FB8FF
-          </span>
+          <canvas data-px="" aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ opacity: 0 }} />
         </div>
 
-        {/* captions, bottom left */}
-        <div className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[clamp(1.5rem,7svh,4.5rem)]">
-          {CAPS.map((c, i) => (
-            <p
-              key={i}
-              data-cap=""
-              className="type-lead absolute bottom-0 left-0 max-w-[24ch] rounded-[12px] bg-ink/85 px-4 py-3 text-ivory backdrop-blur-sm"
-              style={{ opacity: i === 0 ? 1 : 0 }}
-            >
-              {c.text}
-            </p>
-          ))}
-        </div>
+        {/* the words, inside the part of the screen a phone's toolbars never cover */}
+        <div data-safe="" className="absolute inset-x-0 top-0 h-[100svh]">
+          {/* readout, top left: how far in we are, and the pixel we land on */}
+          <div
+            aria-hidden="true"
+            data-readout=""
+            className="type-mono pointer-events-none absolute left-[var(--gutter)] top-[calc(var(--nav-h)+1rem)] flex flex-col gap-1 text-ivory transition-colors duration-500"
+          >
+            <span data-zoom="">×1.0</span>
+            <span data-pxinfo="" style={{ opacity: 0 }}>
+              px {TARGET.x}, {TARGET.y} · #8FB8FF
+            </span>
+          </div>
 
-        {/* the last frame: one ice pixel, full screen */}
-        {/* always on the ice pixel, so it keeps the dark theme's ink on the light one too */}
-        <div data-final="" data-tone="dark" className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[clamp(2rem,10svh,6rem)] text-ink" style={{ opacity: 0 }}>
-          <h2 id="dive-title" className="type-display max-w-[12ch]">
-            Placed on purpose.
-          </h2>
-          <p className="type-lead mt-5 max-w-[30ch] text-ink/75">Every site I build gets that attention, down to the last pixel.</p>
+          {/* captions, bottom left */}
+          <div className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[clamp(1.5rem,7svh,4.5rem)]">
+            {CAPS.map((c, i) => (
+              <p
+                key={i}
+                data-cap=""
+                className="type-lead absolute bottom-0 left-0 max-w-[24ch] rounded-[12px] bg-ink/85 px-4 py-3 text-ivory backdrop-blur-sm"
+                style={{ opacity: i === 0 ? 1 : 0 }}
+              >
+                {c.text}
+              </p>
+            ))}
+          </div>
+
+          {/* the last frame: one ice pixel, full screen */}
+          {/* always on the ice pixel, so it keeps the dark theme's ink on the light one too */}
+          <div data-final="" data-tone="dark" className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[clamp(2rem,10svh,6rem)] text-ink" style={{ opacity: 0 }}>
+            <h2 id="dive-title" className="type-display max-w-[12ch]">
+              Placed on purpose.
+            </h2>
+            <p className="type-lead mt-5 max-w-[30ch] text-ink/75">Every site I build gets that attention, down to the last pixel.</p>
+          </div>
         </div>
       </div>
     </section>

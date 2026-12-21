@@ -1,12 +1,16 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { LaptopMock } from "@/components/ui/LaptopMock";
 import { PhoneMock } from "@/components/ui/PhoneMock";
 import { PillLink } from "@/components/ui/PillLink";
 import { Sketch, KINDS, MOODS, domainFor, shownName, type KindId, type MoodId } from "@/components/builder/Sketch";
 import { site } from "@/content/site";
+import { onActive } from "@/lib/active";
+import { onOpenBuilder } from "@/lib/builder";
+import { scroll } from "@/lib/scroll";
+import { prefersReducedMotion } from "@/lib/gsap";
 
 /**
  * "Start with a name": a small site builder. The visitor types their business's name, picks
@@ -17,7 +21,15 @@ import { site } from "@/content/site";
  * Desktop: controls left, devices right. Phones: the iPhone is the preview, big, with the name
  * and kind above it and the moods below (swipe it sideways for the next mood; a toggle shows
  * the laptop instead), so every change happens in view.
+ * Few people type into an empty box, so the first time it is in view it shows what it does: it
+ * types three made-up names, a page building for each, then empties itself. The first click,
+ * tap or focus ends that for good and hands over an empty name.
  */
+const DEMO: { name: string; kind: KindId; mood: MoodId; pick: number }[] = [
+  { name: "Kafe Lisë", kind: "cafe", mood: "warm", pick: 2 },
+  { name: "Klinika Vesa", kind: "clinic", mood: "sharp", pick: 1 },
+  { name: "Dyqani Blu", kind: "shop", mood: "bold", pick: 0 },
+];
 const kinds = Object.keys(KINDS) as KindId[];
 const moods = Object.keys(MOODS) as MoodId[];
 
@@ -28,7 +40,85 @@ export function Builder() {
   const [picked, setPicked] = useState<number[]>([]);
   const [device, setDevice] = useState<"phone" | "laptop">("phone");
   const swipe = useRef<{ x: number; y: number } | null>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const m = MOODS[mood];
+
+  useEffect(() => {
+    const el = form.current!;
+    let yours = prefersReducedMotion(); // the visitor has taken over (or motion is off)
+    let started = false;
+    let seen = false;
+    let timer = 0;
+    const sleep = (ms: number) => new Promise<void>((ok) => (timer = window.setTimeout(ok, ms)));
+    // waits out the pause, and waits longer while the section is out of view or the page is moving:
+    // every letter redraws both sketches, which is work a passing scroll shouldn't pay for
+    const hold = async (ms: number) => {
+      await sleep(ms);
+      while ((!seen || Math.abs(scroll.velocity) > 0.6) && !yours) await sleep(200);
+      return !yours;
+    };
+    const demo = async () => {
+      started = true;
+      if (!(await hold(900))) return;
+      for (const d of DEMO) {
+        setKind(d.kind);
+        setMood(d.mood);
+        setPicked([]);
+        if (!(await hold(700))) return;
+        for (let i = 1; i <= d.name.length; i++) {
+          setName(d.name.slice(0, i));
+          if (!(await hold(75 + Math.random() * 85))) return;
+        }
+        if (!(await hold(1100))) return;
+        setPicked([d.pick]);
+        if (!(await hold(2300))) return;
+        for (let i = d.name.length - 1; i >= 0; i--) {
+          setName(d.name.slice(0, i));
+          if (!(await hold(32))) return;
+        }
+      }
+      setKind("cafe");
+      setMood("warm");
+      setPicked([]);
+      yours = true;
+    };
+    const takeOver = () => {
+      if (yours) return;
+      yours = true;
+      window.clearTimeout(timer);
+      if (!started) return;
+      setName("");
+      setPicked([]);
+    };
+    const offActive = onActive(
+      el,
+      (on) => {
+        seen = on;
+        if (on && !started && !yours) demo();
+      },
+      "-30% 0px",
+    );
+    // the tenth work screen sends people here with their kind of business picked
+    let focus = 0;
+    const offOpen = onOpenBuilder((k) => {
+      takeOver();
+      setKind(k);
+      setPicked([]);
+      focus = window.setTimeout(() => input.current?.focus({ preventScroll: true }), 1500);
+    });
+    // not pointerdown: on a phone that is also how a scroll starts
+    const events = ["click", "focusin", "change"] as const;
+    events.forEach((e) => el.addEventListener(e, takeOver, true));
+    return () => {
+      yours = true;
+      window.clearTimeout(timer);
+      window.clearTimeout(focus);
+      offActive();
+      offOpen();
+      events.forEach((e) => el.removeEventListener(e, takeOver, true));
+    };
+  }, []);
   const url = domainFor(name);
 
   const pick = (i: number) =>
@@ -73,6 +163,7 @@ export function Builder() {
         {/* one grid, two arrangements: on phones the preview sits between the choices, on desktop
             the choices stack left of it. The signal runs in the gap between them. */}
         <form
+          ref={form}
           onSubmit={(e) => e.preventDefault()}
           className="mt-[clamp(2.5rem,5vw,4.5rem)] grid gap-y-8 [--signal-x:0.955] [grid-template-areas:'name'_'kind'_'stage'_'mood'_'cta'] lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:grid-rows-[1fr_auto_auto_auto_auto_1fr] lg:gap-x-[clamp(3rem,6vw,6rem)] lg:gap-y-9 lg:[--signal-x:0.36] lg:[grid-template-areas:'._stage'_'name_stage'_'kind_stage'_'mood_stage'_'cta_stage'_'._stage']"
           data-signal="0.5"
@@ -82,6 +173,7 @@ export function Builder() {
           <label className="block [grid-area:name]">
             <span className={label}>Business name</span>
             <input
+              ref={input}
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={28}

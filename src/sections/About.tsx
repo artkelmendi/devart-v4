@@ -1,5 +1,6 @@
 import { ScrollHighlight } from "@/components/motion/ScrollHighlight";
 import { TextReveal } from "@/components/motion/TextReveal";
+import { ThemeTo } from "@/components/ui/ThemeTo";
 import { site } from "@/content/site";
 
 export function About() {
@@ -11,7 +12,10 @@ export function About() {
         <dl className="mt-[clamp(3rem,7vw,6rem)] grid max-w-[64rem] gap-x-12 gap-y-10 md:grid-cols-2">
           {site.aboutFacts.map((f) => (
             <div key={f.k}>
-              <dt className="mb-2 font-medium text-ivory">{f.k}</dt>
+              <dt className="mb-2 flex items-center gap-1 font-medium text-ivory">
+                {f.k}
+                <ThemeTo to={f.theme} />
+              </dt>
               <TextReveal as="dd" by="lines" className="max-w-[40ch] text-stone">
                 {f.v}
               </TextReveal>

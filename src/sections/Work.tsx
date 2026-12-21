@@ -11,6 +11,7 @@ import { scrollToTarget, scroller } from "@/lib/scroll";
 import { asset } from "@/lib/asset";
 import { projects, phoneStrip, type Project } from "@/content/projects";
 import { WorkDeck } from "./WorkDeck";
+import { WorkYours } from "./WorkYours";
 
 /**
  * Work: every site in full. Each one is its whole 16:10 screen, resting on its hero; hover
@@ -21,6 +22,8 @@ import { WorkDeck } from "./WorkDeck";
  * random from those in view, reads itself (its page scrolls, the phone stays down); when it
  * leaves the view another one in view takes over. Hovering a screen plays that one instead
  * (user, 2026-12-12: "make one of these scroll randomly while scrolling").
+ * Each screen stands up as it comes in from below, like a lid being opened (scrubbed).
+ * The tenth screen is empty: it is the visitor's, and leads to the site builder (WorkYours).
  * Below each screen: the name in wide type, the client and tags, and a line on what was built.
  * Two staggered columns on desktop, two even columns on tablets. Hovering a site brings it
  * forward and steps the rest back. Phones get their own swipeable row of iPhones (WorkDeck).
@@ -52,6 +55,18 @@ export function Work() {
       if (reduce) return;
       const hover = !window.matchMedia("(hover: none)").matches;
       const offs: (() => void)[] = [];
+
+      /* ---- the screens stand up as they come in ---- */
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 768px)", () => {
+        gsap.utils.toArray<HTMLElement>("[data-lid]", root.current).forEach((lid) => {
+          gsap.fromTo(
+            lid,
+            { rotateX: 24, scale: 0.9, transformPerspective: 1300, transformOrigin: "50% 100%" },
+            { rotateX: 0, scale: 1, ease: "power1.out", scrollTrigger: { trigger: lid.closest("li"), start: "top bottom", end: "top 52%", scrub: true } },
+          );
+        });
+      });
 
       /* ---- the tour: one screen in view at a time plays on its own ---- */
       type Tour = { li: Element; play: () => void; stop: () => void };
@@ -197,6 +212,7 @@ export function Work() {
           {projects.map((p) => (
             <Item key={p.slug} p={p} />
           ))}
+          <WorkYours />
         </ol>
       </div>
     </section>
@@ -218,7 +234,7 @@ function Item({ p }: { p: Project }) {
         data-cursor="Visit"
         className="group block"
       >
-        <div className="relative">
+        <div data-lid="" className="relative">
           <div
             data-screen=""
             className="relative aspect-[16/10] overflow-hidden rounded-[12px] bg-ink-2 ring-1 ring-ivory/10 transition-[box-shadow,translate] duration-700 [transition-timing-function:var(--ease-expo)] group-hover:-translate-y-1.5 group-hover:shadow-[0_34px_60px_-24px_var(--shadow-deep)] group-hover:ring-ivory/25"

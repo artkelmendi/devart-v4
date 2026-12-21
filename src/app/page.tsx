@@ -38,7 +38,7 @@ export default function Home() {
         <PlansIntro />
         <Builder />
         <Dive />
-        <Contact />
+        <Contact landing />
       </main>
       <Footer />
       <PlansOutro />

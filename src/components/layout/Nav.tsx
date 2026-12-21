@@ -7,7 +7,7 @@ import { PillLink } from "@/components/ui/PillLink";
 import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { intro } from "@/lib/intro";
-import { onScroll, scrollToTarget, lockScroll } from "@/lib/scroll";
+import { onScroll, scrollToTarget, lockScroll, scroller } from "@/lib/scroll";
 import { asset } from "@/lib/asset";
 import { site } from "@/content/site";
 
@@ -16,9 +16,14 @@ export type NavLink = { label: string; href: string };
 /** "#…" stays on the page; "/…" is a page of the site, so it gets the deploy base path */
 export const navHref = (href: string) => (href.startsWith("#") ? href : asset(href));
 
+/** the section of this page a link stands for: "#work" → work, "/plans/" → plans (the home page's
+ *  own short plans section) */
+const sectionOf = (href: string) => href.replace(/[#/]/g, "");
+
 /**
  * Fixed header. Transparent over the hero, gains a solid ink bar once scrolled,
  * hides while scrolling down and returns on scroll up. Mobile gets a full-screen menu.
+ * An ice dot sits under the link of the section you are in and slides along as you move on.
  * Other pages pass their own links, where the wordmark goes (`home`) and the pill (`cta`).
  */
 export function Nav({
@@ -63,6 +68,39 @@ export function Nav({
       unsub();
     };
   });
+
+  // where you are: the section across the middle of the screen, if one of the links leads to it
+  const [here, setHere] = useState<string | null>(null);
+  const dot = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const byEl = new Map<Element, string>();
+    links.forEach((l) => {
+      const el = sectionOf(l.href) ? document.getElementById(sectionOf(l.href)) : null;
+      if (el) byEl.set(el, l.href);
+    });
+    const inside = new Set<Element>();
+    const io = new IntersectionObserver(
+      (es) => {
+        es.forEach((e) => (e.isIntersecting ? inside.add(e.target) : inside.delete(e.target)));
+        const el = [...inside].pop();
+        setHere(el ? byEl.get(el)! : null);
+      },
+      { root: scroller(), rootMargin: "-49% 0px -50% 0px" },
+    );
+    byEl.forEach((_, el) => io.observe(el));
+    return () => io.disconnect();
+  }, [links]);
+  useEffect(() => {
+    const d = dot.current!;
+    const link = here ? d.parentElement!.querySelector<HTMLElement>(`[data-nav="${here}"]`) : null;
+    if (!link) {
+      gsap.to(d, { scale: 0, duration: 0.3, ease: "power2.in", overwrite: true });
+      return;
+    }
+    const x = link.offsetLeft + link.offsetWidth / 2;
+    if (gsap.getProperty(d, "scale") === 0) gsap.set(d, { x });
+    gsap.to(d, { x, scale: 1, duration: prefersReducedMotion() ? 0 : 0.7, ease: "expo.out", overwrite: true });
+  }, [here]);
 
   // mobile menu open/close
   useEffect(() => {
@@ -109,12 +147,20 @@ export function Nav({
           <a href={navHref(home)} onClick={go(home)} aria-label={home === "#top" ? "devart. — back to top" : "devart. — home"} className="block shrink-0 py-2">
             <Wordmark title="" className="h-[1.35rem] w-auto text-ivory" />
           </a>
-          <nav aria-label="Primary" className="hidden items-center gap-5 whitespace-nowrap md:flex lg:gap-9">
+          <nav aria-label="Primary" className="relative hidden items-center gap-5 whitespace-nowrap md:flex lg:gap-9">
             {links.map((n) => (
-              <a key={n.href} href={navHref(n.href)} onClick={go(n.href)} className="roll-host text-note text-stone transition-colors hover:text-ivory">
+              <a
+                key={n.href}
+                href={navHref(n.href)}
+                data-nav={n.href}
+                aria-current={here === n.href ? "location" : undefined}
+                onClick={go(n.href)}
+                className="roll-host text-note text-stone transition-colors hover:text-ivory aria-[current]:text-ivory"
+              >
                 <RollText text={n.label} />
               </a>
             ))}
+            <span ref={dot} aria-hidden="true" className="absolute -bottom-2 left-0 -ml-[2.5px] size-[5px] rounded-full bg-accent" style={{ transform: "scale(0)" }} />
           </nav>
           <div className="flex shrink-0 items-center gap-3">
             <ThemeSwitch />

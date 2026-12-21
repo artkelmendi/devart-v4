@@ -54,7 +54,8 @@ export function Compare({ size }: { size: Size }) {
           </TextReveal>
         </div>
 
-        <div className="mt-[clamp(2.5rem,5vw,4.5rem)] [--signal-x:0.975] lg:[--signal-x:0.985]" data-signal="0.5" data-signal-spread="8">
+        <div className="mt-[clamp(2.5rem,5vw,4.5rem)] [--signal-x:0.975] lg:[--signal-x:0.985]" data-signal="0.5" data-signal-at="0" data-signal-spread="8">
+          {/* at the right margin before the table starts, so the line never runs through the ticks */}
           <table className="w-full border-collapse text-left" onMouseLeave={() => setCol(null)}>
             <caption className="sr-only">What each plan includes</caption>
             <thead>

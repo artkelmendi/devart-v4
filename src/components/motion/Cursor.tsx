@@ -10,6 +10,7 @@ import { scrollSource } from "@/lib/scroll";
  * keep tracking it while it moves or the page scrolls; pressing tightens them. Markup hooks:
  *   data-cursor="Visit"   the brackets frame a small ice label instead (for large areas)
  *   data-cursor="hide"    the cursor steps aside
+ *   data-cursor-lock      lock onto this too, though it isn't a control
  * The dot and brackets use difference blending, so they read on ink, ivory and ice alike. Their
  * colour is fixed light (not the ivory token): on the paper theme that token is near-black, and
  * difference with a dark colour shows nothing.
@@ -73,7 +74,7 @@ export function Cursor() {
         const v = host.dataset.cursor || "";
         return v === "hide" ? { mode: "hide", el: host, label: "" } : { mode: "label", el: host, label: v };
       }
-      const ctl = el?.closest<HTMLElement>("a,button,[role=button],label,summary,select");
+      const ctl = el?.closest<HTMLElement>("a,button,[role=button],label,summary,select,[data-cursor-lock]");
       if (ctl && !(ctl as HTMLButtonElement).disabled) {
         const r = ctl.getBoundingClientRect();
         if (r.width < MAX_LOCK.w && r.height < MAX_LOCK.h) return { mode: "lock", el: ctl, label: "" };
