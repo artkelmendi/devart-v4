@@ -38,8 +38,8 @@ export function onScroll(fn: Listener) {
 }
 
 /**
- * What scrolls. On desktop that's the page (window); on phones it's #scroller (layout.tsx,
- * globals.css), so the browser toolbar stays put. Everything that reads or sets the scroll
+ * What scrolls. On desktop that's the page (window); in Brave on phones it's #scroller
+ * (layout.tsx, globals.css), so its toolbar stays put. Everything that reads or sets the scroll
  * position goes through these, never window.scrollY / window.scrollTo directly.
  */
 let box: HTMLElement | null | undefined;

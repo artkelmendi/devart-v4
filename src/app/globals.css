@@ -192,10 +192,24 @@ html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: hidden; }
 html.scroll-locked, html.scroll-locked #scroller { overflow: hidden; }
 
-/* Phones scroll the page itself, so the browser's toolbar slides in and out as usual. Nothing may
-   move with it: screen-tall things are svh, the fixed signal canvas is lvh. (Until 2026-12-21
-   phones scrolled a fixed #scroller instead, which held the toolbar still; lib/scroll.ts still
-   works with either.) */
+/* Phones scroll the page itself and the browser's toolbar slides in and out as usual. Nothing may
+   move with it: screen-tall things are svh, the fixed signal canvas is lvh.
+   Except in Brave (lib/brave.ts), where the page still jumped: there #scroller (layout.tsx)
+   scrolls instead, and since the page never does, the toolbar stays put. The box stops 1px short
+   of the bottom, because a scroller that covers the exact screen is handed the page's behaviour
+   back, toolbar hiding included. Asked by pointer alone: some Android phones claim they can
+   hover. (:where, so .scroll-locked above still wins.) */
+@media (pointer: coarse) {
+  html[data-brave], html[data-brave] body { height: 100%; overflow: hidden; }
+  :where(html[data-brave]) #scroller {
+    position: fixed;
+    inset: 0 0 1px 0;
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+  }
+}
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 
