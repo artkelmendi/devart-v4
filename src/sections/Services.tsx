@@ -49,12 +49,12 @@ function ServiceCard({ s }: { s: Service }) {
           <p className={`max-w-[44ch] ${t.soft}`}>{s.body}</p>
           <ul className="mt-6 flex flex-wrap gap-2" aria-label={`${s.title} capabilities`}>
             {s.points.map((p) => (
-              <li key={p} className={`rounded-full border px-3.5 py-1.5 text-[0.875rem] ${t.chip}`}>
+              <li key={p} className={`rounded-full border px-3.5 py-1.5 text-label ${t.chip}`}>
                 {p}
               </li>
             ))}
           </ul>
-          <p className={`mt-8 text-[0.875rem] ${t.soft}`}>{s.note ?? "Freelance"}</p>
+          <p className={`mt-8 text-label ${t.soft}`}>{s.note ?? "Freelance"}</p>
         </div>
       </div>
       <div className="min-h-[18rem] min-w-0">

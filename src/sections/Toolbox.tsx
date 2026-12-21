@@ -1,6 +1,14 @@
 import { Marquee } from "@/components/motion/Marquee";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { toolRows } from "@/content/tools";
+import { easeGradient } from "@/lib/ease";
+
+const EDGES = easeGradient("linear", "to right", [
+  ["rgba(0,0,0,0)", "0%"],
+  ["#000", "12%"],
+  ["#000", "88%"],
+  ["rgba(0,0,0,0)", "100%"],
+]);
 
 export function Toolbox() {
   return (
@@ -13,7 +21,7 @@ export function Toolbox() {
           From registers to rendering: what I reach for by day and by night.
         </TextReveal>
       </div>
-      <div className="space-y-5 [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
+      <div className="space-y-5" style={{ WebkitMaskImage: EDGES, maskImage: EDGES }}>
         {toolRows.map((row, r) => (
           <div key={row.label}>
             <h3 className="sr-only">{row.label}</h3>

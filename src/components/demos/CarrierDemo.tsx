@@ -6,6 +6,7 @@ import { tokenChannels } from "@/lib/palette";
 import { onTheme } from "@/lib/theme";
 import { onActive } from "@/lib/active";
 import { quality } from "@/lib/quality";
+import { easeStops } from "@/lib/ease";
 
 /**
  * Embedded card: "devart." transmitted the way a radio sends it. Each character's 8 ASCII
@@ -108,10 +109,8 @@ export function CarrierDemo() {
       };
 
       const fadeEdges = ctx.createLinearGradient(0, 0, W, 0);
-      fadeEdges.addColorStop(0, `rgba(${IVORY},0)`);
-      fadeEdges.addColorStop(0.14, `rgba(${IVORY},0.9)`);
-      fadeEdges.addColorStop(0.86, `rgba(${IVORY},0.9)`);
-      fadeEdges.addColorStop(1, `rgba(${IVORY},0)`);
+      easeStops(fadeEdges, IVORY, 0, 0.9, 0, 0.14);
+      easeStops(fadeEdges, IVORY, 0.9, 0, 0.86, 1);
       ctx.strokeStyle = fadeEdges;
       ctx.lineWidth = 1.6;
       ctx.lineJoin = "round";

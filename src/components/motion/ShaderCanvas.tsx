@@ -15,7 +15,7 @@ import { quality, onQuality } from "@/lib/quality";
  * 30 fps while idle and 60 while the cursor is over it; on slow devices (lib/quality.ts) it
  * renders at 60% resolution. Renders one still frame under reduced motion. Falls back to
  * nothing if WebGL is missing.
- *   <ShaderCanvas fragment={FIELD_FRAG} uniforms={{ uA: hexToRgb("#0d0c0c") }} />
+ *   <ShaderCanvas fragment={FIELD_FRAG} uniforms={{ uA: hexToRgb("#0d0c0a") }} />
  */
 export function ShaderCanvas({
   fragment,

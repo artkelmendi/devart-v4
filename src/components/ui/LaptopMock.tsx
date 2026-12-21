@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { easeGradient } from "@/lib/ease";
 import type { PhoneScreen } from "./PhoneMock";
 
 /**
@@ -20,9 +21,11 @@ const pt = (n: number) => `${((n * 100) / 1512).toFixed(4)}cqw`;
 const MENU = 32; // menu bar = notch height on the 14-inch display
 const TOOLBAR = 52;
 
-const RIM = "linear-gradient(180deg,#4a4c51 0%,#2b2c30 9%,#232427 60%,#303135 100%)";
-const BASE =
-  "linear-gradient(180deg,#77797e 0%,#4b4d52 7%,#35373b 30%,#25262a 70%,#151618 100%)";
+const RIM = easeGradient("linear", "180deg", [["#4a4c51", "0%"], ["#2b2c30", "9%"], ["#232427", "60%"], ["#303135", "100%"]]);
+const BASE = easeGradient("linear", "180deg", [["#77797e", "0%"], ["#4b4d52", "7%"], ["#35373b", "30%"], ["#25262a", "70%"], ["#151618", "100%"]]);
+const HINGE = easeGradient("linear", "180deg", [["#050505", "0%"], ["#1c1d20", "100%"]]);
+const SCOOP = easeGradient("linear", "180deg", [["#141517", "0%"], ["#2c2d31", "100%"]]);
+const SHEEN = easeGradient("linear", "115deg", [["rgba(255,255,255,0.06)", "0%"], ["rgba(255,255,255,0)", "30%"]]);
 const SYS = '"SF Pro Text",-apple-system,system-ui,"Segoe UI",sans-serif';
 
 export function LaptopMock({ screens, className = "" }: { screens: LaptopScreen[]; className?: string }) {
@@ -51,7 +54,7 @@ export function LaptopMock({ screens, className = "" }: { screens: LaptopScreen[
       <div
         aria-hidden="true"
         className="mx-auto"
-        style={{ width: "80%", height: "0.55cqw", background: "linear-gradient(180deg,#050505,#1c1d20)" }}
+        style={{ width: "80%", height: "0.55cqw", background: HINGE }}
       />
       {/* base: front edge with the thumb scoop */}
       <div
@@ -70,7 +73,7 @@ export function LaptopMock({ screens, className = "" }: { screens: LaptopScreen[
             width: "14cqw",
             height: "0.95cqw",
             borderRadius: "0 0 1.4cqw 1.4cqw / 0 0 0.95cqw 0.95cqw",
-            background: "linear-gradient(180deg,#141517,#2c2d31)",
+            background: SCOOP,
             boxShadow: "inset 0 -0.1cqw 0 rgba(255,255,255,0.12)",
           }}
         />
@@ -127,7 +130,7 @@ function Display({ screens }: { screens: LaptopScreen[] }) {
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-40"
-        style={{ background: "linear-gradient(115deg,rgba(255,255,255,0.06) 0%,rgba(255,255,255,0) 30%)" }}
+        style={{ background: SHEEN }}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { easeGradient } from "@/lib/ease";
 
 /**
  * A Pro Max-class iPhone showing a page in Safari: titanium band, uniform bezels, Dynamic
@@ -39,8 +40,9 @@ export type PhoneScreen = {
 // 1 pt of the 440 pt-wide screen, in units of the phone's width (screen = 91.6% of it)
 const pt = (n: number) => `calc(${n} * 0.20818cqw)`;
 
-const TITANIUM =
-  "linear-gradient(135deg,#6a6d72 0%,#2e3034 14%,#1b1c1f 42%,#27292d 64%,#3c3f44 86%,#6a6d72 100%)";
+const TITANIUM = easeGradient("linear", "135deg", [["#6a6d72", "0%"], ["#2e3034", "14%"], ["#1b1c1f", "42%"], ["#27292d", "64%"], ["#3c3f44", "86%"], ["#6a6d72", "100%"]]);
+const KEY = easeGradient("linear", "90deg", [["#4a4d52", "0%"], ["#25272b", "60%"], ["#4a4d52", "100%"]]);
+const SHEEN = easeGradient("linear", "118deg", [["rgba(255,255,255,0.07)", "0%"], ["rgba(255,255,255,0)", "34%"]]);
 
 export function PhoneMock({
   screens,
@@ -74,7 +76,7 @@ export function PhoneMock({
               height: `${b.h}cqw`,
               width: b.flush ? "0.8cqw" : "1.2cqw",
               borderRadius: "0.6cqw",
-              background: b.flush ? "#2a2c30" : "linear-gradient(90deg,#4a4d52,#25272b 60%,#4a4d52)",
+              background: b.flush ? "#2a2c30" : KEY,
             }}
           />
         ))}
@@ -98,7 +100,7 @@ export function PhoneMock({
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-10"
-                style={{ background: "linear-gradient(118deg,rgba(255,255,255,0.07) 0%,rgba(255,255,255,0) 34%)" }}
+                style={{ background: SHEEN }}
               />
             </div>
           </div>

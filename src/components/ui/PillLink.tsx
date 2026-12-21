@@ -36,7 +36,7 @@ export function PillLink({
   icon?: ReactNode;
   magnetic?: boolean;
 } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
-  const pad = size === "sm" ? "h-10 px-4 text-[0.9rem] gap-2" : "h-14 px-6 text-base gap-3";
+  const pad = size === "sm" ? "h-10 px-4 text-label gap-2" : "h-14 px-6 text-base gap-3";
   const link = (
     <a
       href={href}
@@ -46,7 +46,7 @@ export function PillLink({
           scrollToTarget(href);
         }
       }}
-      className={`roll-host inline-flex items-center rounded-full font-medium tracking-[-0.01em] transition-colors duration-300 ${pad} ${variants[variant]} ${className}`}
+      className={`roll-host inline-flex shrink-0 items-center rounded-full whitespace-nowrap font-medium tracking-[-0.01em] transition-colors duration-300 ${pad} ${variants[variant]} ${className}`}
       {...rest}
     >
       <RollText text={label} />
@@ -73,7 +73,7 @@ export function TextLink({
           scrollToTarget(href);
         }
       }}
-      className={`roll-host group inline-flex items-center gap-2 font-medium ${className}`}
+      className={`roll-host group inline-flex items-center gap-2 font-medium whitespace-nowrap ${className}`}
       {...rest}
     >
       <RollText text={label} />

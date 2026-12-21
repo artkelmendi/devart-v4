@@ -69,11 +69,11 @@ export function BrowserDemo() {
     <div ref={root} className="flex h-full min-h-[18rem] items-center">
       {/* the stage: phone stands in front of the laptop's right corner, a little nearer */}
       <div className="relative w-full pb-[3.5%]">
-        <span aria-hidden="true" className="absolute bottom-[2.5%] left-[3%] h-[3%] w-[80%] rounded-[50%] bg-ink/35 blur-[10px]" />
+        <span aria-hidden="true" className="absolute bottom-[2.5%] left-[3%] h-[3%] w-[80%] rounded-[50%] bg-[var(--shadow-card)] opacity-35 blur-[10px]" />
         <LaptopMock className="w-[85%]" screens={items.map(laptopScreen)} />
-        <span aria-hidden="true" className="absolute -bottom-[0.5%] right-[1%] h-[2.5%] w-[17%] rounded-[50%] bg-ink/45 blur-[8px]" />
-        <div className="absolute bottom-0 right-0 w-[19.5%] drop-shadow-[0_14px_18px_rgba(13,12,12,0.28)]">
-          <PhoneMock screens={items.map(phoneScreen)} />
+        <span aria-hidden="true" className="absolute -bottom-[0.5%] right-[1%] h-[2.5%] w-[17%] rounded-[50%] bg-[var(--shadow-card)] opacity-45 blur-[8px]" />
+        <div className="absolute bottom-0 right-0 w-[19.5%]">
+          <PhoneMock screens={items.map(phoneScreen)} className="rounded-[17.5%/8.44%] shadow-[0_14px_24px_-4px_color-mix(in_srgb,var(--shadow-card)_34%,transparent)]" />
         </div>
       </div>
     </div>

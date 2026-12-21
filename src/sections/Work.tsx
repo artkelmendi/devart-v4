@@ -221,7 +221,7 @@ function Item({ p }: { p: Project }) {
         <div className="relative">
           <div
             data-screen=""
-            className="relative aspect-[16/10] overflow-hidden rounded-[12px] bg-ink-2 ring-1 ring-ivory/10 transition-[box-shadow,translate] duration-700 [transition-timing-function:var(--ease-expo)] group-hover:-translate-y-1.5 group-hover:shadow-[0_34px_60px_-24px_rgba(0,0,0,0.9)] group-hover:ring-ivory/25"
+            className="relative aspect-[16/10] overflow-hidden rounded-[12px] bg-ink-2 ring-1 ring-ivory/10 transition-[box-shadow,translate] duration-700 [transition-timing-function:var(--ease-expo)] group-hover:-translate-y-1.5 group-hover:shadow-[0_34px_60px_-24px_var(--shadow-deep)] group-hover:ring-ivory/25"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -240,7 +240,7 @@ function Item({ p }: { p: Project }) {
           >
             <PhoneMock
               screens={[{ ...phoneStrip(p), defer: true }]}
-              className="rounded-[17.5%/8.44%] shadow-[0_28px_44px_-18px_rgba(0,0,0,0.9)]"
+              className="rounded-[17.5%/8.44%] shadow-[0_28px_44px_-18px_var(--shadow-deep)]"
             />
           </div>
         </div>
@@ -255,13 +255,13 @@ function Item({ p }: { p: Project }) {
           {p.name}
           <ArrowUpRight className="ml-2 inline size-[0.55em] -translate-y-[0.1em] opacity-40 transition duration-500 group-hover:-translate-y-[0.25em] group-hover:translate-x-1 group-hover:opacity-100" />
         </h3>
-        <p className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[0.875rem]">
+        <p className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-label">
           <span className="text-ivory/85">{p.client}</span>
-          <span className="font-mono text-[0.72rem] uppercase tracking-[0.06em] text-mute">
+          <span className="font-mono text-micro uppercase tracking-[0.06em] text-mute">
             {p.tags.join(" · ")}
           </span>
         </p>
-        <p className="mt-3 max-w-[48ch] text-[0.95rem] leading-snug text-stone">
+        <p className="mt-3 max-w-[48ch] text-note leading-snug text-stone">
           {p.summary}
         </p>
         <span className="sr-only">(opens in a new tab)</span>

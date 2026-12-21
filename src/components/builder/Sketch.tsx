@@ -755,7 +755,7 @@ function NavBtn({ v, style }: { v: View; style: CSSProperties }) {
 /** something the visitor can pick: adds to the order, chooses a slot or a project */
 function Pick({ v, i, className, style, children }: { v: View; i: number; className?: string; style?: CSSProperties; children: ReactNode }) {
   return (
-    <button type="button" tabIndex={-1} onClick={() => v.onPick(i)} className={`cursor-pointer ${className ?? ""}`} style={style}>
+    <button type="button" tabIndex={-1} onClick={() => v.onPick(i)} className={`cursor-pointer whitespace-normal ${className ?? ""}`} style={style}>
       {children}
     </button>
   );

@@ -4,6 +4,11 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { example } from "@/content/plans";
 import { IG, SHOP, pt, product, shot } from "@/components/plans/example";
+import { scrim } from "@/lib/ease";
+
+const TOP_SCRIM = scrim("to bottom", "20,12,6", 0.38);
+const LOW_SCRIM = scrim("to top", "20,12,6", 0.6);
+const CLIP_SCRIM = scrim("to top", "20,12,6", 0.55);
 
 /**
  * The Video plan: a short reel for the example shop's bestseller, playing on a phone (`ReelScreen`,
@@ -157,9 +162,9 @@ export function ReelScreen({ active, bus }: { active: boolean; bus: ReelBus }) {
       </div>
 
       {/* Instagram's reel interface over it */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[24cqw] bg-gradient-to-b from-black/35 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[70cqw] bg-gradient-to-t from-black/55 to-transparent" />
-      <div className="absolute inset-x-0 top-0 flex items-center justify-between px-[4.5cqw] pt-[3cqw] text-white" style={{ fontFamily: IG.font, textShadow: "0 0.3cqw 1.5cqw rgba(0,0,0,0.35)" }}>
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[24cqw]" style={{ background: TOP_SCRIM }} />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[70cqw]" style={{ background: LOW_SCRIM }} />
+      <div className="absolute inset-x-0 top-0 flex items-center justify-between px-[4.5cqw] pt-[3cqw] text-white" style={{ fontFamily: IG.font, textShadow: "0 0.3cqw 1.5cqw rgba(24,14,6,0.4)" }}>
         <span className="font-bold" style={{ fontSize: pt(22) }}>
           Reels
         </span>
@@ -171,7 +176,7 @@ export function ReelScreen({ active, bus }: { active: boolean; bus: ReelBus }) {
         <Glyph d="M21 4 3 11l7 2.5L13 21z" />
         <Glyph d="M6 12h.01M12 12h.01M18 12h.01" />
       </div>
-      <div className="absolute left-[4cqw] right-[18cqw] text-white" style={{ bottom: pt(40), fontSize: pt(14), fontFamily: IG.font, textShadow: "0 0.3cqw 1.5cqw rgba(0,0,0,0.35)" }}>
+      <div className="absolute left-[4cqw] right-[18cqw] text-white" style={{ bottom: pt(40), fontSize: pt(14), fontFamily: IG.font, textShadow: "0 0.3cqw 1.5cqw rgba(24,14,6,0.4)" }}>
         <div className="flex items-center" style={{ gap: pt(8) }}>
           <span className="grid shrink-0 place-items-center rounded-full border border-white/60" style={{ width: pt(32), height: pt(32), background: SHOP.ink }}>
             <span style={{ fontFamily: SHOP.serif, fontSize: pt(8.5), lineHeight: 1 }}>Esenca</span>
@@ -254,7 +259,7 @@ export function EditStrip({ bus }: { bus: ReelBus }) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={shot(c.thumb)} alt="" className="absolute inset-0 h-full w-full object-cover" />
                 )}
-                <span className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
+                <span className="absolute inset-0" style={{ background: CLIP_SCRIM }} />
                 <span className="relative">{c.label}</span>
               </span>
             ))}
@@ -277,7 +282,7 @@ export function EditStrip({ bus }: { bus: ReelBus }) {
 
 function Glyph({ d }: { d: string }) {
   return (
-    <svg viewBox="0 0 24 24" style={{ width: pt(27), height: pt(27), filter: "drop-shadow(0 0.3cqw 1cqw rgba(0,0,0,0.3))" }} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" style={{ width: pt(27), height: pt(27), filter: "drop-shadow(0 0.3cqw 1cqw rgba(24,14,6,0.35))" }} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={d} />
     </svg>
   );

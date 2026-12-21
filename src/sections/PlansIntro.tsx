@@ -9,6 +9,13 @@ import { PlanMark } from "@/components/plans/PlanMark";
 import { PlansWall } from "@/components/plans/PlansWall";
 import { asset } from "@/lib/asset";
 import { plans, intro } from "@/content/plans";
+import { easeGradient } from "@/lib/ease";
+
+// phones, then desktop
+const WALL_MASK: [string, string] = [
+  easeGradient("radial", "ellipse 110% 32% at 65% 62%", [["#000", "22%"], ["rgba(0,0,0,0.45)", "58%"], ["rgba(0,0,0,0)", "88%"]]),
+  easeGradient("radial", "ellipse 46% 52% at 74% 48%", [["#000", "18%"], ["rgba(0,0,0,0.45)", "56%"], ["rgba(0,0,0,0)", "90%"]]),
+];
 
 /**
  * The plans, briefly, on the studio page: a short introduction and the three plans as cards in
@@ -42,10 +49,7 @@ export function PlansIntro() {
       <PlansWall
         className="absolute inset-0"
         // clear behind the cards, closed at the top and bottom so it meets the sections around it
-        mask={[
-          "radial-gradient(ellipse 110% 32% at 65% 62%, #000 22%, rgba(0,0,0,0.45) 58%, transparent 88%)",
-          "radial-gradient(ellipse 46% 52% at 74% 48%, #000 18%, rgba(0,0,0,0.45) 56%, transparent 90%)",
-        ]}
+        mask={WALL_MASK}
       />
       <div
         className="shell grid gap-y-10 pt-[var(--section-y)] [--signal-x:0.955] md:grid-cols-12 md:gap-x-6 md:[--signal-x:0.5]"
@@ -62,7 +66,7 @@ export function PlansIntro() {
           </TextReveal>
           <div className="mt-9 max-md:hidden">
             <PillLink href={href} label={intro.cta} />
-            <p className="mt-3 text-[0.8125rem] text-mute">{intro.note}</p>
+            <p className="mt-3 text-caption text-mute">{intro.note}</p>
           </div>
         </div>
 
@@ -85,8 +89,8 @@ export function PlansIntro() {
                   >
                     {p.name}
                   </span>
-                  <PlanMark n={i + 1} color={p.color} className="text-[0.95rem]" />
-                  <span className="rounded-full bg-[var(--tint)] px-2.5 py-1 text-[0.75rem] font-[560] leading-none text-ink">
+                  <PlanMark n={i + 1} color={p.color} className="text-note" />
+                  <span className="rounded-full bg-[var(--tint)] px-2.5 py-1 text-micro font-[560] leading-none text-ink">
                     {i === 0 ? p.what : `+ ${p.word}`}
                   </span>
                 </span>
@@ -102,7 +106,7 @@ export function PlansIntro() {
 
         <div className="md:hidden">
           <PillLink href={href} label={intro.cta} />
-          <p className="mt-3 text-[0.8125rem] text-mute">{intro.note}</p>
+          <p className="mt-3 text-caption text-mute">{intro.note}</p>
         </div>
       </div>
     </section>

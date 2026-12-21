@@ -15,7 +15,11 @@ import { useGSAP } from "@gsap/react";
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, CustomEase, useGSAP);
   gsap.defaults({ ease: "expo.out", duration: 1.1 });
-  ScrollTrigger.config({ ignoreMobileResize: true });
+  // Measuring sets the scroll to 0 and back. ScrollTrigger does that the moment the page has loaded,
+  // even mid-swipe, which stops an iPhone's scroll dead and makes the page jump. So that event is
+  // ours: refresh(true) waits until nothing is scrolling. Never call refresh() without it.
+  ScrollTrigger.config({ ignoreMobileResize: true, autoRefreshEvents: "visibilitychange,resize" });
+  if (document.readyState !== "complete") window.addEventListener("load", () => ScrollTrigger.refresh(true), { once: true });
 }
 
 /** Shared motion vocabulary. Tweak here to retune the whole site. */

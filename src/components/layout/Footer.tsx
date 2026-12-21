@@ -17,7 +17,7 @@ export function Footer({ links = site.nav }: { links?: readonly NavLink[] } = {}
     <footer className="relative z-10 pt-[clamp(3.5rem,8vw,6.5rem)] pb-[clamp(1.25rem,2.5vw,2rem)]">
       <div className="shell">
         <div
-          className="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-ivory/10 pt-10 md:grid-cols-3 lg:grid-cols-12"
+          className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-12"
           data-signal="0.935"
           data-signal-spread="12"
         >
@@ -58,12 +58,12 @@ export function Footer({ links = site.nav }: { links?: readonly NavLink[] } = {}
           </Column>
         </div>
 
-        <div className="mt-[clamp(3.5rem,9vw,7rem)] flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-[0.875rem] text-mute">
+        <div className="mt-[clamp(3.5rem,9vw,7rem)] flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-label text-mute">
           <div className="flex items-center gap-6">
             <span>
               © {new Date().getFullYear()} {site.person}
             </span>
-            <button type="button" onClick={() => scrollToTarget(0)} className="roll-host inline-flex items-center gap-1.5 hover:text-ivory">
+            <button type="button" onClick={() => scrollToTarget(0)} className="roll-host inline-flex shrink-0 items-center gap-1.5 hover:text-ivory">
               <RollText text="Back to top" />
               <ArrowUp className="size-4" />
             </button>
@@ -85,8 +85,8 @@ export function Footer({ links = site.nav }: { links?: readonly NavLink[] } = {}
 function Column({ title, className = "", children }: { title: string; className?: string; children: ReactNode }) {
   return (
     <div className={className}>
-      <h2 className="text-[0.8rem] text-mute">{title}</h2>
-      <ul className="mt-4 space-y-2 text-[0.95rem] text-stone">{children}</ul>
+      <h2 className="text-caption text-mute">{title}</h2>
+      <ul className="mt-4 space-y-2 text-note text-stone">{children}</ul>
     </div>
   );
 }

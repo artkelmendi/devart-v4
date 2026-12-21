@@ -54,12 +54,15 @@ void main() {
   // cursor glow
   col = mix(col, uC, 0.18 * uHover * exp(-md * md * 9.0));
 
-  // fade into the page at the top edge, vignette
-  col = mix(uA, col, smoothstep(0.0, 0.38, uv.y) * smoothstep(-0.1, 0.25, 1.0 - uv.y));
+  // vignette
   col *= 1.0 - mix(0.35, 0.08, paper) * pow(length(uv - 0.5) * 1.2, 2.0);
 
   // grain
   col += (hash(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5) * 0.028;
+
+  // last, so nothing is left of the field at its top and bottom edges: it eases into the page
+  // instead of ending in a seam
+  col = mix(uA, col, smoothstep(0.0, 0.38, uv.y) * smoothstep(0.0, 0.3, 1.0 - uv.y));
   gl_FragColor = vec4(col, 1.0);
 }
 `;

@@ -19,9 +19,6 @@ export function Assurance({ size, setSize }: { size: Size; setSize: (s: Size) =>
     () => {
       if (prefersReducedMotion()) return;
       const q = gsap.utils.selector(root);
-      q("[data-promise]").forEach((row) => {
-        gsap.from(row.querySelector("[data-rule]"), { scaleX: 0, transformOrigin: "0% 50%", duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: row, start: "top 88%", once: true } });
-      });
       gsap.from(q("[data-logo]"), {
         autoAlpha: 0,
         y: 18,
@@ -55,11 +52,11 @@ export function Assurance({ size, setSize }: { size: Size; setSize: (s: Size) =>
               role="radio"
               aria-checked={size === s}
               onClick={() => setSize(s)}
-              className={`group rounded-[16px] border p-[clamp(1.25rem,2.6vw,2.25rem)] text-left transition-colors duration-500 ${
+              className={`group rounded-[16px] border p-[clamp(1.25rem,2.6vw,2.25rem)] text-left whitespace-normal transition-colors duration-500 ${
                 size === s ? "border-ivory/40 bg-ivory/[0.045]" : "border-ivory/10 hover:border-ivory/25"
               }`}
             >
-              <span className="flex items-center gap-3 text-[0.875rem] text-mute">
+              <span className="flex items-center gap-3 text-label text-mute">
                 <span className={`grid size-4 place-items-center rounded-full border transition-colors duration-500 ${size === s ? "border-ivory" : "border-ivory/30"}`}>
                   <span className={`size-2 rounded-full bg-ivory transition-transform duration-500 ease-[var(--ease-expo)] ${size === s ? "scale-100" : "scale-0"}`} />
                 </span>
@@ -77,8 +74,7 @@ export function Assurance({ size, setSize }: { size: Size; setSize: (s: Size) =>
         {/* the promises */}
         <ul className="mt-[clamp(3rem,7vw,6rem)] [--signal-x:0.975] md:[--signal-x:0.545]" data-signal="0.5" data-signal-spread="10">
           {assurances.map((a) => (
-            <li key={a.title} data-promise="" className="relative grid gap-3 py-[clamp(1.5rem,3vw,2.5rem)] md:grid-cols-12 md:gap-6">
-              <span data-rule="" className="absolute inset-x-0 top-0 h-px bg-ivory/12" />
+            <li key={a.title} className="grid gap-3 py-[clamp(1.5rem,3vw,2.5rem)] md:grid-cols-12 md:gap-6">
               <TextReveal as="h3" className="text-[clamp(1.45rem,1rem+1.5vw,2.4rem)] font-[540] leading-[1.08] tracking-[-0.025em] [font-variation-settings:'wdth'_104] [text-wrap:balance] md:col-span-6">
                 {a.title}
               </TextReveal>
@@ -88,9 +84,9 @@ export function Assurance({ size, setSize }: { size: Size; setSize: (s: Size) =>
         </ul>
 
         {/* the proof: sites already running */}
-        <div data-logos="" className="mt-[clamp(2.5rem,5vw,4rem)] border-t border-ivory/12 pt-8">
-          <p className="text-[0.875rem] text-mute">Sites already built and running</p>
-          <ul className="mt-6 grid grid-cols-2 items-center gap-x-6 gap-y-7 sm:grid-cols-4 lg:grid-cols-8">
+        <div data-logos="" className="mt-[clamp(2.5rem,5vw,4rem)]">
+          <p className="text-label text-mute">Sites already built and running</p>
+          <ul className="mt-6 flex flex-wrap items-center gap-x-[clamp(2rem,4vw,3.5rem)] gap-y-7">
             {projects.map((p) => (
               <li key={p.slug} data-logo="">
                 <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex text-ivory/50 transition-colors duration-300 hover:text-ivory" data-cursor="Visit" aria-label={`${p.name}, live site`}>

@@ -178,7 +178,7 @@ export function Dive() {
         // the readout reads on whatever is under it: the page (theme type), the dark laptop and its
         // screen (ivory in either theme), then the ice pixel (ink)
         const onLaptop = spot.x >= tx + lap.l * s && spot.x <= tx + lap.r * s && spot.y >= ty + lap.t * s && spot.y <= ty + lap.b * s;
-        readout.style.color = c > Math.max(W, H) * 0.45 ? "#0d0c0c" : onLaptop || canvasOn > 0 ? "#f5f1ea" : "var(--color-ivory)";
+        readout.style.color = c > Math.max(W, H) * 0.45 ? "#0d0c0a" : onLaptop || canvasOn > 0 ? "#f5f1ea" : "var(--color-ivory)";
         zoomOut.textContent = `×${s < 10 ? s.toFixed(1) : Math.round(s).toLocaleString("en")}`;
         pxOut.style.opacity = String(clamp((c - 30) / 40) * (1 - f));
       };
@@ -301,7 +301,7 @@ export function Dive() {
           <div className="absolute inset-0 flex items-center justify-center">
             <div data-lap="" className="w-[min(90vw,120svh)] md:w-[min(66vw,118svh)]">
               <LaptopMock
-                screens={[{ src: asset("/work/devart.webp"), url: host, bar: "#0d0c0c", tone: "dark", alt: "This site, devart., open in Safari on a MacBook" }]}
+                screens={[{ src: asset("/work/devart.webp"), url: host, bar: "#0d0c0a", tone: "dark", alt: "This site, devart., open in Safari on a MacBook" }]}
               />
             </div>
           </div>

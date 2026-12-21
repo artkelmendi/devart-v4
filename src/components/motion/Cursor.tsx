@@ -206,7 +206,7 @@ export function Cursor() {
       <div ref={dot} className="pointer-events-none fixed left-0 top-0 z-[90] size-[5px] rounded-full bg-[#f5f1ea] mix-blend-difference" />
       <div
         ref={tag}
-        className="pointer-events-none fixed left-0 top-0 z-[91] whitespace-nowrap rounded-[3px] bg-accent px-2.5 py-1 font-mono text-[0.7rem] font-medium uppercase tracking-[0.08em] text-ink"
+        className="pointer-events-none fixed left-0 top-0 z-[91] whitespace-nowrap rounded-[3px] bg-accent px-2.5 py-1 font-mono text-micro font-medium uppercase tracking-[0.08em] text-ink"
       />
     </div>
   );

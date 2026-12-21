@@ -11,7 +11,7 @@ import { prefersReducedMotion } from "./gsap";
 export type Theme = "dark" | "light";
 
 const KEY = "devart:theme";
-const GROUND: Record<Theme, string> = { dark: "#0d0c0c", light: "#f2eee6" };
+const GROUND: Record<Theme, string> = { dark: "#0d0c0a", light: "#f3eee6" };
 
 /** Inline in <head> (layout.tsx), so a light visitor never sees the page flash dark first. */
 export const THEME_SCRIPT = `try{if(localStorage.getItem("${KEY}")==="light")document.documentElement.dataset.theme="light"}catch(e){}`;

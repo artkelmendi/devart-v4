@@ -42,7 +42,7 @@ export function Contact({
       <div className="absolute inset-0" data-no-pulse="">
         <ShaderCanvas fragment={FIELD_FRAG} uniforms={FIELD_UNIFORMS} dprCap={1} />
       </div>
-      <div className="shell relative flex min-h-[100svh] flex-col justify-center gap-[clamp(2.5rem,6vh,4.5rem)] py-[var(--section-y)]">
+      <div className="shell relative flex min-h-[100svh] flex-col justify-center gap-[clamp(2.5rem,6svh,4.5rem)] py-[var(--section-y)]">
         <TextReveal as="h2" by="lines" className="type-display max-w-[13ch]">
           {title}
         </TextReveal>
@@ -66,7 +66,7 @@ export function Contact({
             <button
               type="button"
               onClick={copy}
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-ivory/25 px-4 text-[0.9rem] text-stone transition-colors hover:border-ivory hover:text-ivory"
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-ivory/25 px-4 text-label text-stone transition-colors hover:border-ivory hover:text-ivory"
               aria-live="polite"
             >
               {copied ? <Check className="size-4 text-accent" /> : <Copy className="size-4" />}

@@ -3,6 +3,9 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { example, type Product } from "@/content/plans";
 import { IG, SHOP, pt, shot } from "@/components/plans/example";
+import { scrim } from "@/lib/ease";
+
+const SCRIM = scrim("to top", "20,12,6", 0.5);
 
 /**
  * The Social plan on a phone: the example shop's Instagram profile, its grid made of posts designed
@@ -166,7 +169,7 @@ function Post({ n }: { n: number }) {
         "#fff",
         <>
           {img(`camp-${p.id}`)}
-          <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/45 to-transparent" />
+          <span className="absolute inset-x-0 bottom-0 h-1/2" style={{ background: SCRIM }} />
           <p className="absolute left-[8cqw] top-[8cqw]" style={caps(5.6)}>
             New in
           </p>
@@ -188,7 +191,7 @@ function Post({ n }: { n: number }) {
           </span>
           <div className="absolute inset-x-[9cqw] top-[76cqw] space-y-[3.4cqw]">
             {(["Top", "Heart", "Base"] as const).map((l, i) => (
-              <p key={l} className="flex items-baseline justify-between border-t border-black/10 pt-[2.6cqw]">
+              <p key={l} className="flex items-baseline justify-between">
                 <span style={caps(4, { color: SHOP.grey })}>{l}</span>
                 <span style={serif(9)}>{p.notes[i]}</span>
               </p>

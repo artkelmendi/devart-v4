@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/gsap";
+import { easeGradient } from "@/lib/ease";
 import { scroller } from "@/lib/scroll";
 import { screenScroll } from "@/lib/screenScroll";
 import { PhoneMock } from "@/components/ui/PhoneMock";
@@ -28,7 +29,12 @@ import { projects, phoneStrip } from "@/content/projects";
 const HOLD = 230; // ms before a press counts as a hold
 const SLOP = 8; // px a finger may wander before the press counts as a swipe
 const DIAL_IN = 12; // px: the dial's middle logo sits this far in, past the fade at its left edge
-const DIAL_FADE = `linear-gradient(90deg, transparent 0, #000 ${DIAL_IN}px, #000 55%, transparent)`;
+const DIAL_FADE = easeGradient("linear", "to right", [
+  ["rgba(0,0,0,0)", "0px"],
+  ["#000", `${DIAL_IN}px`],
+  ["#000", "55%"],
+  ["rgba(0,0,0,0)", "100%"],
+]);
 
 export function WorkDeck() {
   const root = useRef<HTMLDivElement>(null);
@@ -277,7 +283,7 @@ export function WorkDeck() {
       <div>
         <div className="flex flex-col [--phone-w:min(58vw,max(7.5rem,calc((100svh_-_18.5rem)/2.074)))]">
           {/* the row moves sideways only: say so */}
-          <p className="flex items-center gap-2.5 text-[0.875rem] text-stone">
+          <p className="flex items-center gap-2.5 text-label text-stone">
             <span aria-hidden="true" className="flex items-center gap-1 text-accent">
               <ArrowLeft className="size-3.5 animate-[swipe-l_2.4s_var(--ease-in-out-expo)_infinite] motion-reduce:animate-none" />
               <ArrowRight className="size-3.5 animate-[swipe-r_2.4s_var(--ease-in-out-expo)_infinite] motion-reduce:animate-none" />
@@ -311,7 +317,7 @@ export function WorkDeck() {
                   <div className="relative transition-transform duration-700 [transition-timing-function:var(--ease-expo)] group-data-held/slide:scale-[1.045]">
                     <PhoneMock
                       screens={[phoneStrip(p)]}
-                      className="rounded-[17.5%/8.44%] shadow-[0_30px_50px_-24px_rgba(0,0,0,0.95)]"
+                      className="rounded-[17.5%/8.44%] shadow-[0_30px_50px_-24px_var(--shadow-deep)]"
                     />
                     <span
                       data-shade=""
@@ -346,14 +352,14 @@ export function WorkDeck() {
                     aria-current={i === 0 ? "true" : undefined}
                     aria-label={`Show ${p.name}`}
                     onClick={() => goTo.current(i)}
-                    className="grid h-10 shrink-0 place-items-center text-ivory/35 transition-colors duration-500 data-on:text-ivory"
+                    className="grid h-10 shrink-0 place-items-center text-ivory/35 transition-colors duration-500 focus-visible:text-ivory focus-visible:outline-offset-[-2px] data-on:text-ivory"
                   >
                     <ClientLogo p={p} size="1.1rem" />
                   </button>
                 ))}
               </div>
             </div>
-            <p className="shrink-0 text-[0.8125rem] text-mute">Tap to visit</p>
+            <p className="shrink-0 text-caption text-mute">Tap to visit</p>
           </div>
 
           {/* the middle site's details: all stacked in one cell so the height never jumps */}
@@ -383,13 +389,13 @@ export function WorkDeck() {
                   </h3>
                   <span className="sr-only">(opens in a new tab)</span>
                 </a>
-                <p className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[0.875rem]">
+                <p className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-label">
                   <span className="text-ivory/85">{p.client}</span>
-                  <span className="font-mono text-[0.72rem] uppercase tracking-[0.06em] text-mute">
+                  <span className="font-mono text-micro uppercase tracking-[0.06em] text-mute">
                     {p.tags.join(" · ")}
                   </span>
                 </p>
-                <p className="mt-3 max-w-[48ch] text-[0.95rem] leading-snug text-stone">
+                <p className="mt-3 max-w-[48ch] text-note leading-snug text-stone">
                   {p.summary}
                 </p>
               </div>

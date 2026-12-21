@@ -8,6 +8,7 @@ import { signal } from "@/lib/signal";
 import { tokenChannels } from "@/lib/palette";
 import { onTheme, theme } from "@/lib/theme";
 import { quality, onQuality } from "@/lib/quality";
+import { easeStops } from "@/lib/ease";
 
 /**
  * The page's backbone: a braid of signal strands that starts in the hero, threads through
@@ -259,8 +260,7 @@ export function SignalLines({ strands = 6, palette }: { strands?: number; palett
       }
       const g = ctx.createLinearGradient(tx, ty, hx, hy);
       const col = colOf(i);
-      g.addColorStop(0, `rgba(${col},0)`);
-      g.addColorStop(1, `rgba(${col},${alpha})`);
+      easeStops(g, col, 0, alpha);
       ctx.strokeStyle = g;
       ctx.lineWidth = width;
       ctx.stroke(p);
@@ -367,8 +367,7 @@ export function SignalLines({ strands = 6, palette }: { strands?: number; palett
       paths.forEach((p, i) => {
         const col = COLS ? colOf(i) : ACCENT;
         const tint = ctx.createRadialGradient(hx, hy, 0, hx, hy, mobile ? 180 : 260);
-        tint.addColorStop(0, `rgba(${col},${0.42 * grow * wOf(i)})`);
-        tint.addColorStop(1, `rgba(${col},0)`);
+        easeStops(tint, col, 0.42 * grow * wOf(i), 0);
         ctx.strokeStyle = tint;
         ctx.stroke(p);
       });
@@ -380,8 +379,7 @@ export function SignalLines({ strands = 6, palette }: { strands?: number; palett
           const col = COLS ? colOf(i) : IVORY;
           const a = COLS ? (LIGHT ? 0.75 : 0.9) * Math.max(0.5, wOf(i)) : LAMP;
           const cg = ctx.createRadialGradient(mx, my - sy, 0, mx, my - sy, R * 1.1);
-          cg.addColorStop(0, `rgba(${col},${a * mouse.on})`);
-          cg.addColorStop(1, `rgba(${col},0)`);
+          easeStops(cg, col, a * mouse.on, 0);
           ctx.strokeStyle = cg;
           ctx.stroke(p);
         });
@@ -458,8 +456,7 @@ export function SignalLines({ strands = 6, palette }: { strands?: number; palett
       if (done) {
         const breath = 0.7 + 0.3 * Math.sin(time * 2.2);
         const eg = ctx.createRadialGradient(ex, ey, 0, ex, ey, 120);
-        eg.addColorStop(0, `rgba(${AC},${0.2 * breath})`);
-        eg.addColorStop(1, `rgba(${AC},0)`);
+        easeStops(eg, AC, 0.2 * breath, 0);
         ctx.fillStyle = eg;
         ctx.beginPath();
         ctx.arc(ex, ey, 120, 0, Math.PI * 2);
@@ -471,8 +468,7 @@ export function SignalLines({ strands = 6, palette }: { strands?: number; palett
           ctx.setLineDash([2, 5]);
           ctx.lineDashOffset = -flow * 0.25;
           const lg = ctx.createLinearGradient(0, hy, 0, hy + ahead);
-          lg.addColorStop(0, `rgba(${AC},${0.5 * grow})`);
-          lg.addColorStop(1, `rgba(${AC},0)`);
+          easeStops(lg, AC, 0.5 * grow, 0);
           ctx.strokeStyle = lg;
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -486,8 +482,7 @@ export function SignalLines({ strands = 6, palette }: { strands?: number; palett
         }
         const rr = (mobile ? 30 : 40) * (1 + hit * 0.25);
         const orb = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr);
-        orb.addColorStop(0, `rgba(${AC},${(0.18 + hit * 0.16) * grow})`);
-        orb.addColorStop(1, `rgba(${AC},0)`);
+        easeStops(orb, AC, (0.18 + hit * 0.16) * grow, 0);
         ctx.fillStyle = orb;
         ctx.beginPath();
         ctx.arc(hx, hy, rr, 0, Math.PI * 2);

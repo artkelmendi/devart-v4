@@ -89,7 +89,7 @@ export function Hero() {
         };
       }
 
-      ScrollTrigger.refresh();
+      ScrollTrigger.refresh(true);
       return () => {
         offHandoff();
         offDone();
@@ -105,7 +105,7 @@ export function Hero() {
       ref={root}
       id="top"
       data-proximity-host=""
-      className="relative z-10 flex min-h-[100svh] flex-col pt-[calc(var(--nav-h)+clamp(1.5rem,5vh,4rem))] pb-[clamp(1rem,3vh,2rem)]"
+      className="relative z-10 flex min-h-[100svh] flex-col pt-[calc(var(--nav-h)+clamp(1.5rem,5svh,4rem))] pb-[clamp(1rem,3svh,2rem)]"
     >
       {/* signal line start (tablet/desktop): enters at the top of the page, in the gap beside the headline */}
       <span
@@ -170,7 +170,7 @@ export function Hero() {
         </div>
       </div>
 
-      <div className="shell mt-auto w-full pt-[clamp(2rem,6vh,4.5rem)]">
+      <div className="shell mt-auto w-full pt-[clamp(2rem,6svh,4.5rem)]">
         <Wordmark
           data-hero-wordmark=""
           title="devart."
@@ -178,7 +178,7 @@ export function Hero() {
           dotProps={{ "data-signal-node": "" }}
         />
         {/* right padding keeps the meta row clear of the signal line falling from the dot */}
-        <div data-hero-fade="" className="mt-4 flex items-center justify-between gap-4 pr-[9%] text-[0.875rem] text-mute">
+        <div data-hero-fade="" className="mt-4 flex items-center justify-between gap-4 pr-[9%] text-label text-mute">
           <span className="inline-flex items-center gap-2.5">
             <span className="relative inline-flex size-2">
               <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" />

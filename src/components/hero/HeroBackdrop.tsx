@@ -5,6 +5,10 @@ import { gsap, useGSAP, isFinePointer, prefersReducedMotion } from "@/lib/gsap";
 import { asset } from "@/lib/asset";
 import { projects } from "@/content/projects";
 import { quality, onQuality } from "@/lib/quality";
+import { easeGradient } from "@/lib/ease";
+
+// clearest in the band between the copy and the wordmark, gone toward the headline
+const MASK = easeGradient("radial", "ellipse 74% 60% at 60% 66%", [["#000", "18%"], ["rgba(0,0,0,0.42)", "54%"], ["rgba(0,0,0,0)", "86%"]]);
 
 /**
  * Behind the hero: the real client sites drifting in columns on a tilted plane, dimmed into
@@ -87,23 +91,20 @@ function WorkWall() {
     { scope: root },
   );
 
-  // clearest in the band between the copy and the wordmark, gone toward the headline
-  const mask = "radial-gradient(ellipse 74% 60% at 60% 66%, #000 18%, rgba(0,0,0,0.42) 54%, transparent 86%)";
-
   return (
     <div
       ref={root}
       className="absolute inset-0 [perspective:1800px]"
-      style={{ opacity: 0.36, WebkitMaskImage: mask, maskImage: mask }}
+      style={{ opacity: 0.36, WebkitMaskImage: MASK, maskImage: MASK }}
     >
       <div data-plane="" className="absolute left-[58%] top-1/2">
         <div
-          className="flex w-max items-start gap-[1.6vmax]"
+          className="flex w-max items-start gap-[1.6svmax]"
           style={{ transform: "translate(-50%, -50%) rotateX(24deg) rotateZ(-13deg)", transformStyle: "preserve-3d" }}
         >
           {COLS.map((c, i) => (
             <div key={i} className="overflow-visible">
-              <div data-col="" className="flex flex-col gap-[1.6vmax] pb-[1.6vmax]">
+              <div data-col="" className="flex flex-col gap-[1.6svmax] pb-[1.6svmax]">
                 {[...c.order, ...c.order].map((n, k) => {
                   const p = projects[n % projects.length];
                   return (
@@ -115,8 +116,8 @@ function WorkWall() {
                       decoding="async"
                       className={
                         c.kind === "m"
-                          ? "block aspect-[360/734] w-[8.4vmax] max-w-none rounded-[1.1vmax] object-cover ring-1 ring-ivory/10"
-                          : "block aspect-[16/10] w-[21vmax] max-w-none rounded-[0.5vmax] object-cover ring-1 ring-ivory/10"
+                          ? "block aspect-[360/734] w-[8.4svmax] max-w-none rounded-[1.1svmax] object-cover ring-1 ring-ivory/10"
+                          : "block aspect-[16/10] w-[21svmax] max-w-none rounded-[0.5svmax] object-cover ring-1 ring-ivory/10"
                       }
                     />
                   );

@@ -5,6 +5,10 @@ import { gsap, useGSAP, isFinePointer, prefersReducedMotion } from "@/lib/gsap";
 import { quality, onQuality } from "@/lib/quality";
 import { scroller } from "@/lib/scroll";
 import { shot } from "@/components/plans/example";
+import { easeGradient } from "@/lib/ease";
+
+const MASK_LG = easeGradient("radial", "ellipse 70% 72% at 74% 78%", [["#000", "16%"], ["rgba(0,0,0,0.45)", "52%"], ["rgba(0,0,0,0)", "84%"]]);
+const MASK_SM = easeGradient("radial", "ellipse 120% 40% at 72% 100%", [["#000", "26%"], ["rgba(0,0,0,0.5)", "58%"], ["rgba(0,0,0,0)", "88%"]]);
 
 /**
  * The plans hero's background: the example client's work drifting in columns on a tilted plane,
@@ -29,10 +33,10 @@ const COLS: { tiles: Tile[]; dur: number; up: boolean }[] = [
 ];
 
 const SIZE: Record<Tile["kind"], string> = {
-  post: "aspect-[4/5] w-[13vmax] rounded-[0.6vmax]",
-  pack: "aspect-[3/4] w-[11vmax] rounded-[0.6vmax]",
-  banner: "aspect-[1440/408] w-[24vmax] rounded-[0.5vmax]",
-  reel: "aspect-[9/16] w-[11vmax] rounded-[0.9vmax]",
+  post: "aspect-[4/5] w-[13svmax] rounded-[0.6svmax]",
+  pack: "aspect-[3/4] w-[11svmax] rounded-[0.6svmax]",
+  banner: "aspect-[1440/408] w-[24svmax] rounded-[0.5svmax]",
+  reel: "aspect-[9/16] w-[11svmax] rounded-[0.9svmax]",
 };
 
 /** mask: [phones, laptops] radial masks, to place the clear part somewhere else (the studio page) */
@@ -96,8 +100,8 @@ export function PlansWall({ className = "", mask, ...rest }: HTMLAttributes<HTML
   // clearest behind the cards, gone toward the title and the copy. On phones the copy fills the
   // width, so the wall only shows low down, behind the row of cards
   const masks = {
-    "--m-lg": mask?.[1] ?? "radial-gradient(ellipse 70% 72% at 74% 78%, #000 16%, rgba(0,0,0,0.45) 52%, transparent 84%)",
-    "--m-sm": mask?.[0] ?? "radial-gradient(ellipse 120% 40% at 72% 100%, #000 26%, rgba(0,0,0,0.5) 58%, transparent 88%)",
+    "--m-lg": mask?.[1] ?? MASK_LG,
+    "--m-sm": mask?.[0] ?? MASK_SM,
   } as CSSProperties;
 
   return (
@@ -107,10 +111,10 @@ export function PlansWall({ className = "", mask, ...rest }: HTMLAttributes<HTML
         style={masks}
       >
         <div data-plane="" className="absolute left-[66%] top-[58%]">
-          <div className="flex w-max items-start gap-[1.4vmax]" style={{ transform: "translate(-50%, -50%) rotateX(24deg) rotateZ(-13deg)", transformStyle: "preserve-3d" }}>
+          <div className="flex w-max items-start gap-[1.4svmax]" style={{ transform: "translate(-50%, -50%) rotateX(24deg) rotateZ(-13deg)", transformStyle: "preserve-3d" }}>
             {COLS.map((c, i) => (
               <div key={i}>
-                <div data-col="" className="flex flex-col items-center gap-[1.4vmax] pb-[1.4vmax]">
+                <div data-col="" className="flex flex-col items-center gap-[1.4svmax] pb-[1.4svmax]">
                   {[...c.tiles, ...c.tiles].map((t, k) => (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img key={k} src={near ? shot(t.src) : undefined} alt="" decoding="async" className={`block max-w-none object-cover ring-1 ring-ivory/10 ${SIZE[t.kind]}`} />

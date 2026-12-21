@@ -2,16 +2,14 @@
 name: devart.
 description: Art Kelmendi's studio site. Motion, full-stack products and business websites, built with an embedded engineer's rigor.
 colors:
-  ink: "#0d0c0c"
-  ink-2: "#171717"
-  ink-3: "#232121"
+  ink: "#0d0c0a"
+  ink-2: "#181715"
+  ink-3: "#23211f"
   ivory: "#f5f1ea"
   stone: "#d9d2c9"
-  mute: "#a39b92"
+  mute: "#a29b92"
   accent: "#8fb8ff"
   accent-deep: "#2451a2"
-  pine: "#34483f"
-  pine-deep: "#1c2823"
 typography:
   display:
     fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
@@ -48,12 +46,12 @@ typography:
   label:
     fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
-    fontWeight: 400
+    fontWeight: 460
     lineHeight: 1.4
   mono:
     fontFamily: "JetBrains Mono, ui-monospace, monospace"
     fontSize: "0.8125rem"
-    fontWeight: 400
+    fontWeight: 500
     fontFeature: "\"tnum\""
 rounded:
   chip: "999px"
@@ -123,40 +121,40 @@ The page is one carrier signal. A braided line enters at the top of the hero, sw
 Density is low and the type is large: the hero wordmark runs the full width of the screen, section headings sit at 5rem, and service cards fill most of the viewport. Motion is the product being sold, so every section moves, but motion always carries content (a reveal, a live demo, the sites themselves running) instead of decorating it. The page never uses the dev-portfolio defaults: no avatar, no centred name, no skills grid, no generic project cards.
 
 **Key Characteristics:**
-- Ink ground, ivory type, ice blue as the one signal colour; its deep cobalt as one card field; pine only in the contact shader.
+- Ink ground, ivory type, ice blue as the one signal colour; its deep cobalt as one card field.
 - One variable family (Archivo, wght + wdth) for every voice; mono only for code, counters and measurements. (The site builder's sketches are other people's pages, so they wear their mood's face.)
 - The devart. wordmark is always the outlined brand vectors, never typeset text, and never the brand symbol.
-- Drenched brand-colour stacking cards, hairline rules, pill controls.
+- Drenched brand-colour stacking cards, pill controls, and space instead of rules between things.
 - Expo-out mask reveals, hex scramble for changing words, scrubbed parallax, velocity-reactive marquee and shaders.
 
 ## Colors
 
-A dark, warm-neutral world with one cold ice-blue signal, its deep cobalt as a field, and a trace of pine in the contact shader.
+A dark, warm-neutral world with one cold ice-blue signal and its deep cobalt as a field.
 
 ### Primary
 - **Signal Ice** (#8fb8ff, token `--color-accent`): the signal line's packets and head, the wordmark dot, the scrambling hero word, focus rings, selection, the hover state of ivory pills, the Motion service card, the carrier demo's "now" marker. It is the only accent. The user rejected the brand package's dusty rose and then amber, and chose ice (2026-12-06): a cold signal against the warm ink. Change it in one place (globals.css) and CSS, canvas and shaders follow through `src/lib/palette.ts`; `public/icon.svg` hard-codes the dot colour and must be updated by hand.
 - **Deep Ice** (#2451a2, `--color-accent-deep`): the Full-stack service card's field (ivory text, body copy at ivory/80 for 4.8:1), the "shipped" pill in its demo, and accent-family text on light fields where Signal Ice would fail contrast. It replaced pine on that card at the user's request (2026-12-06).
 
 ### Secondary
-- **Pine Field** (#34483f): kept as a token; no longer on a card (the user disliked the dark green next to ice). A field colour, never text.
-- **Pine Deep** (#1c2823): darker pine for shader and gradient depth.
 
 ### Neutral
-- **Ink** (#0d0c0c): page ground, measured on the rendered page as rgb(13,12,12).
-- **Brand Ink** (#171717): raised surfaces (the ink service card, demo wells).
-- **Ink Well** (#232121): hairlines and wells on dark, the scrollbar thumb.
+- **Ink** (#0d0c0a): page ground, measured on the rendered page as rgb(13,12,10).
+- **Brand Ink** (#181715): raised surfaces (the ink service card, demo wells).
+- **Ink Well** (#23211f): hairlines and wells on dark, the scrollbar thumb.
 - **Ivory** (#f5f1ea): primary type, solid pills, the ivory service card, the wordmark.
 - **Stone** (#d9d2c9): secondary type on dark (intros, summaries).
-- **Mute** (#a39b92): quiet type on dark (meta rows, captions); passes AA on ink.
+- **Mute** (#a29b92): quiet type on dark (meta rows, captions); passes AA on ink.
 
 ### Named Rules
-**The One Signal Rule.** Ice is the only accent. It marks the signal (line, dot, live word, focus) and never becomes a second decoration colour. Deep ice and pine are fields, not accents. The only exception is the three plan colours on /plans (see Plans page).
+**The One Signal Rule.** Ice is the only accent. It marks the signal (line, dot, live word, focus) and never becomes a second decoration colour. Deep ice is a field, not an accent. The only exception is the three plan colours on /plans (see Plans page).
 
-**The Warm Ink Rule.** The ground is #0d0c0c, a warm near-black. Don't drift toward blue-black slate or pure #000: the cold accent reads as a signal only because the ground stays warm.
+**The One Hue Rule.** (user, 2026-12-21: "keep all shades the same hue") In OKLCH every neutral sits at hue 78 and every blue at 261, in both themes. A new shade changes lightness and chroma only. The plan colours and the screens inside device frames are the exceptions.
+
+**The Warm Ink Rule.** The ground is #0d0c0a, a warm near-black. Don't drift toward blue-black slate or pure #000: the cold accent reads as a signal only because the ground stays warm.
 
 ### Light theme ("paper")
 Asked for by the user (2026-12-07: "a smooth light version switchable with motion"). Dark stays the default and the studio's own look; light is the visitor's choice, kept in localStorage (`devart:theme`) and put back before the first paint by `THEME_SCRIPT` in `<head>` (lib/theme.ts), so there is no dark flash.
-- **One attribute, same tokens.** `<html data-theme="light">` gives every colour token a daylight value in globals.css: ground (`--color-ink`) paper #f2eee6, raised #e9e4da, hairlines #ddd6ca, type (`--color-ivory`) #171513, secondary #45403a, quiet #6b635b (5:1), and the signal (`--color-accent`) a deeper blue #2a5fd0 (5:1 on paper; ice would vanish). Plan colours deepen the same way (#2a5fd0, #7447d1, #0f7452). Utilities, canvases and shaders all follow, because they read tokens; never hard-code ink or ivory.
+- **One attribute, same tokens.** `<html data-theme="light">` gives every colour token a daylight value in globals.css: ground (`--color-ink`) paper #f3eee6, raised #eae4da, hairlines #ded6ca, type (`--color-ivory`) #171513, secondary #45403a, quiet #6a645b (5:1), and the signal (`--color-accent`) a deeper blue #2461ce (5:1 on paper; ice would vanish). Plan colours deepen the same way (#2461ce, #7447d1, #0f7452). Utilities, canvases and shaders all follow, because they read tokens; never hard-code ink or ivory.
 - **Fields keep their colours.** `data-tone="dark"` on an element puts the dark values back inside it: the ice (Motion) and cobalt (Full-stack) service cards and the dive's last caption on the ice pixel. The ivory and ink cards trade places with the page instead (Websites becomes the dark card). Code that reads a token from JS inside such a field uses `tokenAt(el, …)` (lib/palette.ts), not the root.
 - **Canvases redraw.** `onTheme()` tells the signal lines and the carrier demo to re-read their colours (the palette cache is cleared first). On paper the strands are ink at 16%, packet heads take the signal colour, and the cursor's "light" darkens the strands less. The contact field has its own tokens (`--field-a/b/c`); its lines are mixed toward the signal colour, not added, so they show on paper, and the vignette eases off on a light ground.
 - **Fixed light on purpose:** the cursor (difference blending needs a light source on either ground) and the dive's readout once it is over the dark laptop.
@@ -178,8 +176,11 @@ Asked for by the user (2026-12-07: "a smooth light version switchable with motio
 - **Title** (540, clamp(1.75rem → 2.75rem), 1.05, wdth 104): project names.
 - **Lead** (430, clamp(1.45rem → 2.6rem), 1.22): the About statement and card sublines.
 - **Body** (400, clamp(1rem → 1.125rem), 1.6): paragraphs, capped at 38–44ch.
-- **Label** (400, 0.875rem): meta rows, chips, footer.
-- **Mono** (400, 0.8125rem, tabular numerals): code, the preloader counter, measured readouts (the dive's zoom and pixel), project tags in the work index.
+- **Label** (460, 0.875rem): meta rows, chips, footer.
+- **Mono** (500, 0.8125rem, tabular numerals, slashed zero): code, the preloader counter, measured readouts (the dive's zoom and pixel), project tags in the work index.
+- **Small type is never thin** (2026-12-21): use the size tokens `text-note` (15px, 440), `text-label` (14px, 460), `text-caption` (13px, 480) and `text-micro` (12px, 500); each brings its weight, and nothing outside a device screen goes below micro. No `text-[0.8rem]`-style one-offs.
+- **Slashed zero:** Google's JetBrains Mono has no `zero` feature, so `--font-mono` starts with "devart zero", its own 0 redrawn with a slash (tools/zero.py, embedded in globals.css).
+- **Quotes hang** outside the text edge (`hanging-punctuation` on body; where that isn't supported, give an opening mark a negative indent of its own width). Highlights stick out past their word (`-mx-1 px-1 rounded`).
 
 ### Named Rules
 **The Measured Mono Rule.** Mono appears only where something is code, counted or measured. It is never a costume for "technical".
@@ -192,11 +193,15 @@ A 12-column grid inside a `.shell` container (max 1680px, gutter clamp(1.25rem �
 
 Service cards stack at every width (sticky with a 22px step). A card taller than the screen (all of them on phones) sticks by its bottom edge instead, `top: min(slot, 100svh − card height − 1rem)`, so the next card slides over it once it has been read. 
 
-Mobile toolbars: nothing may move when Safari/Chrome/Brave show or hide their bars mid-scroll. Size viewport-tall things in `svh` (or `lvh` for the fixed signal canvas, whose bitmap must not stretch), never `dvh` or `inset-0` fixed heights; ScrollTrigger runs with `ignoreMobileResize`.
+Mobile toolbars: nothing may move when Safari/Chrome/Brave show or hide their bars mid-scroll. Size viewport-tall things in `svh` (or `lvh` for the fixed signal canvas, whose bitmap must not stretch), never `dvh` or `inset-0` fixed heights; ScrollTrigger runs with `ignoreMobileResize`. `vh` and `vmax` are out too (use `svh`, `svmax`). Phones scroll the page itself and their toolbar slides as usual (until 2026-12-21 a fixed `#scroller` held it still; Art asked for it out to test the jump). Nothing writes the scroll position while someone is scrolling: re-measuring is always `ScrollTrigger.refresh(true)`, which waits for the scroll to end (2026-12-21; a plain `refresh()` sets it to 0 and back, which stops an iPhone mid-swipe). The keyboard overlays the page (`interactiveWidget: resizes-visual`).
 
 ## Elevation & Depth
 
-Flat surfaces with tonal layering. Depth comes from motion and from colour fields rather than shadows: stacked cards recede by scaling (−4.5% per layer), tilting 4° and dimming under an ink overlay (up to 55%), never by darkening with CSS filters. Light is literal and small: the signal line's packets, a modest ice tint at the scroll head and the cursor's ivory light are drawn on canvas. Big blooming glows were tried and rejected by the user as too much. The laptop and phone frames in demos and an opened work-index screen are the only elements with a soft drop shadow.
+Flat surfaces with tonal layering. Depth comes from motion and from colour fields rather than shadows: stacked cards recede by scaling (−4.5% per layer), tilting 4° and dimming under an ink overlay (up to 55%), never by darkening with CSS filters. Light is literal and small: the signal line's packets, a modest ice tint at the scroll head and the cursor's ivory light are drawn on canvas. Big blooming glows were tried and rejected by the user as too much. The laptop and phone frames in demos and an opened work-index screen are the only elements with a soft drop shadow. Shadows take the hue of what they fall on, never plain black: `--shadow-deep`, `--shadow-soft` (page ground) and `--shadow-card` (the ivory card). They are box-shadows on the rounded frame, never a `drop-shadow` filter: a filter is redrawn on every frame of whatever moves inside the device.
+
+**Fewer lines** (user, 2026-12-21: "use fewer alignment lines"). Space and type separate things, not hairlines. The rules that stay do a job: the Compare table's rows, the underline of an input or the big email, the wire the API call runs down. No rule above a section, a fact, a promise or the footer.
+
+**Eased gradients.** Every scrim, mask and metal surface goes through `easeGradient` / `scrim` (src/lib/ease.ts) and canvas gradients through `easeStops`: a smoothstep between stops, so a fade has no visible start or end. The contact field dissolves completely into the page at both edges.
 
 ### Named Rules
 **The Recede Rule.** A covered layer recedes (scale + tilt + ink veil). Nothing floats on a shadow.
@@ -271,13 +276,13 @@ Desktop (lg): one grid, choices stacked left (4 of 12) and the stage right. Phon
 `src/sections/Dive.tsx`, between the work and contact. A MacBook (`LaptopMock`) showing this very site; scrolling flies the camera into its screen, into the ice dot of the hero wordmark, until single pixels show (the dark grid between them, then each pixel's red, green and blue bars), and one ice pixel fills the view under "Placed on purpose." Captions sit on small ink plates bottom left; a mono readout top left gives the zoom factor and the pixel (x, y, #8FB8FF). Mechanics: a 420svh section with a sticky 100svh stage (no JS pin, so mobile toolbars can't move it); the zoom is log-scale; the DOM laptop is scaled throughout, but at ×1.5–2 (every screen size) a canvas takes over its screen: it draws `/work/devart.webp` inside the screen rectangle only (the real bezel and base stay around it), the DOM screenshot is hidden, and the laptop is hidden once the screen covers the view; deep in it draws pixel for pixel, with a lossless crop around the target (`/work/devart-px.png`) so no JPEG blocks show. Both images are `decode()`d before the canvas may take over. (Until 2026-12-12 the handover waited for ~1.3 screen px per image px, which on a phone meant ×10: the browser scaled the 2160 px screenshot tenfold, phones dropped a frame, and the picture showed doubled mid-handover. The user saw it as a "cut" on their phone.) Reduced motion gets a single still from deep in the zoom. Both images load only when the section is near (IntersectionObserver, 150% margin). If the hero changes a lot, recapture `devart.webp` (1512×898 pt at 2160 px) and update TARGET/CROP.
 
 ### Footer
-Quiet, and where the signal ends. A hairline, the studio line, Index (section links) and Contact (email, socials); then a last line with the copyright, "Back to top" and, at the bottom right, the "Taking on freelance projects" status whose small ice dot is `[data-signal-end]`. The line reaches it down the right margin (the empty last column on desktop). No site list, no giant wordmark, no taglines: the user called each of those AI slop (2026-12-06/07).
+Quiet, and where the signal ends. The studio line, Index (section links) and Contact (email, socials); then a last line with the copyright, "Back to top" and, at the bottom right, the "Taking on freelance projects" status whose small ice dot is `[data-signal-end]`. The line reaches it down the right margin (the empty last column on desktop). No site list, no giant wordmark, no taglines: the user called each of those AI slop (2026-12-06/07).
 
 ### Wordmark
 The outlined Outfit vectors from the brand package: six letters plus an ice dot, each its own group so they can rise, drift and lift. Solid ivory in the hero (its dot is a signal node and beats as packets pass, and it is the pixel the dive lands on). Only the nav and the hero show it; the footer no longer does.
 
 ### Shader surfaces
-Raw WebGL1 full-quad shaders. Client screenshots are never distorted (the old ripple/RGB-split image shader was removed); the contact field is a slow fbm contour map in ink/pine-deep with ice iso-lines. `ShaderCanvas` draws at 30 fps while idle (the field drifts too slowly for more to show) and 60 only while the cursor is on it, never at a 120/144 Hz screen's full rate; it sizes itself from a ResizeObserver, not by reading layout every frame. Shader colours are passed as token names (`uC: "--color-accent"`). The plain `<img>` always sits underneath as the fallback.
+Raw WebGL1 full-quad shaders. Client screenshots are never distorted (the old ripple/RGB-split image shader was removed); the contact field is a slow fbm contour map in ink and deep blue with ice iso-lines. `ShaderCanvas` draws at 30 fps while idle (the field drifts too slowly for more to show) and 60 only while the cursor is on it, never at a 120/144 Hz screen's full rate; it sizes itself from a ResizeObserver, not by reading layout every frame. Shader colours are passed as token names (`uC: "--color-accent"`). The plain `<img>` always sits underneath as the fallback.
 
 ### Service demos
 Each card's right column is a live demo, sized in container units so it scales with the card. A demo only runs while it can be seen: `onActive()` (src/lib/active.ts) reports false off screen and once the next stacked card has slid over it (StackCards marks that card `data-covered`).
@@ -301,7 +306,7 @@ Each card's right column is a live demo, sized in container units so it scales w
 - **The example client** is one made-up online perfume shop, Esenca (`example` in content/plans.ts), done the way a real client would get it, so visitors see real work rather than a template: `ShopSite` (promo bar, search, categories, a campaign carousel, trust line, bestsellers with ratings and prices, a "tour" where a pointer adds a product to the bag), a feed of eight post designs (new in, notes, a quote, a sale, framed, gift edit, scent of the week, collage) and a four-clip reel (push-in, notes, a 24-frame turn of the bottle, where to order). Brands and products are invented; it is labelled "Example" on the stage.
 - **The bottles are 3D renders**, not stock: three.js glass with a liquid line (the tint stops at a set height and above a thick clear base), a softbox studio environment for the glass and gold reflections, contact shadows and a cyclorama backdrop. Pack shots (540×720), campaign shots (720×900), two wide banners (1440×408), a reel opener and the turn (a 6×4 sprite of 432×768 frames) live in `public/plans/esenca/`, about 170 KB in all. The renderer is in `tools/bottles/` (see its README); keep new shots in the same studio light.
 - **Size switch** (Small business / Larger company): changes what each plan means at that size and the email a plan button writes; it never changes the example.
-- **Scope** (user, 2026-12-08): the plans are for simple websites with no back end of their own. A bordered note under the Compare table says so (`scope`) and links to **Bigger builds** (`Bigger`, `#bigger`, before Ask, also in the plans nav): two paths split by a hairline the signal line runs down, "You have an app in mind" (accounts, payments, dashboards, a database; scoped together, fixed quote) and "You’re a developer" (work together), each with its own pre-filled email (`bigger`, `biggerMail`).
+- **Scope** (user, 2026-12-08): the plans are for simple websites with no back end of their own. A tinted note under the Compare table says so (`scope`) and links to **Bigger builds** (`Bigger`, `#bigger`, before Ask, also in the plans nav): two paths with the signal line running down the gap between them, "You have an app in mind" (accounts, payments, dashboards, a database; scoped together, fixed quote) and "You’re a developer" (work together), each with its own pre-filled email (`bigger`, `biggerMail`).
 - **Compare** (`#compare`): a real table whose ticks draw column by column; pointing at a plan dims the others. **Assurance** (`#safe`): what each size can count on, four plain promises, and the client logos linking to their live sites. **Ask** reuses the `Contact` section with its own title, lead and pre-filled email.
 - **The way in** (`PlansOutro`, index only): any link to /plans/ (nav, menu, footer) opens an ice ring from the click with ink right behind it, and the plans title rises in exactly the place the plans page shows it (`PlansTitle` + `PLANS_HERO_POS`, shared by both), and /plans/ is requested during the dot's landing (about 1.1 s after the click). The plans page must open on that exact frame: `ENTER_SCRIPT` (components/plans/PlansTitle.tsx) runs inline before the page paints and marks `<html data-enter>` ("arrive" or "fresh") so CSS keeps back the hero copy, the devices and the nav until the intro (PlansStage) takes the mark off; without that, the server-rendered page flashes everything once before the intro hides and re-reveals it. A direct visit plays the title rise itself. The page is fetched (HTML, scripts, pictures) as soon as a plans link is pointed at, focused or pressed. Modified clicks are left alone and a back-button return (bfcache) resets the overlay.
 - Nav, Footer and Contact take props (links, home, cta; title, lead, mail) so the plans page can reuse them; a link like `/#work` from another page scrolls to its section after the intro (SmoothScroll). `PhoneMock` screens can set `app` to drop the Safari bar (for Instagram).
@@ -331,6 +336,12 @@ The site has to feel quick on mid-range laptops and phones, not just a fast mach
 - **Do** start reveals with expo-out (cubic-bezier(0.16, 1, 0.3, 1)) behind line masks, and swap changing words with the hex scramble.
 - **Do** build technical-looking demos from real data and the brand's own material (the carrier demo transmits the actual ASCII bits of "devart.").
 - **Do** honour reduced motion: skip the preloader, keep native scroll, drop scrubbed and shader motion.
+
+- **Do** keep the focus ring on everything focusable: 2px, 4px out, following the control's own corners, colour from `--focus` (ice by default, deep ice on ivory and white panels). Inside something that clips, use a negative offset.
+- **Do** keep button labels on one line (`button` is nowrap by default); a button that is a whole card says `whitespace-normal`.
+- **Do** fade overlapping shapes as one group (opacity on the parent), or make them meet without overlapping (the Compare ticks).
+- **Do** say urgency in words; colour only backs it up.
+- **Do** keep every animation above 24 fps, also in low quality.
 
 ### Don't:
 - **Don't** use the devart. brand symbol anywhere. The wordmark text is the whole identity.

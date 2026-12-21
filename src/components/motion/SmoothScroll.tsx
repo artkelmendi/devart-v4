@@ -26,10 +26,12 @@ export function SmoothScroll() {
 
   useEffect(() => {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    scrollToY(0);
+    // start at the top. On phones only while the intro covers the page: someone who began scrolling
+    // before the scripts arrived must not be pulled back up
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    if (!scroller() || document.documentElement.classList.contains("scroll-locked")) scrollToY(0);
 
     const reduce = prefersReducedMotion();
-    const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
     let lenis: Lenis | null = null;
     let last = scrollTop();
 

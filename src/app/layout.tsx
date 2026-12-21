@@ -34,7 +34,9 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = rootMeta;
 
 export const viewport: Viewport = {
-  themeColor: "#0d0c0c",
+  themeColor: "#0d0c0a",
+  // the keyboard slides over the page instead of resizing it, so typing a name never makes it jump
+  interactiveWidget: "resizes-visual",
   colorScheme: "dark",
 };
 

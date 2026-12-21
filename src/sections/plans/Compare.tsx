@@ -59,7 +59,7 @@ export function Compare({ size }: { size: Size }) {
             <caption className="sr-only">What each plan includes</caption>
             <thead>
               <tr className="align-bottom">
-                <th scope="col" className="w-[46%] pb-5 text-[0.875rem] font-normal text-mute md:w-[52%]">
+                <th scope="col" className="w-[46%] pb-5 text-label text-mute md:w-[52%]">
                   What you get
                 </th>
                 {plans.map((p, i) => (
@@ -74,11 +74,11 @@ export function Compare({ size }: { size: Size }) {
                       {p.name}
                       <span className="hidden md:inline-flex"><PlanMark n={i + 1} color={p.color} className="text-[0.42em]" /></span>
                     </span>
-                    <span className="mt-2 block text-[0.75rem] text-stone md:text-[0.875rem]">
+                    <span className="mt-2 block text-micro text-stone md:text-label">
                       {i > 0 && <span className="text-mute">+ </span>}
                       {p.word}
                     </span>
-                    <span className="mt-1 hidden text-[0.8125rem] text-mute md:block">{i === 0 ? "Built once, then yearly" : "Monthly"}</span>
+                    <span className="mt-1 hidden text-caption text-mute md:block">{i === 0 ? "Built once, then yearly" : "Monthly"}</span>
                   </th>
                 ))}
               </tr>
@@ -86,7 +86,7 @@ export function Compare({ size }: { size: Size }) {
             <tbody>
               {compare.map((r) => (
                 <tr key={r.label} className="relative">
-                  <th scope="row" className="relative py-[clamp(0.85rem,1.6vw,1.25rem)] pr-4 text-[clamp(0.9rem,0.85rem+0.3vw,1.0625rem)] font-normal leading-snug text-stone">
+                  <th scope="row" className="relative py-[clamp(0.85rem,1.6vw,1.25rem)] pr-4 text-[clamp(0.9rem,0.85rem+0.3vw,1.0625rem)] font-[440] leading-snug text-stone">
                     <span data-rule="" className="absolute inset-x-0 top-0 h-px bg-ivory/10" />
                     {r.label}
                   </th>
@@ -95,7 +95,11 @@ export function Compare({ size }: { size: Size }) {
                       <span data-rule="" className="absolute inset-x-0 top-0 h-px bg-ivory/10" />
                       {on ? (
                         <svg viewBox="0 0 24 24" className="inline-block size-[clamp(1.25rem,1rem+0.6vw,1.6rem)]" fill="none" role="img" aria-label="Included" style={{ color: plans[i].color }}>
-                          <circle data-ring="" cx="12" cy="12" r="11" fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeOpacity="0.45" />
+                          {/* fill and rim meet, never overlap, so the fade has no darker edge */}
+                          <g data-ring="">
+                            <circle cx="12" cy="12" r="10.5" fill="currentColor" fillOpacity="0.12" />
+                            <circle cx="12" cy="12" r="11" stroke="currentColor" strokeOpacity="0.45" />
+                          </g>
                           <path data-draw="" d="m7.4 12.3 3 3 6.2-6.4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       ) : (
@@ -108,27 +112,27 @@ export function Compare({ size }: { size: Size }) {
             </tbody>
             <tfoot>
               <tr>
-                <td className="border-t border-ivory/10 pt-6 text-[0.875rem] text-mute">
+                <td className="pt-6 text-label text-mute">
                   <span className="hidden md:inline">Prices depend on your business. Ask, and you’ll get a clear quote.</span>
                 </td>
                 {plans.map((p, i) => (
-                  <td key={p.id} data-col={i} onMouseEnter={() => setCol(i)} className={`${cell} ${dim(i)} border-t border-ivory/10 pt-6 text-center md:text-left`}>
-                    <TextLink href={planMail(site.email, p, size)} label="Ask" className="text-[0.9375rem]" style={{ color: p.color }} data-cursor="Write" aria-label={`Ask about ${p.name} (${p.what})`} />
+                  <td key={p.id} data-col={i} onMouseEnter={() => setCol(i)} className={`${cell} ${dim(i)} pt-6 text-center md:text-left`}>
+                    <TextLink href={planMail(site.email, p, size)} label="Ask" className="text-note" style={{ color: p.color }} data-cursor="Write" aria-label={`Ask about ${p.name} (${p.what})`} />
                   </td>
                 ))}
               </tr>
             </tfoot>
           </table>
-          <p className="mt-4 text-[0.875rem] text-mute md:hidden">Prices depend on your business. Ask, and you’ll get a clear quote.</p>
+          <p className="mt-4 text-label text-mute md:hidden">Prices depend on your business. Ask, and you’ll get a clear quote.</p>
           {/* what the plans are for, and where bigger builds go */}
           {/* the signal line keeps to the right margin past it, then bends */}
           <div
-            className="mt-[clamp(2rem,4vw,3.5rem)] flex flex-col gap-3 rounded-[14px] border border-ivory/12 p-[clamp(1.25rem,2.4vw,2rem)] [--signal-x:0.975] md:flex-row md:items-center md:justify-between md:gap-10 lg:[--signal-x:0.985]"
+            className="mt-[clamp(2rem,4vw,3.5rem)] flex flex-col gap-3 rounded-[14px] bg-ivory/[0.05] p-[clamp(1.25rem,2.4vw,2rem)] [--signal-x:0.975] md:flex-row md:items-center md:justify-between md:gap-10 lg:[--signal-x:0.985]"
             data-signal="0.5"
             data-signal-spread="8"
           >
             <p className="max-w-[62ch] text-stone">{scope}</p>
-            <TextLink href="#bigger" label="Bigger builds" icon={<ArrowDown className="size-[1em]" />} className="shrink-0 text-[0.9375rem] hover:text-accent" />
+            <TextLink href="#bigger" label="Bigger builds" icon={<ArrowDown className="size-[1em]" />} className="shrink-0 text-note hover:text-accent" />
           </div>
         </div>
       </div>

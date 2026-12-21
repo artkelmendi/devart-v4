@@ -50,7 +50,7 @@ export function Builder() {
   ].join("\n");
   const mail = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-  const label = "text-[0.875rem] text-mute";
+  const label = "text-label text-mute";
 
   return (
     <section id="build" className="relative z-10 pb-[var(--section-y)]">
@@ -90,9 +90,8 @@ export function Builder() {
               autoCapitalize="words"
               spellCheck={false}
               enterKeyHint="done"
-              className="mt-2 block w-full rounded-none border-b border-ivory/25 bg-transparent pb-3 font-[520] tracking-[-0.03em] text-ivory caret-accent outline-none transition-colors placeholder:text-ivory/30 hover:border-ivory/50 focus:border-accent"
-              // the accent underline is the focus mark, so no ring around it
-              style={{ fontSize: "clamp(1.6rem, 1.1rem + 1.4vw, 2.25rem)", fontVariationSettings: '"wdth" 104', outline: "none" }}
+              className="mt-2 block w-full rounded-none border-b border-ivory/25 bg-transparent pb-3 font-[520] tracking-[-0.03em] text-ivory caret-accent transition-colors focus-visible:outline-offset-8 placeholder:text-ivory/30 hover:border-ivory/50 focus:border-accent"
+              style={{ fontSize: "clamp(1.6rem, 1.1rem + 1.4vw, 2.25rem)", fontVariationSettings: '"wdth" 104' }}
             />
           </label>
 
@@ -112,7 +111,7 @@ export function Builder() {
                     }}
                     className="peer sr-only"
                   />
-                  <span className="inline-flex h-10 items-center rounded-full border border-ivory/20 px-4 text-[0.9rem] text-stone transition-colors duration-300 hover:border-ivory/60 hover:text-ivory peer-checked:border-ivory peer-checked:bg-ivory peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                  <span className="inline-flex h-10 items-center rounded-full border whitespace-nowrap border-ivory/20 px-4 text-label text-stone transition-colors duration-300 hover:border-ivory/60 hover:text-ivory peer-checked:border-ivory peer-checked:bg-ivory peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
                     {KINDS[id].label}
                   </span>
                 </label>
@@ -149,15 +148,15 @@ export function Builder() {
               >
                 <PhoneMock
                   screens={[{ src: "sketch", url, bar: m.bg, tone: m.tone, content: sketch("phone", 0.08) }]}
-                  className="rounded-[17.5%/8.44%] shadow-[0_30px_50px_-22px_rgba(0,0,0,0.9)]"
+                  className="rounded-[17.5%/8.44%] shadow-[0_30px_50px_-22px_var(--shadow-deep)]"
                 />
               </div>
             </div>
             <div className="mt-5 flex items-center justify-between gap-4 md:hidden">
-              <p className="text-[0.8125rem] leading-snug text-mute">
+              <p className="text-caption leading-snug text-mute">
                 {device === "phone" ? "Scroll it, tap it, swipe it sideways for another feel." : "Tap around, or swipe for another feel."}
               </p>
-              <div role="group" aria-label="Preview on" className="flex shrink-0 rounded-full border border-ivory/20 p-1 text-[0.8125rem]">
+              <div role="group" aria-label="Preview on" className="flex shrink-0 rounded-full border border-ivory/20 p-1 text-caption">
                 {(["phone", "laptop"] as const).map((d) => (
                   <button
                     key={d}
@@ -186,7 +185,7 @@ export function Builder() {
                         <span style={{ ...o.display, fontSize: "clamp(1.5rem, 1rem + 1vw, 2rem)", lineHeight: 1 }}>Aa</span>
                         <span className="absolute bottom-2 right-2 size-2 rounded-full" style={{ background: o.accent, boxShadow: `0 0 0 1px ${o.line}` }} />
                       </span>
-                      <span className="block px-1 pb-0.5 pt-2 text-[0.875rem] text-stone">{o.label}</span>
+                      <span className="block px-1 pb-0.5 pt-2 text-label text-stone">{o.label}</span>
                     </span>
                   </label>
                 );
@@ -196,7 +195,7 @@ export function Builder() {
 
           <div className="[grid-area:cta]">
             <PillLink href={mail} label="Start this project" data-cursor="Write" />
-            <p className="mt-3 text-[0.8125rem] text-mute">Opens your email with these choices filled in.</p>
+            <p className="mt-3 text-caption text-mute">Opens your email with these choices filled in.</p>
           </div>
         </form>
       </div>

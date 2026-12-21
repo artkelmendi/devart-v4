@@ -295,10 +295,8 @@ export function PlansStage({ size, setSize }: { size: Size; setSize: (s: Size) =
                 ))}
                 three plans for looking after your business online, from a website kept running all year to your Instagram and videos made every month. Each one is the one before it, plus one more thing.
               </p>
-              <p className="mt-5 flex items-center gap-3 text-[0.9375rem] text-mute">
-                <span className="relative block h-8 w-px overflow-hidden bg-ivory/15">
-                  <span className="absolute inset-x-0 top-0 h-1/2 animate-[plans-cue_2.2s_var(--ease-in-out-expo)_infinite] bg-ivory motion-reduce:animate-none" />
-                </span>
+              <p className="mt-5 flex items-center gap-2.5 text-note text-mute">
+                <ArrowDown aria-hidden="true" className="size-4 shrink-0 text-ivory" />
                 No price list. Scroll to see what each plan does.
               </p>
             </div>
@@ -320,18 +318,18 @@ export function PlansStage({ size, setSize }: { size: Size; setSize: (s: Size) =
                 onFocus={() => signal.emit("focus", { i })}
                 onBlur={() => signal.emit("focus", { i: null })}
                 aria-label={`${p.name}: ${p.what}. ${p.title} Show this plan`}
-                className="group flex flex-col gap-1.5 rounded-[14px] border border-ivory/12 bg-ink-2/85 p-3 text-left backdrop-blur-[6px] transition-[border-color,translate] duration-500 ease-[var(--ease-expo)] hover:-translate-y-1.5 hover:border-[var(--tint)] lg:gap-3 lg:p-5"
+                className="group flex flex-col gap-1.5 rounded-[14px] border border-ivory/12 bg-ink-2/85 p-3 text-left whitespace-normal backdrop-blur-[6px] transition-[border-color,translate] duration-500 ease-[var(--ease-expo)] hover:-translate-y-1.5 hover:border-[var(--tint)] lg:gap-3 lg:p-5"
                 style={{ "--tint": p.color, marginBottom: `calc(${i} * clamp(0.6rem, 2.2svh, 1.75rem))` } as CSSProperties}
               >
                 <span className="flex items-center justify-between gap-2">
                   <span className="text-[clamp(1.05rem,0.8rem+1vw,1.6rem)] font-[560] leading-none tracking-[-0.03em] [font-variation-settings:'wdth'_106]" style={{ color: p.color }}>
                     {p.name}
                   </span>
-                  <PlanMark n={i + 1} color={p.color} className="text-[0.75rem] lg:text-[0.95rem]" />
+                  <PlanMark n={i + 1} color={p.color} className="text-micro lg:text-note" />
                 </span>
-                <span className="text-[0.75rem] leading-snug text-stone lg:text-[0.875rem]">{i === 0 ? p.what : `+ ${p.word}`}</span>
-                <span className="hidden text-[0.9375rem] leading-[1.35] text-ivory lg:block">{p.title}</span>
-                <span className="mt-1 hidden items-center gap-1.5 text-[0.8125rem] text-mute transition-colors duration-300 group-hover:text-ivory lg:flex">
+                <span className="text-micro leading-snug text-stone lg:text-label">{i === 0 ? p.what : `+ ${p.word}`}</span>
+                <span className="hidden text-note leading-[1.35] text-ivory lg:block">{p.title}</span>
+                <span className="mt-1 hidden items-center gap-1.5 text-caption text-mute transition-colors duration-300 group-hover:text-ivory lg:flex">
                   See {p.name}
                   <ArrowDown aria-hidden="true" className="size-[1em] transition-transform duration-500 ease-[var(--ease-expo)] group-hover:translate-y-0.5" />
                 </span>
@@ -364,7 +362,7 @@ export function PlansStage({ size, setSize }: { size: Size; setSize: (s: Size) =
               <span
                 ref={dot}
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-[0.08em] left-[0.04em] size-[0.17em] rounded-full transition-[background-color] duration-700"
+                className="pointer-events-none absolute bottom-[0.14em] left-[0.04em] size-[0.17em] rounded-full transition-[background-color] duration-700"
                 style={{ background: plans[step].color }}
               />
             </div>
@@ -384,7 +382,7 @@ export function PlansStage({ size, setSize }: { size: Size; setSize: (s: Size) =
                 <Part name="feed" z={3}>
                   <PhoneMock
                     screens={[{ src: "plans-feed", url: "instagram.com", bar: "#ffffff", tone: "light", app: true, content: <Feed active={seen && step >= 1} /> }]}
-                    className="drop-shadow-[0_30px_40px_var(--device-shadow)]"
+                    className="rounded-[17.5%/8.44%] shadow-[0_30px_50px_-12px_var(--shadow-soft)]"
                   />
                 </Part>
                 <Part name="strip" z={4} veil={false}>
@@ -393,18 +391,18 @@ export function PlansStage({ size, setSize }: { size: Size; setSize: (s: Size) =
                 <Part name="reel" z={5}>
                   <PhoneMock
                     screens={[{ src: "plans-reel", url: "instagram.com", bar: "#000000", tone: "dark", app: true, content: <ReelScreen active={seen && step === 2} bus={bus} /> }]}
-                    className="drop-shadow-[0_30px_40px_var(--device-shadow)]"
+                    className="rounded-[17.5%/8.44%] shadow-[0_30px_50px_-12px_var(--shadow-soft)]"
                   />
                 </Part>
               </div>
-              <p data-caption="" className="pointer-events-none invisible absolute right-0 top-0 z-10 hidden text-[0.8125rem] text-mute lg:block">
+              <p data-caption="" className="pointer-events-none invisible absolute right-0 top-0 z-10 hidden text-caption text-mute lg:block">
                 Example: {example.name}, {example.what}
               </p>
             </div>
 
             {/* words */}
             <div data-panel="" className="invisible relative flex flex-col justify-center lg:order-1">
-              <div role="radiogroup" aria-label="Your business" className="flex w-max rounded-full border border-ivory/20 p-1 text-[0.8125rem] lg:text-[0.875rem]">
+              <div role="radiogroup" aria-label="Your business" className="flex w-max rounded-full border border-ivory/20 p-1 text-caption lg:text-label">
                 {(Object.keys(sizes) as Size[]).map((s) => (
                   <button
                     key={s}
@@ -440,13 +438,13 @@ export function PlansStage({ size, setSize }: { size: Size; setSize: (s: Size) =
                       <p key="t" className="mt-3 text-[clamp(1.2rem,0.95rem+0.85vw,1.65rem)] font-[520] leading-[1.15] tracking-[-0.02em] [text-wrap:balance] lg:mt-4">
                         {p.title}
                       </p>,
-                      <p key="b" className="mt-2 text-[0.875rem] text-mute lg:mt-3">
+                      <p key="b" className="mt-2 text-label text-mute lg:mt-3">
                         {p.what} · {p.billing}
                       </p>,
-                      <p key="f" className="mt-3 max-w-[44ch] text-[0.975rem] leading-[1.5] text-stone lg:mt-5 lg:text-[1.0625rem]">
+                      <p key="f" className="mt-3 max-w-[44ch] text-note leading-[1.5] text-stone lg:mt-5 lg:text-[1.0625rem]">
                         {p.fit[size]}
                       </p>,
-                      <ul key="a" className="mt-6 hidden space-y-2.5 text-[0.9375rem] text-stone lg:[@media(min-height:700px)]:block">
+                      <ul key="a" className="mt-6 hidden space-y-2.5 text-note text-stone lg:[@media(min-height:700px)]:block">
                         {p.adds.map((a, j) => (
                           <li key={a} className={`flex items-start gap-3 ${j === 0 && i > 0 ? "text-mute" : ""}`}>
                             <Tick color={p.color} />

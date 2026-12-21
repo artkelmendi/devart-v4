@@ -51,11 +51,8 @@ export function StackCards({
         return changed;
       };
       sync();
-      let timer = 0;
       const ro = new ResizeObserver(() => {
-        if (!sync()) return;
-        window.clearTimeout(timer);
-        timer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+        if (sync()) ScrollTrigger.refresh(true); // once scrolling has stopped (see lib/gsap.ts)
       });
       cards.forEach((c) => ro.observe(c));
 
@@ -95,13 +92,10 @@ export function StackCards({
           tl.to(inner, { scale: 1 - depth * 0.045, rotateX: 4 }, 0);
           tl.fromTo(shade, { opacity: 0 }, { opacity: Math.min(0.55, depth * 0.2) }, 0);
         });
-        ScrollTrigger.refresh();
+        ScrollTrigger.refresh(true);
       }
 
-      return () => {
-        ro.disconnect();
-        window.clearTimeout(timer);
-      };
+      return () => ro.disconnect();
     },
     { scope: root },
   );
@@ -112,7 +106,7 @@ export function StackCards({
         <div
           key={i}
           data-stack-card=""
-          className="sticky mb-6 last:mb-0 lg:mb-[6vh]"
+          className="sticky mb-6 last:mb-0 lg:mb-[6svh]"
           style={{ top: `min(calc(${top} + ${i * offset}px), calc(100svh - var(--card-h, 0px) - ${GAP}))` }}
         >
           <div

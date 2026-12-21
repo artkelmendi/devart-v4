@@ -84,7 +84,7 @@ export function ShopSite({ active }: { active: boolean }) {
 
   const c = (n: number) => `${n}cqw`;
   return (
-    <div ref={root} className="absolute inset-0 overflow-hidden bg-white" style={{ color: SHOP.ink, fontFamily: SHOP.sans }}>
+    <div ref={root} className="[--focus:var(--color-accent-deep)] [&_button]:outline-offset-[-2px] absolute inset-0 overflow-hidden bg-white" style={{ color: SHOP.ink, fontFamily: SHOP.sans }}>
       <div data-page="">
         {/* promo */}
         <div className="flex items-center justify-center text-white" style={{ height: c(2.3), background: SHOP.ink, fontSize: c(0.8), gap: c(3) }}>
@@ -185,7 +185,7 @@ export function ShopSite({ active }: { active: boolean }) {
       </div>
 
       {/* added to bag */}
-      <div data-toast="" className="invisible absolute flex items-center bg-white" style={{ right: c(2.2), top: c(9.2), width: c(21), padding: c(0.9), gap: c(0.9), borderRadius: c(0.45), boxShadow: "0 0.6cqw 2.4cqw rgba(20,20,20,0.16)", fontSize: c(0.85) }}>
+      <div data-toast="" className="invisible absolute flex items-center bg-white" style={{ right: c(2.2), top: c(9.2), width: c(21), padding: c(0.9), gap: c(0.9), borderRadius: c(0.45), boxShadow: "0 0.6cqw 2.4cqw rgba(59,36,18,0.18)", fontSize: c(0.85) }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={shot(`pack-${toast.id}`)} alt="" className="shrink-0 object-cover" style={{ width: c(3.2), height: c(4.2), borderRadius: c(0.25) }} />
         <span className="min-w-0">
@@ -197,7 +197,7 @@ export function ShopSite({ active }: { active: boolean }) {
       </div>
 
       {/* the visitor's pointer, for the tour */}
-      <svg data-pointer="" viewBox="0 0 14 21" className="pointer-events-none invisible absolute left-0 top-0 origin-top-left" style={{ width: c(1.5), filter: "drop-shadow(0 0.15cqw 0.3cqw rgba(0,0,0,0.3))" }} aria-hidden="true">
+      <svg data-pointer="" viewBox="0 0 14 21" className="pointer-events-none invisible absolute left-0 top-0 origin-top-left" style={{ width: c(1.5), filter: "drop-shadow(0 0.15cqw 0.3cqw rgba(59,36,18,0.35))" }} aria-hidden="true">
         <path d="M1 1v15.5l4-3.6 2.8 6.6 2.6-1.1-2.8-6.4H13z" fill="#fff" stroke="#111" strokeWidth="1.1" strokeLinejoin="round" />
       </svg>
     </div>
@@ -229,7 +229,7 @@ function Card({ p, i, liked, onLike, onAdd }: { p: Product; i: number; liked: bo
         <button
           type="button"
           onClick={onAdd}
-          className="absolute translate-y-[120%] rounded-full text-white opacity-0 transition-[opacity,translate] duration-500 ease-[var(--ease-expo)] group-hover:translate-y-0 group-hover:opacity-100 group-data-[hover=true]:translate-y-0 group-data-[hover=true]:opacity-100"
+          className="absolute translate-y-[120%] rounded-full text-white opacity-0 transition-[opacity,translate] duration-500 ease-[var(--ease-expo)] group-hover:translate-y-0 group-hover:opacity-100 group-data-[hover=true]:translate-y-0 group-data-[hover=true]:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
           style={{ left: c(0.6), right: c(0.6), bottom: c(0.6), height: c(2.3), background: SHOP.ink, fontSize: c(0.8) }}
         >
           Add to bag

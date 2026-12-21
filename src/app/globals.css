@@ -2,21 +2,41 @@
 
 /* ------------------------------------------------------------------
    devart. design tokens — change colours/type here, everything follows.
+   One hue per family (OKLCH): every neutral sits at 78, every blue at 261. A new shade changes
+   lightness and chroma only, never the hue.
    ------------------------------------------------------------------ */
+/* code: a slashed zero can't be mistaken for an O. Google's JetBrains Mono ships without one, so
+   this is its 0 redrawn (tools/zero.py); first in --font-mono, it answers for that one character. */
+@font-face {
+  font-family: "devart zero";
+  src: url("data:font/woff2;base64,d09GMgABAAAAAAKQAA4AAAAABOwAAAI5AAI2BAAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcKgZgP1NUQVRMADQRCAp0gQkBNgIkAwYLBgAEIAWDKgcgGwQECC4G7JbjkCINmQwv1xjDsNGGmM3y5+Lh+/1+v/a5B1GNDEmTWSgvYd6pUIkZD5EIVacTv/ifa/l2cwT21E3kAZUYskDZSf6WlGuVrhM1ogSy67biSJKAQw5IIu/1Z7bbVlSAKWQDjbyJh9D9b/lvXzb/N9MmWeFUDOxTY/HY1gsoLrRA47EsHJsswQTP9cxb9jlZI5qce80ozSpQrVedsby6e4qcDP8BCFQb12BqxSqXexShJo+DnErxL026tUuwlf94bBuOeUhUAQgA2NyAJ1kG7c8Pij/RAQFpPN8wKC2ESgmtTIwyr04cMsDZeQqMqpB1MiHK4hfihVQChZCiERAgoUArJtAqZRBkWWCygFNXgBzs/CpIIKPAKJgCkAFF88h7t5nabqpmkJLXgEeNKMcF2tEPXmd+5XBs4nFpfnn8QYytrQNkc3l+iYCZWr2dXF6ZmJ/YjEmLz77X0XE8DUAgTfWJN3n6UJ39cqz4gff/fuB795zN2irpA+USCO4dppJt582KQA4Bun6HgWQUA8GrKh1jIlfhjhMZ2v2SSb1Xot6UP0pQG+1wGT4MN+AT0xoVYs4KKfZJcdkchBs2WCDkUwKL32CbQJYpT1wRjdsjRSTukCJ5hBeEW5IgDknRuAYHITFtWl+fzUUciWc9L6RQvyyfCfVlTa+EN08UnC+iD3yc2BKBkN1gP+2F4ooRrUdzBXokxdZ3YN2uC+It37pHeOVKhLaQJwHXi2NS6EmEAf8z/FEAAAA=") format("woff2");
+  font-weight: 100 900;
+  unicode-range: U+30;
+}
+
 @theme {
-  --color-ink: #0d0c0c;        /* page ground */
-  --color-ink-2: #171717;      /* brand ink, raised surfaces */
-  --color-ink-3: #232121;      /* hairlines on dark, wells */
+  --color-ink: #0d0c0a;        /* page ground */
+  --color-ink-2: #181715;      /* brand ink, raised surfaces */
+  --color-ink-3: #23211f;      /* hairlines on dark, wells */
   --color-ivory: #f5f1ea;      /* primary type */
   --color-stone: #d9d2c9;      /* secondary type on dark */
-  --color-mute: #a39b92;       /* quiet type on dark (AA on ink) */
+  --color-mute: #a29b92;       /* quiet type on dark (AA on ink) */
   --color-accent: #8fb8ff;     /* signal / accent (ice). Change it here: CSS, canvas and shaders all follow */
   --color-accent-deep: #2451a2; /* accent text on light fields */
-  --color-pine: #34483f;       /* deep secondary field */
-  --color-pine-deep: #1c2823;
+
+  /* small type: never thin. The smaller the size, the heavier the weight it brings with it
+     (a font-* class still wins). Outside the device screens nothing is set smaller than text-micro. */
+  --text-note: 0.9375rem;
+  --text-note--font-weight: 440;
+  --text-label: 0.875rem;
+  --text-label--font-weight: 460;
+  --text-caption: 0.8125rem;
+  --text-caption--font-weight: 480;
+  --text-micro: 0.75rem;
+  --text-micro--font-weight: 500;
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+  --font-mono: "devart zero", var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
 
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
@@ -46,39 +66,44 @@
   --plan-2: #c2a6ff;
   --plan-3: #7fdfb6;
   /* the contact field: ground, field, signal */
-  --field-a: #0d0c0c;
-  --field-b: #1c2823;
+  --field-a: #0d0c0a;
+  --field-b: #1b2536;
   --field-c: #8fb8ff;
-  /* the devices' shadow on the plans stage */
-  --device-shadow: rgba(0, 0, 0, 0.55);
+  /* shadows take the hue of what they fall on, never plain black: on the page's ground (deep
+     under a lifted screen, softer under a device) and on the ivory service card */
+  --shadow-deep: rgb(5 4 2 / 0.92);
+  --shadow-soft: rgb(5 4 2 / 0.58);
+  --shadow-card: #3b2c12;
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-ink: #f2eee6;        /* paper ground, warm like the ink it replaces */
-  --color-ink-2: #e9e4da;      /* raised surfaces, one step into the paper */
-  --color-ink-3: #ddd6ca;      /* hairlines and wells */
+  --color-ink: #f3eee6;        /* paper ground, warm like the ink it replaces */
+  --color-ink-2: #eae4da;      /* raised surfaces, one step into the paper */
+  --color-ink-3: #ded6ca;      /* hairlines and wells */
   --color-ivory: #171513;      /* primary type */
   --color-stone: #45403a;      /* secondary type */
-  --color-mute: #6b635b;       /* quiet type, 5:1 on paper */
-  --color-accent: #2a5fd0;     /* the signal in daylight: ice would vanish on paper (5:1) */
-  --plan-1: #2a5fd0;
+  --color-mute: #6a645b;       /* quiet type, 5:1 on paper */
+  --color-accent: #2461ce;     /* the signal in daylight: ice would vanish on paper (5:1) */
+  --plan-1: #2461ce;
   --plan-2: #7447d1;
   --plan-3: #0f7452;
-  --field-a: #f2eee6;
-  --field-b: #e2e4dc;
-  --field-c: #6f93e0;
-  --device-shadow: rgba(40, 32, 20, 0.22);
+  --field-a: #f3eee6;
+  --field-b: #dce3f1;
+  --field-c: #6994df;
+  --shadow-deep: rgb(74 56 24 / 0.42);
+  --shadow-soft: rgb(74 56 24 / 0.26);
+  --shadow-card: #040301; /* the ivory card is near black here */
 }
 /* Fields that keep their colours in daylight (the ice and cobalt service cards): the dark
    values again, so everything inside reads exactly as designed. */
 :root[data-theme="light"] [data-tone="dark"] {
   color-scheme: dark;
-  --color-ink: #0d0c0c;
-  --color-ink-2: #171717;
-  --color-ink-3: #232121;
+  --color-ink: #0d0c0a;
+  --color-ink-2: #181715;
+  --color-ink-3: #23211f;
   --color-ivory: #f5f1ea;
   --color-stone: #d9d2c9;
-  --color-mute: #a39b92;
+  --color-mute: #a29b92;
   --color-accent: #8fb8ff;
 }
 
@@ -124,12 +149,17 @@ body {
   caret-color: var(--color-accent);
   overflow-x: clip;
   overscroll-behavior: none;
+  /* quote marks sit outside the text's edge, so the words line up (Safari; elsewhere give the
+     opening mark a negative indent of its own width) */
+  hanging-punctuation: first last;
 }
 
 ::selection {
   background: var(--color-accent);
   color: var(--color-ink);
 }
+/* on the ice card the accent would vanish into the card */
+.bg-accent ::selection { background: var(--color-ink); color: var(--color-ivory); }
 
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: var(--color-ink); }
@@ -140,10 +170,18 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--color-accent); }
 
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 4px;
-  border-radius: 6px;
+@layer base {
+  /* the focus ring: always there, never removed, and it follows the control's own corners. Where
+     ice wouldn't show (an ivory panel), set --focus on the panel. */
+  /* the colour is set before focus arrives, or transition-colors would fade the ring in from the
+     text colour and hide it for its first moment */
+  *, ::before, ::after { outline-color: var(--focus, var(--color-accent)); }
+  :focus-visible {
+    outline: 2px solid var(--focus, var(--color-accent));
+    outline-offset: 4px;
+  }
+  /* a control's label is one line; the few that are whole cards say whitespace-normal */
+  button { white-space: nowrap; }
 }
 
 a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
@@ -157,8 +195,10 @@ html.scroll-locked, html.scroll-locked #scroller { overflow: hidden; }
 /* Phones: the page itself never scrolls; #scroller (layout.tsx) does. Mobile browsers only slide
    their toolbars in and out when the page scrolls, and that resize was making everything sized
    to the screen jump. The box stops 1px short of the bottom: Chrome and Brave hand a scroller
-   that covers the exact screen back the page's behaviour, toolbar hiding included. */
-@media (hover: none) and (pointer: coarse) {
+   that covers the exact screen back the page's behaviour, toolbar hiding included.
+   Asked by pointer alone: some Android phones claim they can hover, and with "hover: none" in
+   the question they fell through to page scrolling and jumped. Same query in SmoothScroll.tsx. */
+@media (pointer: coarse) {
   html, body { height: 100%; overflow: hidden; }
   #scroller {
     position: fixed;
@@ -207,6 +247,7 @@ html.scroll-locked, html.scroll-locked #scroller { overflow: hidden; }
 .type-mono {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
+  font-weight: 500;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
@@ -220,7 +261,7 @@ html.scroll-locked, html.scroll-locked #scroller { overflow: hidden; }
 /* -------------------- reusable motion primitives -------------------- */
 
 /* Text roll on hover: <RollText/> renders .roll > .roll-char spans */
-.roll { display: inline-flex; overflow: hidden; line-height: 1.25; vertical-align: top; }
+.roll { display: inline-flex; overflow: hidden; line-height: 1.25; vertical-align: baseline; }
 .roll-char {
   display: inline-block;
   white-space: pre;
@@ -246,12 +287,11 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [rol
 @keyframes sketch-marquee { to { transform: translateX(-50%); } }
 @keyframes sketch-pop { 0% { transform: scale(1); } 35% { transform: scale(1.12); } 100% { transform: scale(1); } }
 .preloader-failsafe { animation: preloader-failsafe 0.6s 5s forwards; }
-/* plans page: a new post lands on the feed; the scroll cue runs down its line */
+/* plans page: a new post lands on the feed */
 @keyframes plans-post-in { from { opacity: 0; transform: scale(0.55); } }
 /* the phone work row's "swipe" arrows: a small nudge each way (WorkDeck) */
 @keyframes swipe-l { 0%, 55%, 100% { translate: 0; } 25% { translate: -4px; } }
 @keyframes swipe-r { 0%, 55%, 100% { translate: 0; } 25% { translate: 4px; } }
-@keyframes plans-cue { from { transform: translateY(-100%); } to { transform: translateY(200%); } }
 
 @media (prefers-reduced-motion: reduce) {
   .roll-char { transition: none; }

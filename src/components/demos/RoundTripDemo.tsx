@@ -235,16 +235,16 @@ export function RoundTripDemo() {
       className="@container flex h-full min-h-[18rem] flex-col justify-center"
     >
       {/* the product */}
-      <div className="rounded-[14px] bg-ivory text-ink">
-        <div className="flex items-center justify-between gap-3 border-b border-ink/10 py-3 pl-4 pr-3">
+      <div className="rounded-[14px] bg-ivory text-ink [--focus:var(--color-accent-deep)]">
+        <div className="flex items-center justify-between gap-3 pb-1.5 pl-4 pr-3 pt-3">
           <p className="flex items-baseline gap-2">
-            <span className="text-[0.95rem] font-semibold tracking-[-0.01em]">Orders</span>
-            <span className="text-[0.75rem] text-ink/50">latest {ROWS}</span>
+            <span className="text-note font-semibold tracking-[-0.01em]">Orders</span>
+            <span className="text-micro text-ink/70">latest {ROWS}</span>
           </p>
           <button
             type="button"
             onClick={() => create()}
-            className="inline-flex h-7 items-center gap-1.5 rounded-full border border-ink/20 px-3 text-[0.75rem] font-medium transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-ivory"
+            className="inline-flex h-7 items-center gap-1.5 rounded-full border border-ink/20 px-3 text-micro font-medium transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-ivory"
           >
             <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
               <path d="M6 1v10M1 6h10" />
@@ -252,7 +252,7 @@ export function RoundTripDemo() {
             New order
           </button>
         </div>
-        <ul>
+        <ul className="pb-1.5">
           {ui.map((o) => {
             const done = o.status === "delivered";
             const next = done ? null : FLOW[FLOW.indexOf(o.status) + 1];
@@ -260,22 +260,22 @@ export function RoundTripDemo() {
               <li
                 key={o.id}
                 data-row="ui"
-                className="grid grid-cols-[1fr_auto] items-center gap-3 border-b border-ink/[0.07] py-2 pl-4 pr-3 last:border-b-0 @xs:grid-cols-[auto_1fr_auto] @sm:grid-cols-[auto_1fr_auto_auto]"
+                className="grid grid-cols-[1fr_auto] items-center gap-3 py-2 pl-4 pr-3 @xs:grid-cols-[auto_1fr_auto] @sm:grid-cols-[auto_1fr_auto_auto]"
               >
-                <span aria-hidden="true" className="hidden size-8 place-items-center rounded-full bg-ink/[0.06] text-[0.68rem] font-semibold text-ink/70 @xs:grid">
+                <span aria-hidden="true" className="hidden size-8 place-items-center rounded-full bg-ink/[0.06] text-micro font-semibold text-ink/70 @xs:grid">
                   {initials(o.name)}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-[0.875rem] font-medium leading-tight">{o.name}</span>
-                  <span className="mt-0.5 block truncate text-[0.75rem] leading-tight text-ink/55">{o.item}</span>
+                  <span className="block truncate text-label font-medium leading-tight">{o.name}</span>
+                  <span className="mt-0.5 block truncate text-micro leading-tight text-ink/70">{o.item}</span>
                 </span>
-                <span className="hidden text-[0.85rem] tabular-nums text-ink/75 @sm:block">{euro(o.total)}</span>
+                <span className="hidden text-label tabular-nums text-ink/75 @sm:block">{euro(o.total)}</span>
                 <button
                   type="button"
                   disabled={done}
                   onClick={() => advance(o.id)}
                   aria-label={done ? `Order ${o.id}: delivered` : `Order ${o.id}: ${o.status}. Mark as ${next}`}
-                  className={`inline-flex h-7 w-[6.5rem] items-center justify-center gap-1.5 rounded-full border text-[0.75rem] font-medium capitalize transition-[background-color,color,border-color,box-shadow] duration-300 enabled:hover:shadow-[0_0_0_3px_rgba(13,12,12,0.1)] ${PILL[o.status]}`}
+                  className={`inline-flex h-7 w-[6.5rem] items-center justify-center gap-1.5 rounded-full border text-micro font-medium capitalize transition-[background-color,color,border-color,box-shadow] duration-300 enabled:hover:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-ink)_12%,transparent)] ${PILL[o.status]}`}
                 >
                   {done ? (
                     <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -296,7 +296,7 @@ export function RoundTripDemo() {
       <div aria-hidden="true" className="relative flex min-h-[4.25rem] items-center pl-10">
         <span ref={wireLine} className="absolute inset-y-0 left-[1.25rem] w-px bg-ivory/30" />
         <span ref={packet} className="absolute left-[1.25rem] top-0 -ml-[3.5px] -mt-[3.5px] size-[7px] rounded-full opacity-0" />
-        <p className="min-w-0 font-mono text-[0.75rem] leading-[1.6]">
+        <p className="min-w-0 font-mono text-micro leading-[1.6]">
           <span className="block truncate">
             <span className="text-ivory">{wire.req}</span> <span className="text-ivory/70">{wire.body}</span>
           </span>
@@ -311,18 +311,18 @@ export function RoundTripDemo() {
       </div>
 
       {/* the database */}
-      <div aria-hidden="true" className="rounded-[14px] bg-ink font-mono text-[0.72rem] text-ivory/80">
-        <div className="flex items-center justify-between border-b border-ivory/10 px-4 py-2.5">
+      <div aria-hidden="true" className="rounded-[14px] bg-ink font-mono text-micro text-ivory/80">
+        <div className="flex items-center justify-between px-4 py-2.5">
           <span>
-            <span className="text-ivory">orders</span> <span className="text-ivory/40">· postgres</span>
+            <span className="text-ivory">orders</span> <span className="text-ivory/60">· postgres</span>
           </span>
-          <span className="text-ivory/40">{ROWS} rows</span>
+          <span className="text-ivory/60">{ROWS} rows</span>
         </div>
-        <p className="truncate border-b border-ivory/10 px-4 py-2 text-ivory/60">
+        <p className="truncate bg-ivory/[0.06] px-4 py-2 text-ivory/75">
           <Sql text={sql} />
         </p>
         <div className="px-4 pb-2 pt-1.5">
-          <div className="grid grid-cols-[3rem_1fr_6rem] gap-x-3 py-1 text-ivory/40 @md:grid-cols-[3.25rem_1fr_4.75rem_6rem_4.75rem]">
+          <div className="grid grid-cols-[3rem_1fr_6rem] gap-x-3 py-1 text-ivory/60 @md:grid-cols-[3.25rem_1fr_4.75rem_6rem_4.75rem]">
             <span>id</span>
             <span>customer</span>
             <span className="hidden text-right @md:block">total</span>
@@ -333,15 +333,15 @@ export function RoundTripDemo() {
             <div
               key={o.id}
               data-row="db"
-              className="grid grid-cols-[3rem_1fr_6rem] gap-x-3 border-t border-ivory/[0.07] py-[0.4rem] tabular-nums @md:grid-cols-[3.25rem_1fr_4.75rem_6rem_4.75rem]"
+              className="grid grid-cols-[3rem_1fr_6rem] gap-x-3 py-[0.4rem] tabular-nums @md:grid-cols-[3.25rem_1fr_4.75rem_6rem_4.75rem]"
             >
-              <span className="text-ivory/50">{o.id}</span>
+              <span className="text-ivory/65">{o.id}</span>
               <span className="truncate">{o.name}</span>
               <span className="hidden text-right @md:block">{o.total.toFixed(2)}</span>
               <span data-cell={o.id} className="-mx-1 rounded px-1">
                 {o.status}
               </span>
-              <span className="hidden text-ivory/50 @md:block">{o.at || "--:--:--"}</span>
+              <span className="hidden text-ivory/65 @md:block">{o.at || "--:--:--"}</span>
             </div>
           ))}
         </div>

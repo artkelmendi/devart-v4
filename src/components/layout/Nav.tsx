@@ -103,27 +103,27 @@ export function Nav({
       <header
         ref={bar}
         data-solid="false"
-        className="group/nav fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-500 data-[solid=true]:border-b data-[solid=true]:border-ivory/[0.07] data-[solid=true]:bg-ink/[0.92]"
+        className="group/nav fixed inset-x-0 top-0 z-50 transition-[background-color] duration-500 data-[solid=true]:bg-ink/[0.92]"
       >
         <div className="shell flex h-[var(--nav-h)] items-center justify-between gap-6">
-          <a href={navHref(home)} onClick={go(home)} aria-label={home === "#top" ? "devart. — back to top" : "devart. — home"} className="block py-2">
+          <a href={navHref(home)} onClick={go(home)} aria-label={home === "#top" ? "devart. — back to top" : "devart. — home"} className="block shrink-0 py-2">
             <Wordmark title="" className="h-[1.35rem] w-auto text-ivory" />
           </a>
-          <nav aria-label="Primary" className="hidden items-center gap-9 md:flex">
+          <nav aria-label="Primary" className="hidden items-center gap-5 whitespace-nowrap md:flex lg:gap-9">
             {links.map((n) => (
-              <a key={n.href} href={navHref(n.href)} onClick={go(n.href)} className="roll-host text-[0.95rem] text-stone transition-colors hover:text-ivory">
+              <a key={n.href} href={navHref(n.href)} onClick={go(n.href)} className="roll-host text-note text-stone transition-colors hover:text-ivory">
                 <RollText text={n.label} />
               </a>
             ))}
           </nav>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             <ThemeSwitch />
             <div className="hidden md:block">
               <PillLink href={cta.href} label={cta.label} size="sm" />
             </div>
             <button
               type="button"
-              className="roll-host relative z-[60] -mr-2 h-11 px-2 text-[0.95rem] font-medium md:hidden"
+              className="roll-host relative z-[60] -mr-2 h-11 px-2 text-note font-medium md:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen((o) => !o)}
@@ -137,14 +137,14 @@ export function Nav({
       <div
         ref={panel}
         id="mobile-menu"
-        className="fixed inset-0 z-[55] hidden flex-col justify-between bg-ink-2 px-[var(--gutter)] pb-10 pt-[calc(var(--nav-h)+2rem)] md:hidden"
+        className="fixed inset-x-0 top-0 z-[55] hidden h-lvh flex-col justify-between bg-ink-2 px-[var(--gutter)] pb-[calc(100lvh-100svh+2.5rem)] pt-[calc(var(--nav-h)+2rem)] md:hidden"
         aria-hidden={!open}
       >
         <nav aria-label="Mobile">
           <ul className="space-y-1">
             {links.map((n) => (
               <li key={n.href} className="overflow-hidden">
-                <a href={navHref(n.href)} onClick={go(n.href)} data-menu-item="" className="type-h2 block py-1">
+                <a href={navHref(n.href)} onClick={go(n.href)} data-menu-item="" className="type-h2 block py-1 focus-visible:outline-offset-[-2px]">
                   {n.label}
                 </a>
               </li>
