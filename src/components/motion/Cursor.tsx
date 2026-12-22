@@ -189,7 +189,7 @@ export function Cursor() {
     };
   }, []);
 
-  const bracket = "pointer-events-none fixed left-0 top-0 z-[90] size-1.5 border-[#f5f1ea] mix-blend-difference";
+  const bracket = "pointer-events-none fixed left-0 top-0 z-[90] opacity-0 size-1.5 border-[#f5f1ea] mix-blend-difference";
   return (
     // no z-index or position here: each piece must blend against the page, not this wrapper
     <div aria-hidden="true" className="hidden [@media(hover:hover)_and_(pointer:fine)]:block">
@@ -204,10 +204,10 @@ export function Cursor() {
           />
         ),
       )}
-      <div ref={dot} className="pointer-events-none fixed left-0 top-0 z-[90] size-[5px] rounded-full bg-[#f5f1ea] mix-blend-difference" />
+      <div ref={dot} className="pointer-events-none fixed left-0 top-0 z-[90] opacity-0 size-[5px] rounded-full bg-[#f5f1ea] mix-blend-difference" />
       <div
         ref={tag}
-        className="pointer-events-none fixed left-0 top-0 z-[91] whitespace-nowrap rounded-[3px] bg-accent px-2.5 py-1 font-mono text-micro font-medium uppercase tracking-[0.08em] text-ink"
+        className="pointer-events-none fixed left-0 top-0 z-[91] opacity-0 whitespace-nowrap rounded-[3px] bg-accent px-2.5 py-1 font-mono text-micro font-medium uppercase tracking-[0.08em] text-ink"
       />
     </div>
   );

@@ -74,12 +74,18 @@ export function SmoothScroll() {
     const offHash =
       hash.length > 1
         ? intro.on("done", () => {
-            goTo = window.setTimeout(() => {
+            const go = () => {
               try {
                 if (document.querySelector(hash)) scrollToTarget(hash);
               } catch {
                 /* not a valid selector: stay at the top */
               }
+            };
+            goTo = window.setTimeout(() => {
+              const from = scrollTop();
+              go();
+              // ScrollTrigger measuring the page at that very moment cancels it: then go again
+              goTo = window.setTimeout(() => Math.abs(scrollTop() - from) < 2 && go(), 500);
             }, 350);
           })
         : () => {};

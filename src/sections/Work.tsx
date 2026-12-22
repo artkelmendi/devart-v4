@@ -23,7 +23,7 @@ import { WorkYours } from "./WorkYours";
  * leaves the view another one in view takes over. Hovering a screen plays that one instead
  * (user, 2026-12-12: "make one of these scroll randomly while scrolling").
  * Each screen stands up as it comes in from below, like a lid being opened (scrubbed).
- * The tenth screen is empty: it is the visitor's, and leads to the site builder (WorkYours).
+ * The tenth screen is empty: it is the visitor's, and leads to the plans (WorkYours).
  * Below each screen: the name in wide type, the client and tags, and a line on what was built.
  * Two staggered columns on desktop, two even columns on tablets. Hovering a site brings it
  * forward and steps the rest back. Phones get their own swipeable row of iPhones (WorkDeck).

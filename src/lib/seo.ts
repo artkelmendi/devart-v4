@@ -33,7 +33,7 @@ export const PAGES = {
     description:
       "Solo, Duo and Trio: a website kept running all year, Instagram posts designed every month and short videos edited. No price list, just a clear quote for your business.",
     image: "/og/plans.png",
-    imageAlt: "devart. plans: Website + Social + Video, with the Solo, Duo and Trio cards",
+    imageAlt: "devart. plans: Website + Social + Video, over three panels of colour: Solo, Duo and Trio",
   },
 } satisfies Record<string, Page>;
 
@@ -183,7 +183,7 @@ export const plansLd = {
         "@type": "Service",
         name: `${p.name}: ${p.what}`,
         serviceType: p.what,
-        description: `${p.title} ${p.fit.small}`,
+        description: `${p.title} ${p.gets.join(", ")}.`,
         provider: { "@id": STUDIO },
         url: abs(PAGES.plans.path),
       })),

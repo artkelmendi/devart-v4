@@ -10,12 +10,13 @@ import "./globals.css";
 
 const archivo = Archivo({
   variable: "--font-archivo",
-  subsets: ["latin", "latin-ext"],
+  // only what the pages are written in is loaded ahead; other letters still come when they're used
+  subsets: ["latin"],
   axes: ["wdth"],
   display: "swap",
 });
 
-// only the site builder's "Warm" sketch sets type in it; not preloaded, so it costs nothing until then
+// only the example shop on /plans/ sets type in it, so it isn't loaded ahead
 const serif = Instrument_Serif({
   variable: "--font-serif",
   subsets: ["latin"],

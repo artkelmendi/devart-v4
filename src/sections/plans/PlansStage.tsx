@@ -1,502 +1,495 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
-import { scrollToTarget, scrollTop } from "@/lib/scroll";
+import { scroll, scrollToTarget, scrollToY, scrollTop } from "@/lib/scroll";
 import { onActive } from "@/lib/active";
 import { LaptopMock } from "@/components/ui/LaptopMock";
 import { PhoneMock } from "@/components/ui/PhoneMock";
 import { PillLink } from "@/components/ui/PillLink";
 import { CareLog } from "@/components/plans/CareLog";
 import { Feed } from "@/components/plans/Feed";
-import { ReelScreen, EditStrip, type ReelBus } from "@/components/plans/Reel";
+import { ReelScreen } from "@/components/plans/Reel";
 import { ShopSite } from "@/components/plans/ShopSite";
-import { PlansTitle, PLANS_HERO_POS } from "@/components/plans/PlansTitle";
-import { PlanMark } from "@/components/plans/PlanMark";
-import { PlansWall } from "@/components/plans/PlansWall";
-import { signal } from "@/lib/signal";
-import { ArrowDown } from "@/components/ui/icons";
-import { plans, sizes, example, planMail, type Size } from "@/content/plans";
+import { Strings } from "@/components/plans/Strings";
+import { PlansHero, STEP, STEPS_BOX } from "@/components/plans/PlansHero";
+import { PLAN_NAME, STRINGS_AT, StepFace } from "@/components/plans/StepFace";
+import { placeSteps, STEPS_SCRIPT } from "@/components/plans/steps";
+import { plans, example, planMail, slug, type Size } from "@/content/plans";
 import { site } from "@/content/site";
 
 /**
- * The plans, built up as you scroll. One sticky screen inside a 460svh section:
- *   0 → 0.85 screens  the hero ("Website + Social + Video.") hands over to the stage (scrubbed)
- *   then three steps  Website → + Social → + Video, one plan at a time; each step adds a device
- *                     and the ones before it recede (scale + ink veil, the site's recede rule)
- * The devices show one example client, a made-up online perfume shop (labelled), done the way a
- * real client would get it: its shop on the laptop with a year of maintenance, its Instagram
- * filling on a phone, a reel of its bestseller and the edit. The size switch (small business /
- * larger company) changes what each plan means at that size.
- * The line at the top is the plan picker: the words light up to the current plan and the ice dot
- * (the wordmark's period) sits after its last word; each word jumps to its plan.
+ * Solo, Duo, Trio: the screen is one, two, then three panels, each in its plan's colour with the
+ * thing it brings standing in it. One pinned screen inside a 460svh section, `t` in screens:
+ *   0      the hero: the title, and the three panels as steps, with one, two and three strings
+ *   → 1.1  Solo's step grows over everything and the shop's website rises into it
+ *   → 2.2  a second panel pushes in with its Instagram: Duo
+ *   → 3.3  a third with its videos: Trio
+ * The plan's name lies across all of its panels, in front of them and behind the devices.
+ * Every position is a plain function of `t` (`render`), so scrolling back, resizing and jumping
+ * all land in the same place. On phones the panels stack and the last two share a row.
+ * The devices show one example client, a made-up online perfume shop (labelled).
  */
-const INTRO = 0.85; // screens of scroll for the hero → stage handover
-const TO_SOCIAL = 1.7; // screens scrolled when the second plan takes over
-const TO_VIDEO = 2.75;
-const JUMP = [1.1, 2.2, 3.3]; // where a word in the picker scrolls to
+const END = 3.6;
+const REST = [1.1, 2.2, 3.3]; // where each plan stands still, and where its button scrolls to
+const GROW = [0.06, 0.88];
+const TO_DUO = [1.3, 1.98];
+const TO_TRIO = [2.42, 3.08];
 
-type Box = { x: number; y: number; w: number; o: number; veil: number };
-type PartId = "laptop" | "care" | "feed" | "reel" | "strip";
+type R = { x: number; y: number; w: number; h: number };
+type D = { x: number; y: number; w: number; r?: number };
 
-export function PlansStage({ size, setSize }: { size: Size; setSize: (s: Size) => void }) {
+const clamp = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
+const span = (t: number, [a, b]: number[]) => clamp((t - a) / (b - a));
+const inOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
+const out = (k: number) => 1 - (1 - k) ** 3;
+const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+const mixR = (a: R, b: R, k: number): R => ({ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), w: mix(a.w, b.w, k), h: mix(a.h, b.h, k) });
+const mixD = (a: D, b: D, k: number): D => ({ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), w: mix(a.w, b.w, k), r: mix(a.r ?? 0, b.r ?? 0, k) });
+
+
+export function PlansStage({ size }: { size: Size }) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const area = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
-  const words = useRef<(HTMLButtonElement | null)[]>([]);
-  const dot = useRef<HTMLSpanElement>(null);
+  const flood = useRef<HTMLDivElement>(null);
+  const trigger = useRef<ScrollTrigger | null>(null);
+  const places = useRef<() => R[]>(() => []); // each plan's own panel, once its plan is on
   const [step, setStep] = useState(0);
   const [entered, setEntered] = useState(false);
   const [seen, setSeen] = useState(false);
-  const [bus] = useState<ReelBus>(() => new Set());
-  const placeRef = useRef<(s: number, instant?: boolean) => void>(() => {});
-  const stepRef = useRef(0);
-  const shown = useRef<Record<PartId, boolean>>({ laptop: true, care: false, feed: false, reel: false, strip: false });
+  const [keys, setKeys] = useState(false); // someone is in the example shop with the keyboard
 
-  /* ---------------- scroll: the handover (scrubbed) and the steps ---------------- */
   useGSAP(
     () => {
       const sec = section.current!;
       const st = stage.current!;
+      const box = area.current!;
       const q = gsap.utils.selector(st);
+      const one = (s: string) => box.querySelector<HTMLElement>(s)!;
       const reduce = prefersReducedMotion();
-      const V = () => st.offsetHeight;
-      const wide = window.matchMedia("(min-width: 1024px)").matches;
+      const panels = q<HTMLElement>("[data-panel]");
+      const faces = q<HTMLElement>("[data-face]");
+      const tags = q<HTMLElement>("[data-tag]");
+      const gets = q<HTMLElement>("[data-gets]");
+      const names = q<HTMLElement>("[data-name]");
+      const letters = names.map((n) => [...n.querySelectorAll<HTMLElement>("[data-letter]")]);
+      const parts = { laptop: one("[data-part=laptop]"), care: one("[data-part=care]"), feed: one("[data-part=feed]"), reel: one("[data-part=reel]") };
+      const dock = one("[data-dock]");
+      const hero0 = q<HTMLElement>("[data-hero]")[0];
+      const shown = q<HTMLElement>("[data-step-name]")[0];
 
+      /* ---------- where everything stands, for this screen ---------- */
+      const measure = () => {
+        // the hero's steps, just where the page already shows them
+        const { W, H, wide, g, cw, face, pad, steps: hero } = placeSteps(st);
+
+        const full: R = { x: 0, y: 0, w: W, h: H };
+        const fs = Math.min(W * (wide ? 0.25 : 0.43), H * (wide ? 0.43 : 0.24));
+        const b = H * 0.37; // phones: the seam between the first panel and the row under it
+        const w1 = (W - g) * 0.6;
+        const t1 = (W - 2 * g) * 0.38;
+        const t2 = (W - 2 * g) * 0.31;
+        const row = { y: b + g / 2, h: H - b - g / 2 };
+        const half = (W - g) / 2;
+        const duo: R[] = wide ? [{ x: 0, y: 0, w: w1, h: H }, { x: w1 + g, y: 0, w: W - g - w1, h: H }] : [{ x: 0, y: 0, w: W, h: b - g / 2 }, { x: 0, w: W, ...row }];
+        const trio: R[] = wide
+          ? [{ x: 0, y: 0, w: t1, h: H }, { x: t1 + g, y: 0, w: t2, h: H }, { x: t1 + t2 + 2 * g, y: 0, w: t2, h: H }]
+          : [{ x: 0, y: 0, w: W, h: b - g / 2 }, { x: 0, w: half, ...row }, { x: half + g, w: half, ...row }];
+
+        // names: centred across the plan's panels; on phones Duo and Trio lie over the seam
+        const cap = fs * 0.35;
+        const ny = wide ? [H * 0.29, H * 0.29, H * 0.29] : [H * 0.235, b, b];
+        const under = ny.map((y) => y + cap);
+
+        // devices
+        const AL = parts.laptop.offsetHeight / Math.max(1, parts.laptop.offsetWidth) || 0.64;
+        const AP = 2.074;
+        const floor = H - dock.offsetHeight - (wide ? 14 : 10); // the dock's top edge
+        const below = H + 40;
+        const lap = (p: R, top: number, share: number, bottom: number): D => {
+          const w = Math.min(p.w * share, (bottom - top) / AL);
+          return { x: p.x + (p.w - w) / 2, y: top, w };
+        };
+        const laptop: D[] = wide
+          ? [lap(full, under[0] - cap * 0.34, 0.52, floor + 12), lap(duo[0], under[1] - cap * 0.3, 0.76, floor + 12), lap(trio[0], under[2] - cap * 0.26, 0.84, floor + 12)]
+          : [lap(full, under[0] - 14, 0.92, floor - 90), lap(duo[0], 58, 0.7, under[1] - 2 * cap + 8), lap(trio[0], 58, 0.7, under[2] - 2 * cap + 8)];
+        const lapEnd = laptop[0].y + laptop[0].w * AL;
+        const side = laptop[0].x + laptop[0].w;
+        const care: D = wide
+          ? { x: side + 24, y: mix(laptop[0].y, lapEnd, 0.36), w: Math.min(290, W - side - 48) }
+          : { x: W - 14 - Math.min(230, W * 0.6), y: Math.min(lapEnd - 14, floor - parts.care.offsetHeight - 10), w: Math.min(230, W * 0.6) };
+        const pw = (p: R, share: number, tall: number) => Math.min(p.w * share, (H * tall) / AP);
+        const mid = (p: R, w: number) => p.x + (p.w - w) / 2;
+        const f1 = wide ? pw(duo[1], 0.56, 0.72) : pw(duo[1], 0.46, 0.52);
+        const f2 = wide ? pw(trio[1], 0.62, 0.6) : pw(trio[1], 0.66, 0.4);
+        const r2 = wide ? pw(trio[2], 0.66, 0.66) : pw(trio[2], 0.7, 0.43);
+        const feed: D[] = [
+          wide ? { x: mid(duo[1], f1), y: H * 0.35, w: f1 } : { x: W - f1 - 18, y: under[1] - 30, w: f1 },
+          wide ? { x: mid(trio[1], f2), y: H * 0.45, w: f2 } : { x: mid(trio[1], f2), y: under[2] + 42, w: f2 },
+        ];
+        const reel: D = wide ? { x: mid(trio[2], r2), y: H * 0.36, w: r2 } : { x: mid(trio[2], r2), y: under[2] + 42, w: r2 };
+
+        box.style.setProperty("--fs", `${fs}px`);
+        // phones: the lower panels' words start under the name that lies over the seam
+        box.style.setProperty("--tag-top", `${wide ? pad : under[1] - row.y + 12}px`);
+        // each device is laid out once, at its largest, then only moved and scaled
+        const base = { laptop: Math.max(...laptop.map((d) => d.w)), care: care.w, feed: Math.max(f1, f2), reel: r2 };
+        (Object.keys(base) as (keyof typeof base)[]).forEach((k) => (parts[k].style.width = `${base[k]}px`));
+        const nameBox = names.map((n) => ({ w: n.offsetWidth, h: n.offsetHeight }));
+        return { W, H, g, wide, cw, hero, full, duo, trio, ny, laptop, care, feed, reel, base, below, pad, nameBox, faceScale: face / fs };
+      };
+
+      /* ---------- draw one moment ---------- */
+      const seenAs = new WeakMap<HTMLElement, boolean>();
+      const show = (el: HTMLElement, on: boolean) => {
+        if (seenAs.get(el) === on) return;
+        seenAs.set(el, on);
+        el.style.visibility = on ? "visible" : "hidden";
+      };
+      const setPanel = (i: number, r: R) => {
+        const s = panels[i].style;
+        s.left = `${r.x}px`;
+        s.top = `${r.y}px`;
+        s.width = `${r.w}px`;
+        s.height = `${r.h}px`;
+        show(panels[i], r.x < G.W && r.y < G.H);
+      };
+      // A device that isn't in yet waits just under the screen, visible: the browser draws it then,
+      // while nothing moves, and not in the frame it comes up (that frame took a quarter second).
+      const setPart = (k: keyof typeof parts, d: D, o = 1) => {
+        show(parts[k], o > 0);
+        parts[k].style.transform = `translate3d(${d.x}px,${d.y}px,0) rotate(${d.r ?? 0}deg) scale(${d.w / G.base[k]})`;
+        if (k === "care") parts[k].style.opacity = String(o);
+      };
+      const fade = (el: HTMLElement, o: number) => {
+        el.style.opacity = o.toFixed(3);
+        show(el, o > 0.001);
+      };
+      const roll = (i: number, enter: number, leave: number) => {
+        const on = enter > 0 && leave < 1;
+        show(names[i], on);
+        if (!on) return;
+        letters[i].forEach((l, j) => {
+          const a = out(clamp(enter * 1.5 - j * 0.14));
+          const z = clamp(leave * 1.5 - j * 0.1) ** 2;
+          l.style.transform = `translate3d(0,${((1 - a) * 108 - z * 108).toFixed(2)}%,0)`;
+        });
+      };
+
+      let G = measure();
+      const render = (t: number) => {
+        const a = inOut(span(t, GROW));
+        const kb = span(t, TO_DUO);
+        const kc = span(t, TO_TRIO);
+        const b = inOut(kb);
+        const c = inOut(kc);
+        const { W, H, g, wide, cw, hero, full, duo, trio, ny, laptop, care, feed, reel, below } = G;
+
+        // panels: the first pushes the other two out as it grows; each later one pushes in
+        const p1 = c > 0 ? mixR(duo[0], trio[0], c) : b > 0 ? mixR(full, duo[0], b) : mixR(hero[0], full, a);
+        setPanel(0, p1);
+        if (b > 0) setPanel(1, c > 0 ? mixR(duo[1], trio[1], c) : mixR(wide ? { ...duo[1], x: W + g } : { ...duo[1], y: H + g }, duo[1], b));
+        else setPanel(1, { x: p1.x + p1.w + g, y: mix(hero[1].y, 0, a), w: cw, h: mix(hero[1].h, H, a) });
+        if (c > 0) setPanel(2, mixR({ ...trio[2], x: W + g }, trio[2], c));
+        else setPanel(2, { x: p1.x + p1.w + 2 * g + cw + (b > 0 ? W : 0), y: mix(hero[2].y, 0, a), w: cw, h: mix(hero[2].h, H, a) });
+
+        show(hero0, a < 1); // covered by then, but it would show through the gaps
+        faces.forEach((f) => fade(f, 1 - clamp(a * 6)));
+        fade(tags[0], clamp((a - 0.6) * 2.5));
+        [1, 2].forEach((i) => fade(tags[i], b > 0 ? 1 : 0));
+        // phones: the lists make room as the panels get smaller
+        gets.forEach((el, i) => fade(el, wide ? 1 : i === 0 ? 1 - clamp(b * 3) : i === 1 ? 1 - clamp(c * 3) : 0));
+
+        // names: Solo's grows out of its step (the big one takes over from the step's own), then
+        // they take turns
+        show(shown, a === 0);
+        const n0 = G.nameBox[0];
+        const s = mix(G.faceScale, 1, a);
+        names[0].parentElement!.style.transform = `translate3d(${mix(G.pad, (W - n0.w) / 2, a)}px,${mix(hero[0].y + G.pad, ny[0] - n0.h / 2, a)}px,0) scale(${s})`;
+        [1, 2].forEach((i) => (names[i].parentElement!.style.transform = `translate3d(${(W - G.nameBox[i].w) / 2}px,${ny[i] - G.nameBox[i].h / 2}px,0)`));
+        roll(0, a === 0 ? 0 : 1, clamp(kb * 1.5));
+        roll(1, clamp((kb - 0.4) * 1.67), clamp(kc * 1.5));
+        roll(2, clamp((kc - 0.4) * 1.67), 0);
+
+        // devices
+        const up = out(clamp((a - 0.25) / 0.75));
+        setPart("laptop", c > 0 ? mixD(laptop[1], laptop[2], c) : b > 0 ? mixD(laptop[0], laptop[1], b) : mixD({ ...laptop[0], y: below }, laptop[0], up));
+        setPart("care", { ...care, y: mix(below, care.y, out(clamp((a - 0.4) / 0.6))) + b * 80 }, 1 - clamp(b * 3));
+        const inFeed = out(clamp((b - 0.15) / 0.85));
+        setPart("feed", c > 0 ? mixD(feed[0], feed[1], c) : mixD({ ...feed[0], y: below, r: 9 }, feed[0], inFeed));
+        setPart("reel", mixD({ ...reel, y: below, r: 9 }, reel, out(clamp((c - 0.15) / 0.85))));
+
+        const d = out(clamp((a - 0.55) / 0.45));
+        dock.style.transform = `translate3d(0,${(1 - d) * 140}px,0)`;
+        show(dock, d > 0);
+      };
+
+      /* ---------- scroll ---------- */
+      const at = { t: 0 };
       let cur = 0;
       let inside = false;
-      ScrollTrigger.create({
-        trigger: sec,
-        start: "top top",
-        end: "bottom bottom",
-        onUpdate: (self) => {
-          const px = self.scroll() - self.start;
-          const s = px < TO_SOCIAL * V() ? 0 : px < TO_VIDEO * V() ? 1 : 2;
-          if (s !== cur) {
-            cur = s;
-            setStep(s);
-            if (inside) signal.emit("focus", { i: s, burst: true });
-          }
-          const e = px > INTRO * V() * 0.7;
-          if (e !== inside) {
-            inside = e;
-            setEntered(e);
-            signal.emit("focus", { i: e ? cur : null, burst: e });
-          }
-        },
-        // past the stage, every colour shines again
-        onLeave: () => signal.emit("focus", { i: null }),
-        onEnterBack: () => inside && signal.emit("focus", { i: cur }),
-      });
-
-      const hero = q("[data-hero]");
-      const handover = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: reduce
-          ? undefined
-          : { trigger: sec, start: "top top", end: () => `+=${V() * INTRO}`, scrub: 0.6, invalidateOnRefresh: true },
-      });
-      handover
-        // the hero is fully gone before the plan's words arrive, so the two never overlap
-        .to(q("[data-hero-copy]"), { y: -70, autoAlpha: 0, ease: "power2.in", duration: 0.3 }, 0)
-        .to(q("[data-hero-cards] > *"), { y: -90, autoAlpha: 0, ease: "power2.in", duration: 0.3, stagger: 0.035 }, 0)
-        .to(q("[data-hero-wall]"), { yPercent: -12, autoAlpha: 0, ease: "power2.in", duration: 0.45 }, 0)
-        .to(q("[data-hero-title]"), { scale: 0.62, yPercent: -40, autoAlpha: 0, ease: "power2.in", transformOrigin: "0% 0%", duration: 0.45 }, 0.05)
-        // the shop (Esenca) waits below the screen while the hero shows the plans; it rises in once
-        // the cards have gone, a little way into the scroll
-        .fromTo(area.current, { yPercent: wide ? 60 : 70, scale: wide ? 0.94 : 1, autoAlpha: 0 }, { yPercent: 0, scale: 1, autoAlpha: 1, ease: "power2.out", duration: wide ? 0.7 : 0.65 }, wide ? 0.22 : 0.32)
-        .fromTo(q("[data-panel], [data-caption]"), { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, ease: "power2.out", duration: 0.45 }, 0.55)
-        .fromTo(bar.current, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, ease: "power2.out", duration: 0.45 }, 0.55)
-        .set([...hero, ...q("[data-hero-cards]")], { pointerEvents: "none" }, 0.3);
-      // the way in: the title rises line by line, then the words under it and the devices. Coming
-      // from the studio page, its way out left the title in place, so that part is skipped. The
-      // page's first paint already hid these (ENTER_SCRIPT); they are hidden here the same way,
-      // then the mark comes off, all before the next paint.
-      const html = document.documentElement;
-      const mode = html.dataset.enter;
-      if (mode && !reduce) {
-        const lines = q("[data-hero-title] [data-line]");
-        const copy = q("[data-hero-copy] > *");
-        const cards = q("[data-hero-cards] > *");
-        const wall = q("[data-hero-wall]");
-        const devices = q("[data-devices]");
-        const fresh = mode === "fresh";
-        gsap.set([...copy, ...cards, ...wall, ...devices], { autoAlpha: 0 });
-        if (fresh) gsap.set(lines, { yPercent: 115 });
-        delete html.dataset.enter;
-        const enter = gsap.timeline({ delay: 0.05 });
-        if (fresh) {
-          enter
-            .to(lines, { yPercent: 0, duration: 1.1, stagger: 0.08, ease: "expo.out" }, 0)
-            .fromTo(q("[data-hero-title] [data-title-dot]"), { scale: 0 }, { scale: 1, duration: 0.55, ease: "back.out(3)" }, 0.6);
-        }
-        enter
-          .fromTo(copy, { y: 28, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, stagger: 0.09, ease: "expo.out" }, fresh ? 0.45 : 0)
-          .fromTo(wall, { yPercent: 6, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 2, ease: "expo.out" }, fresh ? 0.4 : 0)
-          .fromTo(cards, { y: 70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.2, stagger: 0.1, ease: "expo.out" }, fresh ? 0.65 : 0.15)
-          .set(devices, { autoAlpha: 1 });
-      } else {
-        delete html.dataset.enter;
-      }
-
+      const tell = (t: number) => {
+        const s = t < (TO_DUO[0] + TO_DUO[1]) / 2 ? 0 : t < (TO_TRIO[0] + TO_TRIO[1]) / 2 ? 1 : 2;
+        if (s !== cur) setStep((cur = s));
+        const e = t > 0.5;
+        if (e !== inside) setEntered((inside = e));
+      };
       if (reduce) {
-        // no scrub: the hero simply gives way to the stage once you scroll
-        handover.progress(0);
-        ScrollTrigger.create({ trigger: sec, start: () => `top+=${V() * 0.3} top`, onToggle: (self) => handover.progress(self.isActive ? 1 : 0) });
+        // no scrub: the four scenes simply follow one another
+        ScrollTrigger.create({
+          trigger: sec,
+          start: "top top",
+          end: "bottom bottom",
+          onUpdate: (self) => {
+            const t = self.progress * END;
+            tell(t);
+            at.t = t < 0.4 ? 0 : REST[cur];
+            render(at.t);
+          },
+        });
+      } else {
+        gsap.to(at, {
+          t: END,
+          ease: "none",
+          onUpdate: () => (render(at.t), tell(at.t)),
+          scrollTrigger: { trigger: sec, start: "top top", end: "bottom bottom", scrub: 0.45, onRefresh: (self) => (trigger.current = self) },
+        });
       }
+
+      const again = () => {
+        G = measure();
+        render(at.t);
+      };
+      again();
+      // a frame later: it resizes the devices, whose own observers would complain in the same one
+      let soon = 0;
+      const ro = new ResizeObserver(() => {
+        cancelAnimationFrame(soon);
+        soon = requestAnimationFrame(again);
+      });
+      ro.observe(box);
+      document.fonts?.ready.then(again);
+
+      places.current = () => [G.full, G.duo[1], G.trio[2]];
+      return () => {
+        ro.disconnect();
+        cancelAnimationFrame(soon);
+      };
     },
     { scope: section },
   );
 
+  // The way in is CSS, so it doesn't wait for this (globals.css, `data-enter`), except through a door
+  // on the studio page: its colour covers the screen until the stage stands at that plan, then
+  // shrinks into the plan's own panel.
+  useEffect(() => {
+    const html = document.documentElement;
+    if (html.dataset.enter !== "door") return;
+    const i = Math.max(0, plans.findIndex((p) => `#${slug(p)}` === location.hash));
+    const f = flood.current!;
+    f.style.display = "block"; // ours now, whatever happens to the mark
+    jump(i, true);
+    ScrollTrigger.update();
+    trigger.current?.getTween()?.progress(1); // be there, not on the way there
+    const r = places.current()[i];
+    const box = area.current!;
+    const W = f.offsetWidth;
+    const H = f.offsetHeight;
+    const x = r.x + box.offsetLeft;
+    const y = r.y + box.offsetTop;
+    const end = `inset(${y}px ${W - x - r.w}px ${H - y - r.h}px ${x}px round ${parseFloat(getComputedStyle(box).borderRadius)}px)`;
+    const tl = gsap
+      .timeline({ delay: 0.12, onComplete: () => void (f.style.display = "none") })
+      .fromTo(f, { clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: end, duration: 0.8, ease: "expo.inOut" })
+      .to(f, { opacity: 0, duration: 0.6, ease: "power2.inOut" }, 0.3);
+    return () => void tl.kill();
+    // once, on arrival
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // only run the demos while the stage can be seen
   useEffect(() => onActive(section.current!, setSeen), []);
 
-  /* ---------------- the devices: where each one sits at each step ---------------- */
-  useLayoutEffect(() => {
-    const box = area.current!;
-    const el = (p: PartId) => box.querySelector<HTMLElement>(`[data-part="${p}"]`)!;
-    const parts: PartId[] = ["laptop", "care", "feed", "reel", "strip"];
-    const reduce = prefersReducedMotion();
-
-    const layout = (s: number): Record<PartId, Box> => {
-      const cw = box.clientWidth;
-      const ch = box.clientHeight;
-      const wide = window.matchMedia("(min-width: 1024px)").matches;
-      const lap = el("laptop");
-      const AL = lap.offsetHeight / Math.max(1, lap.offsetWidth) || 0.64; // laptop height ÷ width
-      const AP = 2.074; // phone
-      const strip = el("strip");
-      const AS = strip.offsetHeight / Math.max(1, strip.offsetWidth) || 0.3;
-      const w0 = Math.min(cw * (wide ? 0.9 : 0.96), (ch * 0.8) / AL);
-      const pw = Math.min(cw * (wide ? 0.27 : 0.36), (ch * (wide ? 0.86 : 0.98)) / AP);
-      const hidden = (b: Partial<Box>): Box => ({ x: 0, y: 0, w: 1, o: 0, veil: 0, ...b });
-      const L: Record<PartId, Box>[] = [
-        {
-          laptop: { x: (cw - w0) / 2, y: (ch - w0 * AL) / 2 - ch * 0.03, w: w0, o: 1, veil: 0 },
-          care: { x: Math.max(0, (cw - w0) / 2 - cw * 0.03), y: (ch - w0 * AL) / 2 + w0 * AL * 0.46, w: w0 * (wide ? 0.42 : 0.5), o: 1, veil: 0 },
-          feed: hidden({ x: cw - pw, y: ch * 0.3, w: pw }),
-          reel: hidden({ x: cw - pw, y: ch * 0.3, w: pw }),
-          strip: hidden({ x: 0, y: ch * 0.7, w: cw * 0.62 }),
-        },
-        {
-          laptop: { x: 0, y: (ch - w0 * 0.8 * AL) / 2 - ch * 0.08, w: w0 * 0.8, o: 1, veil: 0.32 },
-          care: hidden({ x: 0, y: ch * 0.6, w: w0 * 0.42 }),
-          feed: { x: cw - pw - cw * (wide ? 0.05 : 0.01), y: (ch - pw * AP) / 2 + ch * 0.02, w: pw, o: 1, veil: 0 },
-          reel: hidden({ x: cw - pw, y: ch * 0.3, w: pw }),
-          strip: hidden({ x: 0, y: ch * 0.7, w: cw * 0.62 }),
-        },
-        {
-          laptop: { x: 0, y: ch * 0.01, w: w0 * 0.68, o: 1, veil: 0.55 },
-          care: hidden({ x: 0, y: ch * 0.6, w: w0 * 0.42 }),
-          feed: { x: cw - pw * 1.86 - cw * (wide ? 0.04 : 0.01), y: (ch - pw * 0.9 * AP) / 2 - ch * 0.05, w: pw * 0.9, o: 1, veil: 0.4 },
-          reel: { x: cw - pw, y: (ch - pw * AP) / 2 + ch * 0.01, w: pw, o: 1, veil: 0 },
-          strip: { x: 0, y: ch - cw * (wide ? 0.6 : 0.64) * AS - ch * 0.01, w: cw * (wide ? 0.6 : 0.64), o: 1, veil: 0 },
-        },
-      ];
-      return L[s];
-    };
-
-    // each part is laid out at its largest size once (width in px), then scaled per step
-    const base: Record<PartId, number> = { laptop: 1, care: 1, feed: 1, reel: 1, strip: 1 };
-    const size = () => {
-      const all = [0, 1, 2].map(layout);
-      parts.forEach((p) => {
-        base[p] = Math.max(...all.map((l) => l[p].w));
-        el(p).style.width = `${base[p]}px`;
-      });
-    };
-
-    const place = (s: number, instant = false) => {
-      const L = layout(s);
-      parts.forEach((p) => {
-        const b = L[p];
-        const node = el(p);
-        const veil = node.querySelector<HTMLElement>("[data-veil]");
-        const to = { x: b.x, y: b.y, scale: b.w / base[p], transformOrigin: "0% 0%" };
-        const was = shown.current[p];
-        shown.current[p] = b.o > 0;
-        if (instant || reduce) {
-          gsap.set(node, { ...to, autoAlpha: b.o, rotate: 0 });
-        } else if (b.o > 0 && !was) {
-          // arrives: rises in from below with a small turn that settles
-          gsap.fromTo(node, { ...to, y: b.y + box.clientHeight * 0.28, rotate: 5, autoAlpha: 0 }, { ...to, rotate: 0, autoAlpha: 1, duration: 1.15, delay: 0.12, ease: "expo.out", overwrite: true });
-        } else if (b.o === 0 && was) {
-          gsap.to(node, { y: `+=${box.clientHeight * 0.16}`, rotate: 3, autoAlpha: 0, duration: 0.55, ease: "power3.in", overwrite: true });
-        } else if (b.o > 0) {
-          gsap.to(node, { ...to, rotate: 0, autoAlpha: 1, duration: 1.2, ease: "expo.inOut", overwrite: true });
-        }
-        if (veil) gsap.to(veil, { opacity: b.veil, duration: instant || reduce ? 0 : 0.9, ease: "power2.out", overwrite: true });
-      });
-    };
-    placeRef.current = place;
-
-    let last = -1;
-    const relayout = () => {
-      size();
-      size(); // again, now that the laptop and strip have widths to measure their heights from
-      place(stepRef.current, true);
-      last = box.clientWidth;
-    };
-    relayout();
-    const ro = new ResizeObserver(() => {
-      if (box.clientWidth !== last) relayout();
-      else place(stepRef.current, true);
-    });
-    ro.observe(box);
-    document.fonts?.ready.then(relayout);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    stepRef.current = step;
-    placeRef.current(step);
-  }, [step]);
-
-  /* ---------------- the picker's dot sits after the current plan's last word ---------------- */
-  useLayoutEffect(() => {
-    const w = words.current[step];
-    const d = dot.current;
-    if (!w || !d) return;
-    const put = () => gsap.to(d, { x: w.offsetLeft + w.offsetWidth, duration: prefersReducedMotion() ? 0 : 0.9, ease: "expo.inOut", overwrite: true });
-    put();
-    document.fonts?.ready.then(put);
-    window.addEventListener("resize", put);
-    return () => window.removeEventListener("resize", put);
-  }, [step]);
-
-  const jump = (i: number) => {
-    const top = section.current!.getBoundingClientRect().top + scrollTop();
-    scrollToTarget(top + stage.current!.offsetHeight * JUMP[i]);
+  const jump = (i: number, now = false) => {
+    const y = section.current!.getBoundingClientRect().top + scrollTop() + stage.current!.offsetHeight * REST[i];
+    if (!now) scrollToTarget(y);
+    else if (scroll.lenis) scroll.lenis.scrollTo(y, { immediate: true });
+    else scrollToY(y);
   };
 
+  // Tabbing into the shop: the browser scrolls to the far end of the pinned stage, where the laptop
+  // is small. Go to the website plan instead, before that is painted.
+  const hold = (on: boolean) => {
+    setKeys(on);
+    if (on && !keys) requestAnimationFrame(() => jump(0, true));
+  };
+
+  const live = seen && entered;
   return (
     <section ref={section} id="plans" aria-label="Plans" className="relative z-10 h-[460svh]">
-      {/* where the signal starts and the gap it runs down (outside the sticky screen, so its marks hold still) */}
-      <span data-signal-origin="" className="absolute top-[44svh] [left:calc(var(--signal-x)*100%)] [--signal-x:0.955] lg:[--signal-x:0.415]" data-signal-spread="14" />
-      {[110, 230, 350, 440].map((t) => (
-        <span key={t} aria-hidden="true" className="absolute h-px w-full [--signal-x:0.955] lg:[--signal-x:0.415]" style={{ top: `${t}svh` }} data-signal="0.5" data-signal-spread="12" />
+      {/* where a link to one plan leads (/plans/#duo) */}
+      {plans.map((p, i) => (
+        <span key={p.id} id={slug(p)} className="absolute" style={{ top: `${REST[i] * 100}svh` }} />
       ))}
+      {/* the signal starts where the stage ends */}
+      <span data-signal-origin="" className="absolute bottom-0 [left:calc(var(--signal-x)*100%)] [--signal-x:0.955] lg:[--signal-x:0.5]" data-signal-spread="14" />
 
-      <div ref={stage} className="sticky top-0 h-svh overflow-hidden">
-        <div className="shell relative h-full">
-          {/* ---------- the hero: what this page is ---------- */}
-          <div data-hero="" className={PLANS_HERO_POS}>
-            <PlansTitle data-hero-title="" />
-            <div data-hero-copy="" className="mt-[clamp(1.5rem,4svh,3rem)] max-w-[34ch] lg:max-w-[38ch]">
-              <p className="text-[clamp(1.1rem,0.95rem+0.6vw,1.45rem)] leading-[1.4] text-stone">
-                {plans.map((p, i) => (
-                  <span key={p.id}>
-                    <span className="font-medium" style={{ color: p.color }}>
-                      {p.name}
-                    </span>
-                    {i === 0 ? ", " : i === 1 ? " and " : ": "}
-                  </span>
-                ))}
-                three plans for looking after your business online, from a website kept running all year to your Instagram and videos made every month. Each one is the one before it, plus one more thing.
-              </p>
-              <p className="mt-5 flex items-center gap-2.5 text-note text-mute">
-                <ArrowDown aria-hidden="true" className="size-4 shrink-0 text-ivory" />
-                No price list. Scroll to see what each plan does.
-              </p>
-            </div>
-          </div>
+      <div ref={stage} className="sticky top-0 h-svh overflow-clip">
+        <div className="shell absolute inset-0">
+          <PlansHero />
+        </div>
 
-          {/* ---------- the plans at a glance: Esenca's work drifting behind, three cards stepping up ---------- */}
-          <PlansWall data-hero-wall="" className="absolute inset-0 -mx-[var(--gutter)]" />
-          <div
-            data-hero-cards=""
-            className="absolute inset-x-[var(--gutter)] bottom-[clamp(1rem,3svh,2rem)] z-20 grid grid-cols-3 items-end gap-2 lg:bottom-[clamp(2rem,9svh,6rem)] lg:left-auto lg:w-[min(46rem,52%)] lg:gap-3"
-          >
-            {plans.map((p, i) => (
+        {/* Clip, not hidden: tabbing to a device that waits under the screen would scroll a hidden box
+            and leave everything in it shifted */}
+        <div ref={area} data-steps="" data-tone="dark" className={STEPS_BOX}>
+          {plans.map((p, i) => (
+            <div
+              key={p.id}
+              data-panel={i}
+              className={STEP}
+              suppressHydrationWarning // STEPS_SCRIPT has placed it by then
+              style={{ background: p.fill, left: `${i * 33.6}%`, width: "32.8%", top: `${64 - i * 12}%`, bottom: 0 } as CSSProperties}
+            >
+              {/* the step in the hero */}
               <button
-                key={p.id}
+                data-face=""
                 type="button"
                 onClick={() => jump(i)}
-                onPointerEnter={() => signal.emit("focus", { i, burst: true })}
-                onPointerLeave={() => signal.emit("focus", { i: null })}
-                onFocus={() => signal.emit("focus", { i })}
-                onBlur={() => signal.emit("focus", { i: null })}
                 aria-label={`${p.name}: ${p.what}. ${p.title} Show this plan`}
-                className="group flex flex-col gap-1.5 rounded-[14px] border border-ivory/12 bg-ink-2/85 p-3 text-left whitespace-normal backdrop-blur-[6px] transition-[border-color,translate] duration-500 ease-[var(--ease-expo)] hover:-translate-y-1.5 hover:border-[var(--tint)] lg:gap-3 lg:p-5"
-                style={{ "--tint": p.color, marginBottom: `calc(${i} * clamp(0.6rem, 2.2svh, 1.75rem))` } as CSSProperties}
+                data-cursor="Open"
+                className="absolute inset-0 text-left whitespace-normal outline-offset-[-8px]"
               >
-                <span className="flex items-center justify-between gap-2">
-                  <span className="text-[clamp(1.05rem,0.8rem+1vw,1.6rem)] font-[560] leading-none tracking-[-0.03em] [font-variation-settings:'wdth'_106]" style={{ color: p.color }}>
-                    {p.name}
-                  </span>
-                  <PlanMark n={i + 1} color={p.color} className="text-micro lg:text-note" />
-                </span>
-                <span className="text-micro leading-snug text-stone lg:text-label">{i === 0 ? p.what : `+ ${p.word}`}</span>
-                <span className="hidden text-note leading-[1.35] text-ivory lg:block">{p.title}</span>
-                <span className="mt-1 hidden items-center gap-1.5 text-caption text-mute transition-colors duration-300 group-hover:text-ivory lg:flex">
-                  See {p.name}
-                  <ArrowDown aria-hidden="true" className="size-[1em] transition-transform duration-500 ease-[var(--ease-expo)] group-hover:translate-y-0.5" />
-                </span>
+                <StepFace p={p} i={i} strings={<Strings n={i + 1} phase={1.3 + i * 0.55} on={!entered} className={STRINGS_AT} />} />
               </button>
-            ))}
-          </div>
-
-          {/* ---------- the picker: Website + Social + Video, lit up to the current plan ---------- */}
-          <div
-            ref={bar}
-            className="invisible absolute inset-x-[var(--gutter)] top-[0.9rem] z-20 flex items-center justify-between gap-4 lg:top-[calc(var(--nav-h)+1rem)]"
-          >
-            <div className="relative flex flex-wrap items-baseline gap-x-[0.3em] text-[clamp(1.35rem,0.9rem+1.9vw,2.6rem)] font-[540] leading-none tracking-[-0.03em] [font-variation-settings:'wdth'_106]" role="group" aria-label="Plans">
-              {plans.map((p, i) => (
-                <span key={p.id} className="flex items-baseline gap-[0.3em]">
-                  {i > 0 && <span className={`text-mute transition-opacity duration-700 ${i <= step ? "opacity-100" : "opacity-30"}`}>+</span>}
-                  <button
-                    ref={(n) => {
-                      words.current[i] = n;
-                    }}
-                    type="button"
-                    aria-current={i === step ? "step" : undefined}
-                    onClick={() => jump(i)}
-                    className={`transition-[opacity,color] duration-700 hover:opacity-100 ${i <= step ? "opacity-100" : "opacity-30"} ${i === step ? "text-ivory" : "text-stone"}`}
-                  >
-                    {p.word}
-                  </button>
-                </span>
-              ))}
-              <span
-                ref={dot}
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-[0.14em] left-[0.04em] size-[0.17em] rounded-full transition-[background-color] duration-700"
-                style={{ background: plans[step].color }}
-              />
-            </div>
-          </div>
-
-          {/* ---------- the plan: words left (or under), devices right (or above) ---------- */}
-          <div className="absolute inset-x-[var(--gutter)] bottom-0 top-[4.2rem] grid grid-rows-[minmax(0,1fr)_auto] gap-5 pb-5 lg:top-[calc(var(--nav-h)+5.5rem)] lg:grid-cols-[minmax(0,37%)_minmax(0,1fr)] lg:grid-rows-1 lg:gap-[8%] lg:pb-[4svh]">
-            {/* devices */}
-            <div data-devices="" className="relative min-h-0 lg:order-2">
-              <div ref={area} className="absolute inset-0" style={{ willChange: "transform" }}>
-                <Part name="laptop" z={1}>
-                  <LaptopMock screens={[{ src: "plans-site", url: example.host, bar: "#ffffff", tone: "light", content: <ShopSite active={seen && entered && step === 0} /> }]} />
-                </Part>
-                <Part name="care" z={2} veil={false}>
-                  <CareLog active={seen && entered && step === 0} />
-                </Part>
-                <Part name="feed" z={3}>
-                  <PhoneMock
-                    screens={[{ src: "plans-feed", url: "instagram.com", bar: "#ffffff", tone: "light", app: true, content: <Feed active={seen && step >= 1} /> }]}
-                    className="rounded-[17.5%/8.44%] shadow-[0_30px_50px_-12px_var(--shadow-soft)]"
-                  />
-                </Part>
-                <Part name="strip" z={4} veil={false}>
-                  <EditStrip bus={bus} />
-                </Part>
-                <Part name="reel" z={5}>
-                  <PhoneMock
-                    screens={[{ src: "plans-reel", url: "instagram.com", bar: "#000000", tone: "dark", app: true, content: <ReelScreen active={seen && step === 2} bus={bus} /> }]}
-                    className="rounded-[17.5%/8.44%] shadow-[0_30px_50px_-12px_var(--shadow-soft)]"
-                  />
-                </Part>
+              {/* the panel's words once it is on the stage */}
+              <div
+                data-tag=""
+                className="invisible absolute inset-x-[var(--pad)] flex items-start justify-between gap-x-4 gap-y-2 max-lg:data-[low=true]:flex-col"
+                data-low={i > 0}
+                style={{ top: i ? "var(--tag-top)" : "var(--pad)" }}
+              >
+                <p className="min-w-0 text-[1.125rem] font-[560] leading-tight tracking-[-0.02em] lg:text-[1.5rem]">
+                  <span className="whitespace-nowrap">{i ? `+ ${p.word}` : p.word}</span>
+                  {i === 0 && (
+                    <span className="mt-1 block text-caption font-medium tracking-normal whitespace-nowrap opacity-75">
+                      Example: {example.name}
+                      <span className="max-[379px]:hidden">, a perfume shop</span>
+                    </span>
+                  )}
+                </p>
+                <ul data-gets="" className="shrink-0 text-label font-medium leading-[1.45] whitespace-nowrap lg:text-note">
+                  {p.gets.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
               </div>
-              <p data-caption="" className="pointer-events-none invisible absolute right-0 top-0 z-10 hidden text-caption text-mute lg:block">
-                Example: {example.name}, {example.what}
-              </p>
             </div>
+          ))}
 
-            {/* words */}
-            <div data-panel="" className="invisible relative flex flex-col justify-center lg:order-1">
-              <div role="radiogroup" aria-label="Your business" className="flex w-max rounded-full border border-ivory/20 p-1 text-caption lg:text-label">
-                {(Object.keys(sizes) as Size[]).map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    role="radio"
-                    aria-checked={size === s}
-                    onClick={() => setSize(s)}
-                    className={`h-8 rounded-full px-3.5 transition-colors duration-300 lg:h-9 lg:px-4 ${size === s ? "bg-ivory text-ink" : "text-stone hover:text-ivory"}`}
-                  >
-                    {sizes[s].label}
-                  </button>
-                ))}
+          {/* the plan's name, across its panels */}
+          {plans.map((p, i) => (
+            <div key={p.id} className="pointer-events-none absolute left-0 top-0" aria-hidden="true">
+              <div className="origin-top-left">
+                <div data-name={i} className={`${PLAN_NAME} flex w-max overflow-hidden pr-[0.06em] text-[length:var(--fs)] leading-[0.86] invisible`}>
+                  {[...p.name].map((l, j) => (
+                    <span key={j} data-letter="" className="block">
+                      {l}
+                    </span>
+                  ))}
+                </div>
               </div>
+            </div>
+          ))}
 
-              <div className="mt-[clamp(1rem,3svh,2.25rem)] grid">
+          {/* what each panel brings */}
+          <Part name="laptop">
+            <LaptopMock screens={[{ src: "plans-site", url: example.host, bar: "#ffffff", tone: "light", content: <ShopSite active={live && step === 0} held={keys} onHold={hold} /> }]} />
+          </Part>
+          <Part name="care">
+            <CareLog active={live && step === 0} />
+          </Part>
+          <Part name="feed">
+            <PhoneMock screens={[{ src: "plans-feed", url: "instagram.com", bar: "#ffffff", tone: "light", app: true, content: <Feed active={live && step >= 1} /> }]} className="rounded-[17.5%/8.44%]" />
+          </Part>
+          <Part name="reel">
+            <PhoneMock screens={[{ src: "plans-reel", url: "instagram.com", bar: "#000000", tone: "dark", app: true, content: <ReelScreen active={live && step === 2} /> }]} className="rounded-[17.5%/8.44%]" />
+          </Part>
+
+          {/* the dock: which plan this is, in a line, and the way to ask for it */}
+          <div className="pointer-events-none absolute inset-x-2 bottom-2 z-10 flex justify-center lg:bottom-3.5">
+            <div
+              data-dock=""
+              className="pointer-events-auto invisible flex w-full max-w-[34rem] flex-col gap-2.5 rounded-[20px] bg-ink p-2 text-ivory [--focus:var(--color-accent)] lg:w-auto lg:max-w-none lg:flex-row lg:items-center lg:gap-7 lg:rounded-full lg:p-2.5"
+            >
+              <div className="grid px-2 pt-1 lg:order-2 lg:p-0">
                 {plans.map((p, i) => (
-                  <article
+                  <p
                     key={p.id}
-                    data-on={i === step}
                     aria-hidden={i !== step}
-                    className="group [grid-area:1/1] transition-[visibility] duration-700 data-[on=false]:invisible"
+                    data-on={i === step}
+                    className="text-note leading-tight whitespace-nowrap transition-[opacity,translate,visibility] duration-500 ease-[var(--ease-expo)] [grid-area:1/1] data-[on=false]:invisible data-[on=false]:translate-y-2 data-[on=false]:opacity-0 max-lg:flex max-lg:flex-wrap max-lg:gap-x-2"
                   >
-                    {[
-                      <h2
-                        key="n"
-                        className="flex items-center gap-[0.32em] text-[clamp(2.5rem,1.5rem+3.2vw,4.1rem)] font-[560] leading-[0.9] tracking-[-0.04em] [font-variation-settings:'wdth'_106]"
-                        style={{ color: p.color }}
-                      >
-                        {p.name}
-                        <PlanMark n={i + 1} color={p.color} className="text-[0.42em]" />
-                        <span className="sr-only">: {p.what}</span>
-                      </h2>,
-                      <p key="t" className="mt-3 text-[clamp(1.2rem,0.95rem+0.85vw,1.65rem)] font-[520] leading-[1.15] tracking-[-0.02em] [text-wrap:balance] lg:mt-4">
-                        {p.title}
-                      </p>,
-                      <p key="b" className="mt-2 text-label text-mute lg:mt-3">
-                        {p.what} · {p.billing}
-                      </p>,
-                      <p key="f" className="mt-3 max-w-[44ch] text-note leading-[1.5] text-stone lg:mt-5 lg:text-[1.0625rem]">
-                        {p.fit[size]}
-                      </p>,
-                      <ul key="a" className="mt-6 hidden space-y-2.5 text-note text-stone lg:[@media(min-height:700px)]:block">
-                        {p.adds.map((a, j) => (
-                          <li key={a} className={`flex items-start gap-3 ${j === 0 && i > 0 ? "text-mute" : ""}`}>
-                            <Tick color={p.color} />
-                            {a}
-                          </li>
-                        ))}
-                      </ul>,
-                      <div key="c" className="mt-5 lg:mt-8">
-                        <PillLink
-                          href={planMail(site.email, p, size)}
-                          label={`Ask about ${p.name}`}
-                          variant="tint"
-                          style={{ "--tint": p.color } as CSSProperties}
-                          data-cursor="Write"
-                          tabIndex={i === step ? 0 : -1}
-                        />
-                      </div>,
-                    ].map((child, k) => (
-                      <div
-                        key={k}
-                        className="transition-[opacity,translate] duration-700 ease-[var(--ease-expo)] group-data-[on=false]:-translate-y-2 group-data-[on=false]:opacity-0 group-data-[on=false]:duration-300"
-                        style={{ transitionDelay: i === step ? `${120 + k * 55}ms` : "0ms" }}
-                      >
-                        {child}
-                      </div>
-                    ))}
-                  </article>
+                    <span className="block font-medium">{p.title}</span>
+                    <span className="block text-caption text-stone lg:mt-0.5">{p.billing}</span>
+                  </p>
                 ))}
+              </div>
+              <div className="flex items-center justify-between lg:contents">
+                <div role="group" aria-label="Plans" className="flex lg:order-1">
+                  {plans.map((p, i) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => jump(i)}
+                      aria-current={i === step ? "step" : undefined}
+                      className="h-11 rounded-full px-3.5 text-note font-[560] transition-colors duration-500 lg:px-5"
+                      style={i === step ? { background: p.fill, color: "var(--color-ink)" } : { color: "var(--color-stone)" }}
+                    >
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+                <div className="grid lg:order-3">
+                  {plans.map((p, i) => (
+                    <div key={p.id} data-on={i === step} className="transition-[opacity,visibility] duration-300 [grid-area:1/1] data-[on=false]:invisible data-[on=false]:opacity-0">
+                      <PillLink
+                        href={planMail(site.email, p, size)}
+                        label={`Ask about ${p.name}`}
+                        variant="tint"
+                        magnetic={false}
+                        className="h-11! px-4! text-note! max-lg:hidden"
+                        style={{ "--tint": p.fill } as CSSProperties}
+                        data-cursor="Write"
+                      />
+                      <PillLink
+                        href={planMail(site.email, p, size)}
+                        label="Ask"
+                        aria-label={`Ask about ${p.name}`}
+                        variant="tint"
+                        magnetic={false}
+                        className="h-11! px-4! text-note! lg:hidden"
+                        style={{ "--tint": p.fill } as CSSProperties}
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </div>
+        <script dangerouslySetInnerHTML={{ __html: STEPS_SCRIPT }} suppressHydrationWarning />
+        <div ref={flood} data-flood="" className="absolute inset-0 z-40" aria-hidden="true" />
       </div>
     </section>
   );
 }
 
-/** a device on the stage: positioned and scaled by the stage, with an ink veil for receding */
-function Part({ name, z, veil = true, children }: { name: PartId; z: number; veil?: boolean; children: ReactNode }) {
+/** Something standing on the stage, placed by `render`. Its own layer: without it the browser draws the whole device again at every angle and size. */
+function Part({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <div data-part={name} className="invisible absolute left-0 top-0" style={{ zIndex: z }}>
+    <div data-part={name} className="invisible absolute left-0 top-0 origin-top-left will-change-transform">
       {children}
-      {veil && <div data-veil="" className="pointer-events-none absolute inset-0 bg-ink opacity-0" />}
     </div>
-  );
-}
-
-function Tick({ color }: { color: string }) {
-  return (
-    <svg viewBox="0 0 20 20" className="mt-[0.2em] size-[1.05em] shrink-0" fill="none" aria-hidden="true" style={{ color }}>
-      <circle cx="10" cy="10" r="9" stroke="currentColor" strokeOpacity="0.35" />
-      <path d="m6 10.2 2.6 2.6L14 7.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }

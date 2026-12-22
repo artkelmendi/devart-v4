@@ -7,11 +7,11 @@ import { PillLink } from "@/components/ui/PillLink";
 import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { intro } from "@/lib/intro";
-import { onScroll, scrollToTarget, lockScroll, scroller } from "@/lib/scroll";
+import { onScroll, scrollToTarget, scrollTop, lockScroll, scroller } from "@/lib/scroll";
 import { asset } from "@/lib/asset";
 import { site } from "@/content/site";
 
-export type NavLink = { label: string; href: string };
+export type NavLink = { label: string; href: string; mark?: boolean };
 
 /** "#…" stays on the page; "/…" is a page of the site, so it gets the deploy base path */
 export const navHref = (href: string) => (href.startsWith("#") ? href : asset(href));
@@ -19,6 +19,17 @@ export const navHref = (href: string) => (href.startsWith("#") ? href : asset(hr
 /** the section of this page a link stands for: "#work" → work, "/plans/" → plans (the home page's
  *  own short plans section) */
 const sectionOf = (href: string) => href.replace(/[#/]/g, "");
+
+/** Solo, Duo, Trio: the three plan colours beside the link that leads there */
+function PlanDots({ className = "" }: { className?: string }) {
+  return (
+    <span className={`inline-flex gap-[0.2em] ${className}`} aria-hidden="true">
+      {[1, 2, 3].map((n) => (
+        <span key={n} className="size-[0.34em] rounded-full" style={{ background: `var(--plan-${n})` }} />
+      ))}
+    </span>
+  );
+}
 
 /**
  * Fixed header. Transparent over the hero, gains a solid ink bar once scrolled,
@@ -42,9 +53,14 @@ export function Nav({
   useGSAP(() => {
     const el = bar.current!;
     if (!prefersReducedMotion() && !intro.has("done")) gsap.set(el, { yPercent: -110 });
-    const off = intro.on("done", () => gsap.to(el, { yPercent: 0, duration: 1.1, delay: 0.35, ease: "expo.out" }));
-
     let hidden = false;
+    const off = intro.on("done", () => {
+      // arriving part-way down (a link to one plan): out of the way until it's scrolled for
+      hidden = scrollTop() > window.innerHeight * 0.6;
+      if (hidden) gsap.set(el, { yPercent: -110 });
+      else gsap.to(el, { yPercent: 0, duration: 1.1, delay: 0.35, ease: "expo.out" });
+    });
+
     let solid = false;
     const unsub = onScroll((s) => {
       if (!intro.has("done")) return;
@@ -158,6 +174,7 @@ export function Nav({
                 className="roll-host text-note text-stone transition-colors hover:text-ivory aria-[current]:text-ivory"
               >
                 <RollText text={n.label} />
+                {n.mark && <PlanDots className="ml-1.5 align-[0.12em]" />}
               </a>
             ))}
             <span ref={dot} aria-hidden="true" className="absolute -bottom-2 left-0 -ml-[2.5px] size-[5px] rounded-full bg-accent" style={{ transform: "scale(0)" }} />
@@ -192,6 +209,7 @@ export function Nav({
               <li key={n.href} className="overflow-hidden">
                 <a href={navHref(n.href)} onClick={go(n.href)} data-menu-item="" className="type-h2 block py-1 focus-visible:outline-offset-[-2px]">
                   {n.label}
+                  {n.mark && <PlanDots className="ml-2.5 text-[0.7em] align-[0.3em]" />}
                 </a>
               </li>
             ))}

@@ -1,30 +1,30 @@
 /**
  * The plans page (/plans). Three plans, Solo, Duo and Trio, each the one before it plus one more
- * thing (the name says how many things it looks after). No prices:
- * every business gets its own quote. Edit the copy here; the page reads everything from this file.
- *
- * `size` is the visitor's own pick (small business or larger company). It changes the line that
- * says what a plan means at that size (and the email a plan button writes).
+ * thing (the name says how many things it looks after). No prices: every business gets its own
+ * quote. The page explains itself with panels, one per thing, so the copy here stays short: names,
+ * three things you get, one line. Edit it here; the page reads everything from this file.
  */
 export type PlanId = "site" | "social" | "video";
 export type Size = "small" | "large";
 
 export type Plan = {
   id: PlanId;
-  /** its word in the "Website + Social + Video" line */
+  /** its word in the "Website + Social + Video" line, and on its panel */
   word: string;
   /** the plan's name: Solo, Duo, Trio (one, two or three things looked after) */
   name: string;
   /** what it covers, written out */
   what: string;
-  /** its own colour, used only on the plans page: its name, its mark, its button, its ticks */
+  /** its colour as type and ticks on the page's ground (darker in daylight) */
   color: string;
+  /** its colour as a whole panel with ink type on it (the same in both themes) */
+  fill: string;
   title: string;
   billing: string;
-  /** what the plan means at each size */
-  fit: Record<Size, string>;
-  /** what it adds; plans 2 and 3 start with "Everything in …" */
-  adds: string[];
+  /** what its panel brings, three at most, a few words each */
+  gets: string[];
+  /** its word in the "I need…" sentence */
+  need: string;
 };
 
 export const plans: Plan[] = [
@@ -34,13 +34,11 @@ export const plans: Plan[] = [
     name: "Solo",
     what: "Website",
     color: "var(--plan-1)",
+    fill: "var(--solo)",
     title: "A website that’s looked after all year.",
-    billing: "Built once, then a yearly maintenance fee",
-    fit: {
-      small: "A clear one-page site: what you do, your hours, where to find you and a way to call.",
-      large: "A full site with every service, location and team page, in Albanian, English or both.",
-    },
-    adds: ["Designed and built, phones first", "Domain and hosting set up", "Updates, fixes and small changes all year", "Kept fast, secure and online"],
+    billing: "Built once, then a yearly fee",
+    gets: ["Designed and built", "Domain and hosting", "Updates all year"],
+    need: "a website",
   },
   {
     id: "social",
@@ -48,13 +46,11 @@ export const plans: Plan[] = [
     name: "Duo",
     what: "Website + Social",
     color: "var(--plan-2)",
+    fill: "var(--duo)",
     title: "Your Instagram, designed every month.",
     billing: "One monthly payment",
-    fit: {
-      small: "A steady set of posts every month in one look, so your page looks like a real brand.",
-      large: "A monthly plan of posts and stories across your accounts, plus campaign graphics when you need them.",
-    },
-    adds: ["Everything in Solo", "Posts and stories designed every month", "One consistent look for your feed", "Highlight covers and templates"],
+    gets: ["Posts and stories", "New every month", "One look throughout"],
+    need: "Instagram",
   },
   {
     id: "video",
@@ -62,35 +58,30 @@ export const plans: Plan[] = [
     name: "Trio",
     what: "Website + Social + Video",
     color: "var(--plan-3)",
+    fill: "var(--trio)",
     title: "And short videos that stop the scroll.",
     billing: "One monthly payment",
-    fit: {
-      small: "Short reels cut from clips you film on your phone, with titles, captions and music.",
-      large: "Reels, product and event videos, edited and cut for Instagram, TikTok and ads.",
-    },
-    adds: ["Everything in Duo", "Reels and short videos edited", "Titles, captions, colour and music", "Cut for Instagram, TikTok and ads"],
+    gets: ["Cut from your clips", "Titles and music", "For Reels and TikTok"],
+    need: "videos",
   },
 ];
 
-/** the plans' short introduction on the studio page (sections/PlansIntro), linking here */
+/** the hero's one line, under "Website + Social + Video." */
+export const heroLine = "Three plans that look after your business online. Each one adds a part.";
+
+/** how a plan is called in an address: /plans/#duo */
+export const slug = (p: Plan) => p.name.toLowerCase();
+
+/** the way into the plans on the studio page (sections/PlansDoors) */
 export const intro = {
-  title: "Looked after, all year.",
-  body: "Not every business needs a big project. Most need a website that keeps working, an Instagram that keeps up and a few good videos. That’s what the plans are for: Solo, Duo and Trio, each one the one before it plus one more thing.",
-  cta: "See what each plan includes",
-  note: "No price list: every business gets its own quote.",
+  title: "Pick a door.",
+  body: "Three plans that look after your business online.",
+  cta: "See the plans",
 };
 
-export const sizes: Record<Size, { label: string; who: string; promise: string }> = {
-  small: {
-    label: "Small business",
-    who: "a small business",
-    promise: "You don’t need a marketing team. Send your news and photos when you have them, and your site and your feed stay current.",
-  },
-  large: {
-    label: "Larger company",
-    who: "a larger company",
-    promise: "One person across your site, your feed and your videos, so everything looks like one brand, on a schedule you can plan around.",
-  },
+export const sizes: Record<Size, { who: string; line: string }> = {
+  small: { who: "a small business", line: "No marketing team needed." },
+  large: { who: "a larger company", line: "One look across everything." },
 };
 
 /**
@@ -151,51 +142,22 @@ export const example = {
 };
 export type Example = typeof example;
 
-/** the comparison: one row per thing you get, and which plans include it */
-export const compare: { label: string; in: [boolean, boolean, boolean] }[] = [
-  { label: "Your website, designed and built", in: [true, true, true] },
-  { label: "Domain and hosting set up", in: [true, true, true] },
-  { label: "Updates, fixes and small changes all year", in: [true, true, true] },
-  { label: "Instagram posts and stories, every month", in: [false, true, true] },
-  { label: "One consistent look for your feed", in: [false, true, true] },
-  { label: "Reels and short videos, edited", in: [false, false, true] },
-  { label: "Cut for Instagram, TikTok and ads", in: [false, false, true] },
+/** why it's safe to pick: four short lines, each with a small moving picture between its two halves */
+export const assurances: { id: "sign" | "talk" | "key" | "grow"; before: string; after: string }[] = [
+  { id: "sign", before: "A fixed", after: "quote first." },
+  { id: "talk", before: "You talk", after: "straight to me." },
+  { id: "key", before: "It all stays", after: "yours." },
+  { id: "grow", before: "Move up", after: "anytime." },
 ];
-
-/** why it's safe to pick (shown as statements, with a line each) */
-export const assurances: { title: string; line: string }[] = [
-  {
-    title: "A clear quote before anything starts.",
-    line: "There’s no price list, because a bakery and a hotel chain need different things. Tell me about your business, get a fixed quote, and nothing starts until you agree to it.",
-  },
-  {
-    title: "You talk to the person doing the work.",
-    line: "No account managers and no handoffs. The person who builds your site and designs your posts is the one who answers your messages.",
-  },
-  {
-    title: "Everything stays yours.",
-    line: "Your domain, your accounts and every file are in your name, so you’re never locked in.",
-  },
-  {
-    title: "Start small, move up when you’re ready.",
-    line: "Begin with Solo and move up to Duo or Trio later, without starting over.",
-  },
-];
-
-/** what the plans cover, said where the plans are compared */
-export const scope =
-  "All three plans are for websites: pages, a shop on a ready-made checkout, booking and contact. An app with its own back end and database is planned on its own.";
 
 /** past the plans: projects with a back end, and developers who want to work together */
 export const bigger = {
   title: "Something bigger?",
-  intro: "The plans keep business websites running. When a project needs its own back end, it gets its own plan, made with you.",
   paths: [
     {
       id: "project",
       title: "You have an app in mind.",
-      line: "Customer accounts, payments, dashboards, booking or ordering systems, a database of your own. Tell me what it has to do. We scope it together, and you get a plan and a fixed quote before any code is written.",
-      stack: ["Next.js & React", "Node APIs", "PostgreSQL", "CI/CD deploys"],
+      line: "Accounts, payments, a database: planned and quoted on its own.",
       cta: "Talk about a project",
       subject: "A bigger project",
       body: "I have a project that needs more than a website. Here’s what it should do:",
@@ -203,8 +165,7 @@ export const bigger = {
     {
       id: "dev",
       title: "You’re a developer.",
-      line: "Building something and want another pair of hands? The front end, the motion, an API, or the tests and pipelines around it: I’m happy to work together.",
-      stack: [] as string[],
+      line: "Front end, motion or an API: let’s build it together.",
       cta: "Let’s work together",
       subject: "Working together",
       body: "I’m a developer working on a project and would like to work together. Here’s what it is:",

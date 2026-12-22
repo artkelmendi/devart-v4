@@ -21,7 +21,7 @@ export function GET() {
     ``,
     `## Plans`,
     ``,
-    ...plans.map((p) => `- ${p.name} (${p.what}): ${p.title} ${p.fit.small}`),
+    ...plans.map((p) => `- ${p.name} (${p.what}): ${p.title} ${p.gets.join(", ")}.`),
     ``,
     `## Selected work`,
     ``,

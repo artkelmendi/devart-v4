@@ -17,7 +17,7 @@ export const site = {
     { label: "Services", href: "#services" },
     { label: "Toolbox", href: "#toolbox" },
     { label: "Work", href: "#work" },
-    { label: "Plans", href: "/plans/" },
+    { label: "Plans", href: "/plans/", mark: true }, // with the three plan colours
     { label: "Contact", href: "#contact" },
   ],
   hero: {

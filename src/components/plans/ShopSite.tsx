@@ -11,13 +11,16 @@ import { SHOP, shot } from "@/components/plans/example";
  * slot, sized in cqw of the screen. While `active` it gives itself a short tour the way a visitor
  * would: the campaign changes, the page scrolls to the bestsellers, a pointer adds one to the bag
  * (the count goes up and a note slides in), then back to the top. Visitors can do the same: hover a
- * product for its "Add to bag", heart it.
+ * product for its "Add to bag", heart it. From the keyboard, `held` stops the tour at the
+ * bestsellers for as long as the focus is in here.
  */
 const BAG = 2;
 const CARD_X = (i: number) => 2.2 + i * (15.1 + 1.12) + 7.55; // a card's middle, cqw from the left
 const PICK = 3; // the product the tour adds: right of middle, clear of the maintenance card over the left
+const SHELF = "-17.4cqw"; // the page scrolled to the bestsellers
+const LEAVE = 8.1; // seconds into the tour: still at the bestsellers, the pointer gone, about to go back up
 
-export function ShopSite({ active }: { active: boolean }) {
+export function ShopSite({ active, held, onHold }: { active: boolean; held: boolean; onHold: (on: boolean) => void }) {
   const root = useRef<HTMLDivElement>(null);
   const [bag, setBag] = useState(BAG);
   const [liked, setLiked] = useState<string[]>(["oud"]);
@@ -54,7 +57,7 @@ export function ShopSite({ active }: { active: boolean }) {
       .fromTo(q("[data-slide='1'] [data-rise]"), { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.8, stagger: 0.08, ease: "expo.out" }, 1.75)
       .to(q("[data-dot]"), { x: "1.6cqw", duration: 0.8 }, 1.3)
       // down to the bestsellers, and a pointer picks one
-      .to(page, { y: "-17.4cqw", duration: 1.3 }, 3.3)
+      .to(page, { y: SHELF, duration: 1.3 }, 3.3)
       .to(cursor, { autoAlpha: 1, duration: 0.3, ease: "none" }, 3.9)
       .to(cursor, { x: `${CARD_X(PICK) + 2}cqw`, y: "52.4cqw", duration: 1.1, ease: "power3.inOut" }, 3.9)
       .call(() => card()?.setAttribute("data-hover", "true"), [], 4.55)
@@ -64,10 +67,10 @@ export function ShopSite({ active }: { active: boolean }) {
       .to(cursor, { x: "96cqw", y: "40cqw", autoAlpha: 0, duration: 1, ease: "power3.in" }, 7)
       .call(() => card()?.removeAttribute("data-hover"), [], 7.1)
       // back up, and the first campaign again
-      .to(page, { y: 0, duration: 1.3 }, 7.6)
-      .to(next, { clipPath: "inset(0% 100% 0% 0%)", duration: 1 }, 9)
-      .to(q("[data-dot]"), { x: 0, duration: 0.8 }, 9)
-      .set({}, {}, 10.6);
+      .to(page, { y: 0, duration: 1.3 }, LEAVE)
+      .to(next, { clipPath: "inset(0% 100% 0% 0%)", duration: 1 }, LEAVE + 1.4)
+      .to(q("[data-dot]"), { x: 0, duration: 0.8 }, LEAVE + 1.4)
+      .set({}, {}, LEAVE + 3);
     tour.current = t;
     return () => {
       t.kill();
@@ -77,14 +80,28 @@ export function ShopSite({ active }: { active: boolean }) {
 
   useEffect(() => {
     const t = tour.current;
-    if (!t) return;
-    if (active) t.play();
+    if (!t) {
+      gsap.set(root.current!.querySelector("[data-page]"), { y: held ? SHELF : 0 }); // reduced motion: no tour
+      return;
+    }
+    if (held) {
+      t.pause(LEAVE);
+      root.current!.querySelector("[data-hover]")?.removeAttribute("data-hover");
+    } else if (active) t.play();
     else t.pause();
-  }, [active]);
+  }, [active, held]);
 
   const c = (n: number) => `${n}cqw`;
   return (
-    <div ref={root} className="[--focus:var(--color-accent-deep)] [&_button]:outline-offset-[-2px] absolute inset-0 overflow-hidden bg-white" style={{ color: SHOP.ink, fontFamily: SHOP.sans }}>
+    <div
+      ref={root}
+      className="[--focus:var(--color-accent-deep)] [&_button]:outline-offset-[-2px] absolute inset-0 overflow-hidden bg-white"
+      style={{ color: SHOP.ink, fontFamily: SHOP.sans }}
+      onFocus={(e) => e.target.matches(":focus-visible") && onHold(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && onHold(false)}
+      // the browser scrolls this box to reach a focused button, and would leave the shop shifted
+      onScroll={(e) => e.target === e.currentTarget && e.currentTarget.scrollTo(0, 0)}
+    >
       <div data-page="">
         {/* promo */}
         <div className="flex items-center justify-center text-white" style={{ height: c(2.3), background: SHOP.ink, fontSize: c(0.8), gap: c(3) }}>
@@ -129,7 +146,7 @@ export function ShopSite({ active }: { active: boolean }) {
             {example.banners.map((b, i) => (
               <div key={b.id} data-slide={i} className="absolute inset-0" style={{ background: b.tone }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={shot(`banner-${b.id}`)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                <img loading="lazy" src={shot(`banner-${b.id}`)} alt="" className="absolute inset-0 h-full w-full object-cover" />
                 <div className="absolute" style={{ left: c(4.6), top: "50%", transform: "translateY(-50%)", width: c(36) }}>
                   <p data-rise="" className="uppercase" style={{ fontSize: c(0.8), letterSpacing: "0.16em", fontWeight: 600 }}>
                     {b.kicker}
@@ -187,7 +204,7 @@ export function ShopSite({ active }: { active: boolean }) {
       {/* added to bag */}
       <div data-toast="" className="invisible absolute flex items-center bg-white" style={{ right: c(2.2), top: c(9.2), width: c(21), padding: c(0.9), gap: c(0.9), borderRadius: c(0.45), boxShadow: "0 0.6cqw 2.4cqw rgba(59,36,18,0.18)", fontSize: c(0.85) }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={shot(`pack-${toast.id}`)} alt="" className="shrink-0 object-cover" style={{ width: c(3.2), height: c(4.2), borderRadius: c(0.25) }} />
+        <img loading="lazy" src={shot(`pack-${toast.id}`)} alt="" className="shrink-0 object-cover" style={{ width: c(3.2), height: c(4.2), borderRadius: c(0.25) }} />
         <span className="min-w-0">
           <span className="block font-semibold">Added to your bag</span>
           <span className="block truncate" style={{ color: SHOP.grey, marginTop: c(0.2) }}>
@@ -215,7 +232,7 @@ function Card({ p, i, liked, onLike, onAdd }: { p: Product; i: number; liked: bo
     <div data-card={i} className="group">
       <div className="relative overflow-hidden" style={{ aspectRatio: "3 / 4", background: "#f6eee5", borderRadius: c(0.35) }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={shot(`pack-${p.id}`)} alt={`${p.brand} ${p.name}`} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-expo)] group-hover:scale-[1.04] group-data-[hover=true]:scale-[1.04]" />
+        <img loading="lazy" src={shot(`pack-${p.id}`)} alt={`${p.brand} ${p.name}`} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-expo)] group-hover:scale-[1.04] group-data-[hover=true]:scale-[1.04]" />
         {p.badge && (
           <span className="absolute rounded-full" style={{ left: c(0.6), top: c(0.6), padding: `${c(0.25)} ${c(0.6)}`, fontSize: c(0.66), fontWeight: 600, ...badge[p.badge] }}>
             {p.badge === "Sale" ? "−20%" : p.badge}
@@ -229,7 +246,9 @@ function Card({ p, i, liked, onLike, onAdd }: { p: Product; i: number; liked: bo
         <button
           type="button"
           onClick={onAdd}
-          className="absolute translate-y-[120%] rounded-full text-white opacity-0 transition-[opacity,translate] duration-500 ease-[var(--ease-expo)] group-hover:translate-y-0 group-hover:opacity-100 group-data-[hover=true]:translate-y-0 group-data-[hover=true]:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
+          // a dark button: its ring is ice in both themes (deep ice, as on the white page, is 2.4:1 here)
+          data-tone="dark"
+          className="absolute [--focus:var(--color-accent)] translate-y-[120%] rounded-full text-white opacity-0 transition-[opacity,translate] duration-500 ease-[var(--ease-expo)] group-hover:translate-y-0 group-hover:opacity-100 group-data-[hover=true]:translate-y-0 group-data-[hover=true]:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
           style={{ left: c(0.6), right: c(0.6), bottom: c(0.6), height: c(2.3), background: SHOP.ink, fontSize: c(0.8) }}
         >
           Add to bag

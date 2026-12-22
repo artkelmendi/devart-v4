@@ -3,14 +3,14 @@
 import { useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { TextReveal } from "@/components/motion/TextReveal";
-import { TextLink } from "@/components/ui/PillLink";
+import { ArrowUpRight } from "@/components/ui/icons";
 import { bigger, biggerMail } from "@/content/plans";
 import { site } from "@/content/site";
 
 /**
- * Past the plans: a project with its own back end gets its own plan, and developers can get in
- * touch to work together. Two paths side by side, each with its own email; the signal line runs
- * down the gap between them.
+ * Past the plans: a project with its own back end, or a developer who wants to work together. Two
+ * whole panels to press: cobalt for the app (the studio's Full-stack colour) and ivory for the
+ * developer. Pointing at one fills it with ice from below.
  */
 export function Bigger() {
   const root = useRef<HTMLElement>(null);
@@ -19,51 +19,43 @@ export function Bigger() {
     () => {
       if (prefersReducedMotion()) return;
       const q = gsap.utils.selector(root);
-      const tl = gsap.timeline({ scrollTrigger: { trigger: q("[data-paths]")[0], start: "top 82%", once: true } });
-      tl.from(q("[data-path]"), { autoAlpha: 0, y: 24, duration: 1.1, stagger: 0.12, ease: "expo.out" }, 0)
-        .from(q("[data-chip]"), { autoAlpha: 0, y: 10, duration: 0.8, stagger: 0.05, ease: "expo.out" }, 0.35);
+      gsap.from(q("[data-path]"), { y: 80, autoAlpha: 0, duration: 1.2, stagger: 0.12, ease: "expo.out", scrollTrigger: { trigger: q("[data-paths]")[0], start: "top 85%", once: true } });
     },
     { scope: root },
   );
 
   return (
     <section ref={root} id="bigger" className="relative z-10 pt-[var(--section-y)]">
-      {/* hold the signal line in the right margin (the split on desktop) to the end, so it bends after the copy */}
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px [--signal-x:0.975] md:[--signal-x:0.5]" data-signal="0.5" data-signal-at="1" data-signal-spread="8" />
-      <div className="shell">
-        <div className="grid gap-6 [--signal-x:0.955] md:grid-cols-12 md:items-end md:[--signal-x:0.545]" data-signal="0.5" data-signal-spread="12">
-          <TextReveal as="h2" className="type-h2 md:col-span-6">
-            {bigger.title}
-          </TextReveal>
-          <TextReveal as="p" className="max-w-[38ch] text-stone md:col-span-5 md:col-start-8 md:justify-self-end" delay={0.1}>
-            {bigger.intro}
-          </TextReveal>
-        </div>
-
-        <div data-paths="" className="relative mt-[clamp(2.5rem,5vw,4.5rem)] grid [--signal-x:0.975] md:grid-cols-12 md:[--signal-x:0.5]" data-signal="0.5" data-signal-spread="8">
-          {bigger.paths.map((p, i) => (
-            <div
-              key={p.id}
-              data-path=""
-              className={`flex flex-col gap-5 py-[clamp(1.75rem,3.5vw,3rem)] md:col-span-6 ${i === 0 ? "md:pr-[clamp(2rem,5vw,5rem)]" : "md:pl-[clamp(2rem,5vw,5rem)]"}`}
-            >
-              <h3 className="text-[clamp(1.45rem,1rem+1.5vw,2.4rem)] font-[540] leading-[1.08] tracking-[-0.025em] [font-variation-settings:'wdth'_104] [text-wrap:balance]">
-                {p.title}
-              </h3>
-              <p className="max-w-[46ch] text-stone">{p.line}</p>
-              {p.stack.length > 0 && (
-                <ul className="flex flex-wrap gap-2" aria-label="What it’s built with">
-                  {p.stack.map((s) => (
-                    <li key={s} data-chip="" className="rounded-full border border-ivory/20 px-3.5 py-1.5 text-label text-stone">
-                      {s}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <TextLink href={biggerMail(site.email, p)} label={p.cta} className="mt-auto pt-2 text-[1.05rem] hover:text-accent" data-cursor="Write" />
-            </div>
-          ))}
-        </div>
+      <div className="shell [--signal-x:0.955] md:[--signal-x:0.7]" data-signal="0.5" data-signal-spread="12">
+        <TextReveal as="h2" className="type-h2">
+          {bigger.title}
+        </TextReveal>
+      </div>
+      <div data-paths="" className="mt-[clamp(2rem,4vw,3.5rem)] grid gap-1.5 px-2 md:grid-cols-2 md:gap-2.5 lg:px-3">
+        {bigger.paths.map((p, i) => (
+          <a
+            key={p.id}
+            data-path=""
+            href={biggerMail(site.email, p)}
+            data-cursor="Write"
+            data-tone={i ? undefined : "dark"}
+            className={`group ${i ? "bg-ivory text-ink [--focus:var(--color-ink)]" : "bg-accent-deep text-ivory"} relative flex hover:[--focus:#0d0c0a] min-h-[clamp(15rem,24vw,23rem)] flex-col justify-between gap-10 overflow-hidden rounded-[22px] p-[clamp(1.25rem,2.6vw,2.5rem)] outline-offset-[-8px] lg:rounded-[30px]`}
+          >
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 origin-bottom scale-y-0 transition-transform duration-700 ease-[var(--ease-expo)] group-hover:scale-y-100"
+              style={{ background: "var(--solo)" }}
+            />
+            <span className="relative flex items-start justify-between gap-6 transition-colors duration-500 group-hover:text-[#0d0c0a]">
+              <span className="max-w-[9em] text-[clamp(2rem,1.1rem+2.9vw,4rem)] font-[560] leading-[1] tracking-[-0.04em] [font-variation-settings:'wdth'_104]">{p.title}</span>
+              <ArrowUpRight className="mt-[0.3em] size-[clamp(1.6rem,1rem+1.6vw,2.6rem)] shrink-0 transition-transform duration-700 ease-[var(--ease-expo)] group-hover:rotate-45" />
+            </span>
+            <span className="relative text-[1.0625rem] leading-snug transition-colors duration-500 group-hover:text-[#0d0c0a] lg:text-[1.1875rem]">
+              <span className="block max-w-[32ch]">{p.line}</span>
+              <span className="sr-only">{p.cta}</span>
+            </span>
+          </a>
+        ))}
       </div>
     </section>
   );

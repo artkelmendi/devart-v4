@@ -8,31 +8,26 @@ import { scrim } from "@/lib/ease";
 
 const TOP_SCRIM = scrim("to bottom", "20,12,6", 0.38);
 const LOW_SCRIM = scrim("to top", "20,12,6", 0.6);
-const CLIP_SCRIM = scrim("to top", "20,12,6", 0.55);
 
 /**
  * The Video plan: a short reel for the example shop's bestseller, playing on a phone (`ReelScreen`,
- * for a PhoneMock `content` slot), and its edit (`EditStrip`): the clips on a track, the music under
- * them and an ice playhead that runs in step with the reel. One GSAP timeline plays the reel; it
- * tells the strip where it is through a small bus, since the two sit apart on the stage.
+ * for a PhoneMock `content` slot). One GSAP timeline plays it.
  * Four clips, cut with quick wipes: a slow push in on the bottle, its notes, a full turn on the
  * plinth (24 rendered frames, public/plans/esenca/spin.webp) and where to order.
  */
-export const CLIPS = [
-  { label: "Intro", dur: 1.8, thumb: "reel-intro" },
-  { label: "Notes", dur: 1.7, thumb: "" },
-  { label: "Turn", dur: 1.7, thumb: "camp-ambre" },
-  { label: "Order", dur: 1.6, thumb: "" },
+const CLIPS = [
+  { label: "Intro", dur: 1.8 },
+  { label: "Notes", dur: 1.7 },
+  { label: "Turn", dur: 1.7 },
+  { label: "Order", dur: 1.6 },
 ];
 const TOTAL = CLIPS.reduce((s, c) => s + c.dur, 0);
 const STARTS = CLIPS.map((_, i) => CLIPS.slice(0, i).reduce((s, c) => s + c.dur, 0));
 const FRAMES = 24; // the turn: 6 × 4 frames in one sheet
 
-export type ReelBus = Set<(t: number) => void>;
-
 const p = product(example.reel.product as "ambre");
 
-export function ReelScreen({ active, bus }: { active: boolean; bus: ReelBus }) {
+export function ReelScreen({ active }: { active: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
 
@@ -46,7 +41,7 @@ export function ReelScreen({ active, bus }: { active: boolean; bus: ReelBus }) {
       const f = Math.min(FRAMES - 1, Math.floor(frame.f));
       spin.style.backgroundPosition = `${(f % 6) * 20}% ${Math.floor(f / 6) * (100 / 3)}%`;
     };
-    const t = gsap.timeline({ paused: true, repeat: -1, onUpdate: () => bus.forEach((fn) => fn(t.time())) });
+    const t = gsap.timeline({ paused: true, repeat: -1 });
     gsap.set(clips, { clipPath: "inset(0% 0% 0% 100%)" });
     gsap.set(clips[0], { clipPath: "inset(0% 0% 0% 0%)" });
 
@@ -75,7 +70,7 @@ export function ReelScreen({ active, bus }: { active: boolean; bus: ReelBus }) {
       t.kill();
       tl.current = null;
     };
-  }, [bus]);
+  }, []);
 
   useEffect(() => {
     const t = tl.current;
@@ -92,7 +87,7 @@ export function ReelScreen({ active, bus }: { active: boolean; bus: ReelBus }) {
       {/* 1 */}
       <div data-clip="" className={clip} style={{ background: "#c98448", color: "#2b1406" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img data-c1-img="" src={shot("reel-intro")} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img data-c1-img="" loading="lazy" src={shot("reel-intro")} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-x-[8cqw] top-[24cqw] text-center">
           <p data-c1-brand="" style={{ ...caps, fontSize: "3.4cqw" }}>
             {p.brand}
@@ -139,7 +134,7 @@ export function ReelScreen({ active, bus }: { active: boolean; bus: ReelBus }) {
       <div data-clip="" className={`${clip} flex flex-col items-center justify-center px-[8cqw] text-center`} style={{ background: SHOP.ink, color: "#fff" }}>
         <span data-c4-card="" className="relative block overflow-hidden" style={{ width: "52cqw", height: "66cqw", borderRadius: "3cqw" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={shot("camp-ambre")} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img loading="lazy" src={shot("camp-ambre")} alt="" className="absolute inset-0 h-full w-full object-cover" />
         </span>
         <p className="mt-[7cqw] overflow-hidden">
           <span data-c4-text="" className="block" style={{ ...serif, fontSize: "11cqw" }}>
@@ -196,85 +191,6 @@ export function ReelScreen({ active, bus }: { active: boolean; bus: ReelBus }) {
       </div>
       <div className="absolute inset-x-0" style={{ bottom: pt(22), height: pt(2.5), background: "rgba(255,255,255,0.28)" }}>
         <span data-progress="" className="block h-full origin-left bg-white" />
-      </div>
-    </div>
-  );
-}
-
-/** The edit: time ruler, the four clips (with a frame of each), the music and the playhead. Sized in cqw of itself. */
-export function EditStrip({ bus }: { bus: ReelBus }) {
-  const root = useRef<HTMLDivElement>(null);
-  const code = useRef<HTMLSpanElement>(null);
-  const fills = ["#c98448", p.tone, "#d99a63", SHOP.ink];
-
-  useEffect(() => {
-    const el = root.current!;
-    let last = -1;
-    const fn = (t: number) => {
-      el.style.setProperty("--p", String(t / TOTAL));
-      let at = 0;
-      STARTS.forEach((s, i) => t >= s && (at = i));
-      if (at !== last) {
-        last = at;
-        el.querySelectorAll<HTMLElement>("[data-cut]").forEach((c, i) => (c.dataset.on = String(i === at)));
-      }
-      if (code.current) code.current.textContent = `00:0${Math.floor(t)}.${Math.floor((t % 1) * 10)}`;
-    };
-    bus.add(fn);
-    return () => {
-      bus.delete(fn);
-    };
-  }, [bus]);
-
-  // the music: a fixed, made-up waveform (so it never changes between renders)
-  const bars = Array.from({ length: 72 }, (_, i) => 0.28 + 0.62 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.43 + 1)));
-
-  return (
-    <div ref={root} className="relative overflow-hidden rounded-[14px] border border-ivory/10 bg-ink-2 [container-type:inline-size]" style={{ "--p": 0 } as CSSProperties}>
-      <div className="px-[3.2cqw] pb-[3cqw] pt-[2.4cqw]">
-        <div className="flex items-baseline justify-between text-mute" style={{ fontSize: "max(10px, 2.3cqw)" }}>
-          <span>Reel · {example.reel.title}</span>
-          <span ref={code} className="type-mono text-stone" style={{ fontSize: "inherit" }}>
-            00:00.0
-          </span>
-        </div>
-        <div className="relative mt-[2cqw]">
-          {/* ruler */}
-          <div className="flex justify-between text-mute/70 type-mono" style={{ fontSize: "max(9px, 1.9cqw)" }}>
-            {[0, 2, 4, 6].map((s) => (
-              <span key={s}>{s}s</span>
-            ))}
-          </div>
-          {/* video track: a frame of each clip under its name */}
-          <div className="mt-[1.2cqw] flex gap-[0.6cqw]" style={{ height: "8cqw" }}>
-            {CLIPS.map((c, i) => (
-              <span
-                key={c.label}
-                data-cut=""
-                data-on="false"
-                className="relative flex items-end overflow-hidden rounded-[0.9cqw] px-[1.2cqw] pb-[0.9cqw] font-medium text-white outline-offset-[-0.35cqw] transition-[outline-color] duration-300 data-[on=true]:outline data-[on=true]:outline-[0.35cqw] data-[on=true]:outline-ivory"
-                style={{ flex: c.dur, background: fills[i], fontSize: "max(9px, 2cqw)", boxShadow: i === 3 ? "inset 0 0 0 1px rgba(245,241,234,0.16)" : undefined }}
-              >
-                {c.thumb && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={shot(c.thumb)} alt="" className="absolute inset-0 h-full w-full object-cover" />
-                )}
-                <span className="absolute inset-0" style={{ background: CLIP_SCRIM }} />
-                <span className="relative">{c.label}</span>
-              </span>
-            ))}
-          </div>
-          {/* music track */}
-          <div className="mt-[1cqw] flex items-center gap-[0.35cqw] rounded-[0.9cqw] bg-ivory/[0.05] px-[1cqw]" style={{ height: "6cqw" }}>
-            {bars.map((h, i) => (
-              <span key={i} className="flex-1 rounded-full bg-ivory/35" style={{ height: `${h * 100}%` }} />
-            ))}
-          </div>
-          {/* playhead: the "now" line */}
-          <span className="pointer-events-none absolute -top-[0.6cqw] bottom-0 w-[2px] -translate-x-1/2 bg-accent" style={{ left: "calc(var(--p) * 100%)" }}>
-            <span className="absolute -left-[0.9cqw] -top-[0.4cqw] size-[2cqw] rounded-full bg-accent" />
-          </span>
-        </div>
       </div>
     </div>
   );

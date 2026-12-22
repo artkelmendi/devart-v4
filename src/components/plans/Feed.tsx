@@ -100,7 +100,7 @@ export function Feed({ active }: { active: boolean }) {
             <span key={h} className="flex flex-col items-center" style={{ gap: pt(6), width: pt(64) }}>
               <span className="block overflow-hidden rounded-full" style={{ width: pt(64), height: pt(64), boxShadow: `0 0 0 ${pt(1)} ${IG.line}`, padding: pt(3), background: IG.bg }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={shot(img)} alt="" className="block h-full w-full rounded-full object-cover" style={{ objectPosition: "50% 45%" }} />
+                <img loading="lazy" src={shot(img)} alt="" className="block h-full w-full rounded-full object-cover" style={{ objectPosition: "50% 45%" }} />
               </span>
               <span className="w-full truncate text-center" style={{ fontSize: pt(12) }}>
                 {h}
@@ -159,7 +159,7 @@ function Post({ n }: { n: number }) {
   const caps = (size: number, extra?: CSSProperties): CSSProperties => ({ fontSize: `${size}cqw`, letterSpacing: "0.14em", fontWeight: 600, textTransform: "uppercase", ...extra });
   const img = (name: string, style?: CSSProperties) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={shot(name)} alt="" className="absolute inset-0 h-full w-full object-cover" style={style} />
+    <img loading="lazy" src={shot(name)} alt="" className="absolute inset-0 h-full w-full object-cover" style={style} />
   );
 
   switch (n % 8) {
