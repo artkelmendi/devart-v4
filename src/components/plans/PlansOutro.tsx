@@ -14,7 +14,7 @@ import { doors } from "@/components/plans/doors";
  * The studio page's ways into the plans (mounted on the index only). The browser keeps showing the
  * last picture of this page until the plans page paints, and that page opens on the same picture
  * (see ENTER_SCRIPT), so the two read as one move and nothing is ever seen loading:
- *   any link to /plans/ (nav, menu, tenth screen, button): an ice ring opens from where you clicked
+ *   any link to /plans/ (nav, menu, the visitor's work screen, button): an ice ring opens from where you clicked
  *     with ink right behind it, and on the ink the plans page's whole top builds itself: its title,
  *     its line and the three steps, placed by the same code (placeSteps);
  *   a door (PlansDoors): it swings open, you walk through, and its colour fills the screen.

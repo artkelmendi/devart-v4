@@ -1,14 +1,15 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { gsap, useGSAP, isFinePointer, prefersReducedMotion } from "@/lib/gsap";
 import { asset } from "@/lib/asset";
-import { projects } from "@/content/projects";
 import { quality, onQuality } from "@/lib/quality";
 import { easeGradient } from "@/lib/ease";
 
 // clearest in the band between the copy and the wordmark, gone toward the headline
-const MASK = easeGradient("radial", "ellipse 74% 60% at 60% 66%", [["#000", "18%"], ["rgba(0,0,0,0.42)", "54%"], ["rgba(0,0,0,0)", "86%"]]);
+const WALL_LG = easeGradient("radial", "ellipse 74% 60% at 60% 66%", [["#000", "18%"], ["rgba(0,0,0,0.42)", "54%"], ["rgba(0,0,0,0)", "86%"]]);
+// on phones the copy lies over the wall, so it is clear only between the buttons and the wordmark
+const WALL_SM = easeGradient("radial", "ellipse 96% 36% at 62% 69%", [["#000", "20%"], ["rgba(0,0,0,0.3)", "62%"], ["rgba(0,0,0,0.1)", "100%"]]);
 
 /**
  * Behind the hero: the real client sites drifting in columns on a tilted plane, dimmed into
@@ -34,13 +35,16 @@ function Grain() {
 }
 
 /* ------------------------------------------------------------------ work wall */
-const COLS: { kind: "d" | "m"; order: number[]; dur: number; up: boolean }[] = [
-  { kind: "d", order: [0, 1, 2, 3, 4, 5, 6, 7], dur: 110, up: true },
-  { kind: "m", order: [3, 7, 6, 5, 1, 4, 0, 2], dur: 90, up: false },
-  { kind: "d", order: [2, 4, 7, 0, 6, 5, 1, 3], dur: 125, up: true },
-  { kind: "d", order: [5, 3, 1, 6, 7, 0, 2, 4], dur: 105, up: false },
-  { kind: "m", order: [1, 0, 4, 2, 6, 7, 5, 3], dur: 95, up: true },
-  { kind: "d", order: [7, 6, 4, 2, 5, 1, 3, 0], dur: 120, up: false },
+// eight sites a column whatever the number of projects, so the wall costs the same to move as it
+// grows. The fourth and fifth of each column are in the middle of the hero when the page opens;
+// dark and light sites take turns, and no two neighbours show the same one there
+const COLS: { kind: "d" | "m"; sites: string[]; dur: number; up: boolean }[] = [
+  { kind: "d", sites: ["aureberries", "ziposhop", "ecoclean", "eurodent", "tuningshop", "gphotel", "autodekorgafuri", "wolfshop"], dur: 110, up: true },
+  { kind: "m", sites: ["wolfshop", "autodekorgold", "baulipa", "curri", "eurodent", "aureberries", "ziposhop", "autodekorgafuri"], dur: 90, up: false },
+  { kind: "d", sites: ["gphotel", "curri", "wolfshop", "autodekorgold", "baulipa", "ecoclean", "eurodent", "aureberries"], dur: 125, up: true },
+  { kind: "d", sites: ["tuningshop", "baulipa", "aureberries", "ziposhop", "autodekorgafuri", "gphotel", "curri", "wolfshop"], dur: 105, up: false },
+  { kind: "m", sites: ["ecoclean", "eurodent", "autodekorgafuri", "gphotel", "autodekorgold", "baulipa", "tuningshop", "ziposhop"], dur: 95, up: true },
+  { kind: "d", sites: ["eurodent", "autodekorgafuri", "gphotel", "ecoclean", "wolfshop", "autodekorgold", "baulipa", "curri"], dur: 120, up: false },
 ];
 
 function WorkWall() {
@@ -53,8 +57,10 @@ function WorkWall() {
       const cols = gsap.utils.toArray<HTMLElement>("[data-col]", el);
       const reduce = prefersReducedMotion();
 
+      // each column holds its sites twice and moves by one set, half a set either side of the
+      // plane's middle, so neither end ever comes into view
       const tweens = cols.map((c, i) =>
-        gsap.fromTo(c, { yPercent: COLS[i].up ? 0 : -50 }, { yPercent: COLS[i].up ? -50 : 0, duration: COLS[i].dur, ease: "none", repeat: -1 }),
+        gsap.fromTo(c, { yPercent: COLS[i].up ? 25 : -25 }, { yPercent: COLS[i].up ? -25 : 25, duration: COLS[i].dur, ease: "none", repeat: -1 }),
       );
       if (reduce) tweens.forEach((t) => t.pause(0.3 * t.duration()));
 
@@ -94,34 +100,31 @@ function WorkWall() {
   return (
     <div
       ref={root}
-      className="absolute inset-0 [perspective:1800px]"
-      style={{ opacity: 0.36, WebkitMaskImage: MASK, maskImage: MASK }}
+      className="absolute inset-0 [mask-image:var(--wall-sm)] [perspective:1800px] md:[mask-image:var(--wall-lg)]"
+      style={{ opacity: 0.36, "--wall-sm": WALL_SM, "--wall-lg": WALL_LG } as CSSProperties}
     >
       <div data-plane="" className="absolute left-[58%] top-1/2">
         <div
-          className="flex w-max items-start gap-[1.6svmax]"
+          className="flex w-max items-center gap-[1.6svmax]"
           style={{ transform: "translate(-50%, -50%) rotateX(24deg) rotateZ(-13deg)", transformStyle: "preserve-3d" }}
         >
           {COLS.map((c, i) => (
             <div key={i} className="overflow-visible">
               <div data-col="" className="flex flex-col gap-[1.6svmax] pb-[1.6svmax]">
-                {[...c.order, ...c.order].map((n, k) => {
-                  const p = projects[n % projects.length];
-                  return (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      key={k}
-                      src={asset(`/work/thumb/${p.slug}${c.kind === "m" ? "-m" : ""}.jpg`)}
-                      alt=""
-                      decoding="async"
-                      className={
-                        c.kind === "m"
-                          ? "block aspect-[360/734] w-[8.4svmax] max-w-none rounded-[1.1svmax] object-cover ring-1 ring-ivory/10"
-                          : "block aspect-[16/10] w-[21svmax] max-w-none rounded-[0.5svmax] object-cover ring-1 ring-ivory/10"
-                      }
-                    />
-                  );
-                })}
+                {[...c.sites, ...c.sites].map((slug, k) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={k}
+                    src={asset(`/work/thumb/${slug}${c.kind === "m" ? "-m" : ""}.jpg`)}
+                    alt=""
+                    decoding="async"
+                    className={
+                      c.kind === "m"
+                        ? "block aspect-[360/734] w-[8.4svmax] max-w-none rounded-[1.1svmax] object-cover ring-1 ring-ivory/10"
+                        : "block aspect-[16/10] w-[21svmax] max-w-none rounded-[0.5svmax] object-cover ring-1 ring-ivory/10"
+                    }
+                  />
+                ))}
               </div>
             </div>
           ))}

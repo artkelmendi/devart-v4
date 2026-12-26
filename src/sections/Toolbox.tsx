@@ -140,7 +140,7 @@ export function Toolbox() {
   );
 
   return (
-    <section id="toolbox" data-signal="0.12" data-signal-at="0.6" data-signal-spread="40" className="relative z-10 [--signal-x:0.965] lg:[--signal-x:0.12]">
+    <section id="toolbox" data-signal="0.12" data-signal-at="0.6" data-signal-spread="40" className="relative z-10 [--signal-x:0.965] max-md:[--signal-spread:6] max-md:[--signal-x:0.97] lg:[--signal-x:0.12]">
       {/* the signal line runs beside the names: in the labels' column, or down the right margin */}
       <div className="shell">
         <div className="mb-[clamp(2.5rem,5vw,4.5rem)] grid gap-6 md:grid-cols-12 md:items-end">

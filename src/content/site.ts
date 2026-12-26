@@ -24,7 +24,7 @@ export const site = {
     lead: "Software that moves",
     words: ["signals.", "brands.", "products.", "people."],
     intro:
-      "I’m Art Kelmendi, a software engineer. By day I write C and C++ for baseband radios. By night I design motion, build full-stack products and make websites for businesses.",
+      "I’m Art Kelmendi, a software engineer. By day I write C and C++ for baseband and radio. By night I design motion, build full-stack products and make websites for businesses.",
     primary: { label: "Start a project", href: "#contact" },
     secondary: { label: "See the work", href: "#work" },
     status: "Taking on freelance projects",
@@ -32,7 +32,7 @@ export const site = {
   about:
     "Radio software runs on a budget of microseconds, and nothing ships until a pipeline of tests says yes. I bring that same discipline to the web: motion with physics behind it, products built end to end, and websites that make good businesses look the part.",
   aboutFacts: [
-    { k: "By day", theme: "light", v: "Embedded software engineer in telecom R&D. C and C++ for baseband radio, CI/CD, test automation." },
+    { k: "By day", theme: "light", v: "Embedded software engineer in telecom R&D. C and C++ for baseband and radio, CI/CD, test automation." },
     { k: "By night", theme: "dark", v: "devart. — an independent studio for motion design, full-stack products and business websites." },
   ],
 } as const;

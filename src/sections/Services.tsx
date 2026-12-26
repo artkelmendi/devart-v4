@@ -67,7 +67,7 @@ function ServiceCard({ s }: { s: Service }) {
 export function Services() {
   return (
     <section id="services" className="relative z-10 pb-[var(--section-y)]">
-      <div className="shell" data-signal="0.72" data-signal-at="0.2">
+      <div className="shell max-md:[--signal-spread:6] max-md:[--signal-x:0.97]" data-signal="0.72" data-signal-at="0.2">
         {/* signal waypoint in the gap between heading and intro, so the line never crosses the copy */}
         <div className="mb-[clamp(2.5rem,6vw,5rem)] grid gap-6 md:grid-cols-12 md:items-end" data-signal="0.58" data-signal-at="0.5">
           <TextReveal as="h2" className="type-h2 md:col-span-7">

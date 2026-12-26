@@ -75,7 +75,7 @@ export function Assurance() {
 
         <div data-logos="" className="mt-[clamp(4rem,8vw,7rem)] [--signal-x:0.965]" data-signal="0.5" data-signal-spread="10">
           <p className="text-label text-mute">Sites already built and running</p>
-          <ul className="mt-6 flex flex-wrap items-center gap-x-[clamp(2rem,4vw,3.5rem)] gap-y-7">
+          <ul className="mt-6 grid grid-cols-2 items-center gap-x-6 gap-y-7 sm:grid-cols-3 lg:grid-cols-6">
             {projects.map((p) => (
               <li key={p.slug} data-logo="">
                 <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex text-ivory/50 transition-colors duration-300 hover:text-ivory" data-cursor="Visit" aria-label={`${p.name}, live site`}>

@@ -10,8 +10,8 @@ import { easeGradient } from "@/lib/ease";
  *
  * Screenshots should be the Safari web area: 440×897 pt (any @x). Several `screens` stack
  * (first on top) so a parent can wipe between them via [data-phone-screen].
- * A `strip` screen is a four-screen scroll capture (440×3588 pt) shown from its top; a parent
- * scrolls the page by moving [data-phone-strip] (yPercent -75 reaches the last screen).
+ * A `strip` screen is a scroll capture that many screens tall (usually four: 440×3588 pt) shown
+ * from its top; a parent scrolls the page by moving [data-phone-strip] (lib/screenScroll.ts).
  * `defer` leaves the image unloaded (its URL in data-src) until a parent asks for it.
  * `content` puts live markup in the web area instead of a capture (sized in cqw of that area;
  * `src` is then only a key). `app` drops the Safari bar, for an app's screen (the plans page's
@@ -27,8 +27,8 @@ export type PhoneScreen = {
   /** light page → dark status text, light glass; dark page → the reverse */
   tone: "light" | "dark";
   alt?: string;
-  /** src is a four-screen scroll capture, not a single screen */
-  strip?: boolean;
+  /** src is a scroll capture this many screens tall, not a single screen */
+  strip?: number;
   /** don't load until a parent copies data-src to src */
   defer?: boolean;
   /** live markup for the web area instead of an image; 100cqw = the page's width */
@@ -178,7 +178,7 @@ function Screen({ s, first, priority }: { s: PhoneScreen; first: boolean; priori
             decoding="async"
             draggable={false}
             className="block h-auto w-full max-w-none"
-            style={{ aspectRatio: "440 / 3588" }}
+            style={{ aspectRatio: `440 / ${897 * s.strip}` }}
           />
         </div>
       ) : (

@@ -285,7 +285,7 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [rol
 
 /* Preloader failsafe: if JS never takes over, fade the overlay out */
 @keyframes preloader-failsafe { to { opacity: 0; visibility: hidden; } }
-/* the tenth work screen's caret (WorkYours) */
+/* the visitor's own work screen's caret, and the logo index's (WorkYours, Work) */
 @keyframes caret { 50% { opacity: 0; } }
 .preloader-failsafe { animation: preloader-failsafe 0.6s 5s forwards; }
 /* plans page: a new post lands on the feed */

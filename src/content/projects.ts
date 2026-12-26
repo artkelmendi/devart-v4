@@ -2,13 +2,16 @@ import { asset } from "@/lib/asset";
 import type { PhoneScreen } from "@/components/ui/PhoneMock";
 
 /**
- * Selected work. Screenshots live in /public/work (captured from the live sites on 2026-12-06).
- * Add a project: drop the masters `<slug>.jpg` (1440×900 @1.5x) and `<slug>-m.jpg` in /public/work, then
- * the copies the page actually loads, each sized to what it is shown at: /public/work/thumb (960 and
- * 360 wide, hero wall), /public/work/laptop/<slug>.webp (1200 wide) and /public/work/phone/<slug>.webp
- * (400 wide) for the Websites card's devices, a four-screen scroll capture in /public/work/scroll
- * (800×2000) and a four-screen phone capture in /public/work/mstrip (600×4895: 440×897 pt Safari
- * screens, iPhone user agent); then add an entry. The masters themselves are never loaded.
+ * Selected work. Screenshots live in /public/work, captured from the live sites.
+ * Add a project (or take its pictures again when the site changes):
+ *   node tools/capture.mjs <dir> <slug>=<url>   then   python tools/pictures.py <dir> <slug>
+ * makes the masters `<slug>.jpg` (1440×900 @1.5x) and `<slug>-m.jpg` in /public/work, and the copies
+ * the page actually loads, each sized to what it is shown at: /public/work/thumb (960 and 360 wide,
+ * hero wall), /public/work/laptop/<slug>.webp (1200 wide) and /public/work/phone/<slug>.webp (400 wide)
+ * for the Websites card's devices, a scroll capture of up to four screens in /public/work/scroll
+ * (800×2000) and one for phones in /public/work/mstrip (600×4895: 440×897 pt Safari screens, iPhone
+ * user agent); then add an entry. A page shorter than four screens gives a shorter capture; the
+ * screens stop where it ends. The masters themselves are never loaded.
  * Logos: /public/logos/<slug>.png, a white-on-transparent mask 128 px tall captured from the live
  * site's header (the clients agreed to their logos being shown); `logo` is its width ÷ height.
  * `<slug>-m.jpg` is the Safari web area of an iPhone Pro Max: 440×897 pt @2x (the 59 pt status bar
@@ -26,7 +29,13 @@ export type Project = {
   phone: { bar: string; tone: "light" | "dark" };
   /** width ÷ height of the client's logo, /public/logos/<slug>.png (see <ClientLogo/>) */
   logo: number;
+  /** the captures' height in screens, [desktop, phone], when the page ends before the fourth */
+  tall?: [number, number];
 };
+
+/** how many sites there are, as a word for running text ("Eleven recent builds…") */
+export const siteCount = () =>
+  ["eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"][projects.length - 8] ?? String(projects.length);
 
 export const projects: Project[] = [
   {
@@ -83,6 +92,29 @@ export const projects: Project[] = [
     domain: "aureberries.com",
     phone: { bar: "#13111f", tone: "dark" },
     logo: 3.164,
+  },
+  {
+    slug: "autodekorgafuri",
+    name: "Auto Dekor Gafuri",
+    client: "Car body parts, Pejë",
+    summary: "A dark, quiet shop for a workshop that has been at it since 1991: pick your car by its badge, find the part, and see what the workshop has rebuilt.",
+    tags: ["Next.js", "E-commerce", "Car finder"],
+    url: "https://artkelmendi.github.io/autodekorgafuri/",
+    domain: "autodekorgafuri",
+    phone: { bar: "#060709", tone: "dark" },
+    logo: 9.133,
+  },
+  {
+    slug: "autodekorgold",
+    name: "Auto Dekor Gold",
+    client: "Body kits and car styling, Pejë",
+    summary: "A full online shop for body kits, lights and wraps: search, a bag and checkout, and an admin where the owner sets the prices and gets the orders.",
+    tags: ["Next.js", "Cloudflare", "E-commerce"],
+    url: "https://artkelmendi.github.io/autodekorgold/",
+    domain: "autodekorgold",
+    phone: { bar: "#12110e", tone: "dark" },
+    logo: 10.727,
+    tall: [3.472, 3.567],
   },
   {
     slug: "gphotel",
@@ -154,9 +186,9 @@ export function laptopScreen(p: Project): PhoneScreen {
 }
 
 /**
- * The project's phone scroll capture: four iPhone Safari screens (600×4895) for the work index's
- * phones, which scroll it by moving [data-phone-strip].
+ * The project's phone scroll capture: up to four iPhone Safari screens (600×4895) for the work
+ * index's phones, which scroll it by moving [data-phone-strip].
  */
 export function phoneStrip(p: Project): PhoneScreen {
-  return { ...phoneScreen(p), src: asset(`/work/mstrip/${p.slug}.webp`), strip: true };
+  return { ...phoneScreen(p), src: asset(`/work/mstrip/${p.slug}.webp`), strip: p.tall?.[1] ?? 4 };
 }

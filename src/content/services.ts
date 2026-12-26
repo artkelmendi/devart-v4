@@ -48,7 +48,7 @@ export const services: Service[] = [
     id: "embedded",
     title: "Embedded systems",
     line: "Where the rigor comes from.",
-    body: "My full-time work: C and C++ for baseband radio, where timing is measured in microseconds and every change goes through automated tests before it ships.",
+    body: "My full-time work: C and C++ for baseband and radio, where timing is measured in microseconds and every change goes through automated tests before it ships.",
     points: ["C / C++", "Real-time software", "Test automation", "CI/CD pipelines"],
     theme: "ink",
     demo: "carrier",

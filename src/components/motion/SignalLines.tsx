@@ -29,6 +29,7 @@ import { easeStops } from "@/lib/ease";
  *   data-signal-at="0.3"           …at 30% down the element (default 0.5)
  *   style="--signal-x: 0.6"        responsive x for a waypoint (overrides data-signal)
  *   data-signal-spread="60"        braid width in px around a waypoint or origin
+ *   style="--signal-spread: 6"     responsive braid width for a waypoint (overrides the above)
  *   data-signal-node               strands converge through this element and it rings
  *                                  when packets pass (see lib/signal.ts)
  *   data-signal-end                end point (centre of the element)
@@ -135,11 +136,13 @@ export function SignalLines({ strands = 6, palette }: { strands?: number; palett
       document.querySelectorAll<HTMLElement>("[data-signal]").forEach((el) => {
         if (!rendered(el)) return;
         const r = el.getBoundingClientRect();
-        const cssX = parseFloat(getComputedStyle(el).getPropertyValue("--signal-x"));
+        const css = getComputedStyle(el);
+        const cssX = parseFloat(css.getPropertyValue("--signal-x"));
+        const cssSpread = parseFloat(css.getPropertyValue("--signal-spread"));
         raw.push({
           x: (Number.isFinite(cssX) ? cssX : parseFloat(el.dataset.signal || "0.5")) * W,
           y: docY(r, parseFloat(el.dataset.signalAt || "0.5")),
-          spread: parseFloat(el.dataset.signalSpread || String(defSpread)),
+          spread: Number.isFinite(cssSpread) ? cssSpread : parseFloat(el.dataset.signalSpread || String(defSpread)),
           m: 0,
         });
       });
@@ -171,6 +174,15 @@ export function SignalLines({ strands = 6, palette }: { strands?: number; palett
         const p1 = pts[Math.min(pts.length - 1, k + 1)];
         pts[k].m = p1.y === p0.y ? 0 : ((p1.x - p0.x) / (p1.y - p0.y)) * 0.9;
         if (k === 0 || k === pts.length - 1 || pts[k].node) pts[k].m = 0;
+        else {
+          // never swing past a waypoint: no steeper than three times the gentler neighbour, and
+          // upright where the line turns back or runs straight down (it used to drift over the copy
+          // beside the gap it was meant to run in)
+          const s0 = (pts[k].x - p0.x) / (pts[k].y - p0.y);
+          const s1 = (p1.x - pts[k].x) / (p1.y - pts[k].y);
+          const most = s0 * s1 <= 0 ? 0 : 3 * Math.min(Math.abs(s0), Math.abs(s1));
+          pts[k].m = Math.max(-most, Math.min(most, pts[k].m));
+        }
       }
       ready = pts.length > 1;
     }

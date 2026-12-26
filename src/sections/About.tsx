@@ -5,7 +5,7 @@ import { site } from "@/content/site";
 
 export function About() {
   return (
-    <section id="about" data-signal="0.9" data-signal-spread="40" className="relative z-10 py-[var(--section-y)]">
+    <section id="about" data-signal="0.9" data-signal-spread="40" className="relative z-10 py-[var(--section-y)] max-md:[--signal-spread:6] max-md:[--signal-x:0.97]">
       <div className="shell">
         <h2 className="sr-only">About</h2>
         <ScrollHighlight className="type-lead max-w-[27em] text-ivory">{site.about}</ScrollHighlight>

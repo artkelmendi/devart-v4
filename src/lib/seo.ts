@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/content/site";
-import { projects } from "@/content/projects";
+import { projects, siteCount } from "@/content/projects";
 import { plans } from "@/content/plans";
 
 /**
@@ -22,8 +22,7 @@ export const PAGES = {
   home: {
     path: "/",
     title: "devart. — Websites, products & motion by Art Kelmendi",
-    description:
-      "Art Kelmendi’s studio for business websites, full-stack products and motion design. See nine sites built for businesses, and the monthly plans.",
+    description: `Art Kelmendi’s studio for business websites, full-stack products and motion design. See ${siteCount()} sites built for businesses, and the monthly plans.`,
     image: "/og/home.png",
     imageAlt: "devart.: “Software that moves brands.” over a wall of client websites",
   },

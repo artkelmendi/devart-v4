@@ -8,9 +8,9 @@ import { asset } from "@/lib/asset";
 import { plans } from "@/content/plans";
 
 /**
- * The tenth screen: empty, and the visitor's. After nine finished sites, a page of plain colour
+ * The last screen: empty, and the visitor's. After the finished sites, a page of plain colour
  * with a caret typing "Your café", "Your clinic"…, taking the next plan's colour with each word;
- * it leads to the plans. It also closes the hole nine sites leave in two columns.
+ * it leads to the plans. It also closes the hole an odd number of sites leaves in two columns.
  */
 const words = ["café", "clinic", "shop", "studio", "gym", "hotel"];
 const fill = (k: number) => plans[k % plans.length].fill;
@@ -52,7 +52,11 @@ export function WorkYours() {
   }, []);
 
   return (
-    <li className="transition-opacity duration-500 lg:group-hover/list:opacity-45 lg:group-data-pick/list:opacity-45 lg:hover:opacity-100! lg:even:translate-y-[38%]">
+    <li
+      id="work-yours"
+      data-slug="yours"
+      className="transition-opacity duration-500 lg:group-hover/list:opacity-45 lg:group-data-pick/list:opacity-45 lg:hover:opacity-100! lg:data-picked:opacity-100! lg:even:translate-y-[38%]"
+    >
       <a
         href={asset("/plans/")}
         data-cursor="See the plans"

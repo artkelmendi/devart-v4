@@ -9,7 +9,7 @@ import { PhoneMock } from "@/components/ui/PhoneMock";
 import { ClientLogo } from "@/components/ui/ClientLogo";
 import { scrollToTarget, scroller } from "@/lib/scroll";
 import { asset } from "@/lib/asset";
-import { projects, phoneStrip, type Project } from "@/content/projects";
+import { projects, phoneStrip, siteCount, type Project } from "@/content/projects";
 import { WorkDeck } from "./WorkDeck";
 import { WorkYours } from "./WorkYours";
 
@@ -23,15 +23,18 @@ import { WorkYours } from "./WorkYours";
  * leaves the view another one in view takes over. Hovering a screen plays that one instead
  * (user, 2026-12-12: "make one of these scroll randomly while scrolling").
  * Each screen stands up as it comes in from below, like a lid being opened (scrubbed).
- * The tenth screen is empty: it is the visitor's, and leads to the plans (WorkYours).
+ * The last screen is empty: it is the visitor's, and leads to the plans (WorkYours).
  * Below each screen: the name in wide type, the client and tags, and a line on what was built.
  * Two staggered columns on desktop, two even columns on tablets. Hovering a site brings it
  * forward and steps the rest back. Phones get their own swipeable row of iPhones (WorkDeck).
  * Under the intro, the clients' logos as an index (tablet and desktop): hover one to pick its
- * site out of the grid (the rest step back), click it to go there. On phones the logos are the
- * row's dial instead (WorkDeck).
+ * site out of the grid (the rest step back), click it to go there; the last place is the
+ * visitor's here too. On phones the logos are the row's dial instead (WorkDeck).
  * Captures: /work/scroll (desktop), /work/mstrip (phone, loaded on the first hover).
  */
+
+const INDEX_LINK =
+  "inline-grid h-14 items-center text-ivory/45 transition-colors duration-300 hover:text-ivory focus-visible:text-ivory";
 
 export function Work() {
   const root = useRef<HTMLElement>(null);
@@ -167,15 +170,16 @@ export function Work() {
             className="max-w-[38ch] text-stone md:col-span-5 md:col-start-8 md:justify-self-end"
             delay={0.1}
           >
-            Nine recent builds for businesses, from a blueberry farm to a tuning
-            parts shop. Each one is running live below.
+            {siteCount().replace(/^./, (c) => c.toUpperCase())} recent builds for businesses, from a blueberry farm to a
+            body kit shop. Each one is running live below.
           </TextReveal>
         </div>
 
-        {/* the clients as an index, in two halves either side of the signal line */}
+        {/* the clients as an index, in two halves either side of the signal line, in even columns:
+            two a side on tablets, three on desktop */}
         <div className="mt-[clamp(2.5rem,5vw,4.5rem)] hidden grid-cols-2 gap-x-6 md:grid lg:gap-x-[clamp(3rem,6vw,6rem)]">
           {[projects.slice(0, Math.ceil(projects.length / 2)), projects.slice(Math.ceil(projects.length / 2))].map((half, k) => (
-            <ul key={k} className="flex items-center justify-between gap-4">
+            <ul key={k} className="grid grid-cols-2 items-center gap-x-4 gap-y-1 lg:grid-cols-3">
               {half.map((p) => (
                 <li key={p.slug}>
                   <a
@@ -190,12 +194,36 @@ export function Work() {
                       e.preventDefault();
                       goTo(p.slug);
                     }}
-                    className="grid h-14 place-items-center text-ivory/45 transition-colors duration-300 hover:text-ivory focus-visible:text-ivory"
+                    className={INDEX_LINK}
                   >
                     <ClientLogo p={p} size="clamp(1.05rem, 0.7rem + 0.7vw, 1.4rem)" />
                   </a>
                 </li>
               ))}
+              {k === 1 && (
+                <li>
+                  <a
+                    href="#work-yours"
+                    aria-label="Your logo here: this one’s yours, in the list below"
+                    data-cursor="View"
+                    onPointerEnter={(e) => e.pointerType === "mouse" && pick("yours")}
+                    onPointerLeave={() => pick(null)}
+                    onFocus={() => pick("yours")}
+                    onBlur={() => pick(null)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      goTo("yours");
+                    }}
+                    className={`${INDEX_LINK} font-[560] leading-none tracking-[-0.03em] whitespace-nowrap`}
+                    style={{ fontSize: "clamp(1.05rem, 0.7rem + 0.7vw, 1.4rem)", fontVariationSettings: '"wdth" 106' }}
+                  >
+                    <span>
+                      Your logo
+                      <span className="ml-[0.08em] inline-block h-[0.9em] w-[0.07em] translate-y-[0.12em] animate-[caret_1.1s_steps(1)_infinite] bg-current motion-reduce:animate-none" />
+                    </span>
+                  </a>
+                </li>
+              )}
             </ul>
           ))}
         </div>
@@ -246,6 +274,7 @@ function Item({ p }: { p: Project }) {
               loading="lazy"
               decoding="async"
               className="absolute inset-x-0 top-0 block h-auto w-full max-w-none"
+              style={{ aspectRatio: `1440 / ${900 * (p.tall?.[0] ?? 4)}` }}
             />
           </div>
 

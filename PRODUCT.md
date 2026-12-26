@@ -20,7 +20,7 @@ The personal studio site of Art Kelmendi, trading as **devart.** It shows that o
 
 ## Positioning
 
-Art is a full-time software engineer in telecom R&D (embedded C/C++ for baseband radio, CI/CD, test automation) who takes freelance work in his free time. The rigor of real-time embedded work (timing budgets, tests on every change, nothing ships unverified) is the claim a typical web freelancer cannot truthfully copy.
+Art is a full-time software engineer in telecom R&D (embedded C/C++ for baseband and radio, CI/CD, test automation) who takes freelance work in his free time. The rigor of real-time embedded work (timing budgets, tests on every change, nothing ships unverified) is the claim a typical web freelancer cannot truthfully copy.
 
 ## Operating Context
 
@@ -29,7 +29,7 @@ Freelance work happens alongside a full-time job. Clients so far are local busin
 ## Capabilities and Constraints
 
 - Services: motion design (scroll storytelling, logo/type animation, WebGL), full-stack products, websites for business.
-- Employer must NOT be named on the site (user decision). Say "telecom R&D" / "baseband radio" generically. No employer logos.
+- Employer must NOT be named on the site (user decision). Say "telecom R&D" / "baseband and radio" generically. No employer logos.
 - Contact email is a placeholder (`hello@devart.dev`) until the user supplies the real one.
 - Every animation and component must be reusable and easy to change; content lives in data files, not inside section markup.
 
