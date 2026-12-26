@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SignalLines } from "@/components/motion/SignalLines";
 
 /** the signal strands take the plan colours on this page (see SignalLines) */
@@ -13,22 +13,13 @@ import { Pick } from "@/sections/plans/Pick";
 import { Assurance } from "@/sections/plans/Assurance";
 import { Bigger } from "@/sections/plans/Bigger";
 import { intro } from "@/lib/intro";
-import { planMail, type Size } from "@/content/plans";
-import { site } from "@/content/site";
+import type { Size } from "@/content/plans";
+import { planMail } from "@/content/copy";
+import { useLang } from "@/components/Lang";
 
-const NAV: NavLink[] = [
-  { label: "Plans", href: "#plans" },
-  { label: "Find yours", href: "#pick" },
-  { label: "Why it’s safe", href: "#safe" },
-  { label: "Bigger builds", href: "#bigger" },
-  { label: "Studio", href: "/" },
-];
-const FOOT: NavLink[] = [
-  { label: "Studio", href: "/" },
-  { label: "Work", href: "/#work" },
-  { label: "Plans", href: "#plans" },
-  { label: "Find yours", href: "#pick" },
-];
+type Key = "plans" | "pick" | "safe" | "bigger" | "studio" | "work";
+const NAV: [Key, string][] = [["plans", "#plans"], ["pick", "#pick"], ["safe", "#safe"], ["bigger", "#bigger"], ["studio", "/"]];
+const FOOT: [Key, string][] = [["studio", "/"], ["work", "/#work"], ["plans", "#plans"], ["pick", "#pick"]];
 
 /**
  * /plans: the three plans (website, + social, + video), no prices, told with panels of colour and
@@ -38,6 +29,9 @@ const FOOT: NavLink[] = [
  */
 export function PlansPage() {
   const [size, setSize] = useState<Size>("small");
+  const { c } = useLang();
+  const words = c.ui.plans;
+  const nav = useMemo<NavLink[]>(() => NAV.map(([k, href]) => ({ label: words.nav[k], href })), [words]);
   useEffect(() => {
     intro.emit("done");
     // the nav has moved itself out of view by now (see ENTER_SCRIPT), so it can be shown to slide in
@@ -47,7 +41,7 @@ export function PlansPage() {
   return (
     <>
       <SignalLines palette={PLAN_COLOURS} />
-      <Nav links={NAV} home="/" cta={{ label: "Ask about a plan", href: "#ask" }} />
+      <Nav links={nav} home="/" cta={{ label: words.ask, href: "#ask" }} />
       <main className="relative">
         <PlansStage size={size} />
         <Pick size={size} setSize={setSize} />
@@ -55,12 +49,12 @@ export function PlansPage() {
         <Bigger />
         <Contact
           id="ask"
-          title="Not sure which one fits?"
-          lead="Tell me what your business does. I’ll suggest one and send you a quote."
-          mail={planMail(site.email, null, size)}
+          title={words.contact.title}
+          lead={words.contact.lead}
+          mail={planMail(c, null, size)}
         />
       </main>
-      <Footer links={FOOT} />
+      <Footer links={FOOT.map(([k, href]) => ({ label: words.nav[k], href }))} />
     </>
   );
 }

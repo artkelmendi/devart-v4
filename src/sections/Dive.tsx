@@ -2,6 +2,9 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
+import { useLang } from "@/components/Lang";
+import { onLang } from "@/lib/lang";
+import type { Lang } from "@/content/copy";
 import { LaptopMock } from "@/components/ui/LaptopMock";
 import { asset } from "@/lib/asset";
 import { site } from "@/content/site";
@@ -36,7 +39,9 @@ import { tokenChannels } from "@/lib/palette";
  * pixel for pixel (/work/devart.webp, with a lossless crop around the target, /work/devart-px.png).
  */
 
-// /work/devart.webp: this site's hero in Safari's web area, 1512×898 pt at 2160 px wide
+// /work/devart.webp: this site's hero in Safari's web area, 1512×898 pt at 2160 px wide. The same
+// moment in Albanian is /work/devart-sq.webp; the wordmark, and so the pixel, sits in the same place.
+const FILE: Record<Lang, string> = { en: "devart", sq: "devart-sq" };
 const NAT = { w: 2160, h: 1283 };
 // the pixel the camera lands on (inside the wordmark dot, near its upper-left edge)
 const TARGET = { x: 1897, y: 1098 };
@@ -49,9 +54,9 @@ const FLIGHT = 3.2;
 const REST = 0.3;
 
 const CAPS = [
-  { at: [-1, 0.22], text: "From across the room, it’s a website." },
-  { at: [0.27, 0.55], text: "Lean in, and it’s a few thousand decisions." },
-  { at: [0.6, 0.86], text: "All the way down, it’s one pixel." },
+  { at: [-1, 0.22] },
+  { at: [0.27, 0.55] },
+  { at: [0.6, 0.86] },
 ];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -59,6 +64,8 @@ const ease01 = (v: number) => v * v * (3 - 2 * v);
 const window01 = (p: number, a: number, b: number, f = 0.035) => clamp((p - a) / f) * clamp((b - p) / f);
 
 export function Dive() {
+  const { lang, c } = useLang();
+  const { dive } = c.ui;
   const root = useRef<HTMLElement>(null);
   const host = site.email.split("@")[1] ?? "";
 
@@ -67,7 +74,8 @@ export function Dive() {
       const el = root.current!;
       const stage = el.querySelector<HTMLElement>("[data-stage]")!;
       const world = el.querySelector<HTMLElement>("[data-world]")!;
-      const shot = el.querySelector<HTMLImageElement>("[data-laptop-screen] img")!;
+      const screenshot = () => el.querySelector<HTMLImageElement>("[data-laptop-screen] img")!;
+      let shot = screenshot();
       const canvas = el.querySelector<HTMLCanvasElement>("[data-px]")!;
       const ctx = canvas.getContext("2d")!;
       const caps = gsap.utils.toArray<HTMLElement>("[data-cap]", el);
@@ -81,33 +89,35 @@ export function Dive() {
       const reduce = prefersReducedMotion();
 
       // the canvas's two images only load once the section is about a screen and a half away
-      const jpg = new Image();
-      jpg.decoding = "async";
-      const png = new Image();
-      png.decoding = "async";
+      // (both decoded off the main thread first, so the canvas's first draw doesn't stall a frame);
+      // on a language change the pictures it has stay until the other pair is ready
+      let jpg: HTMLImageElement | null = null;
+      let png: HTMLImageElement | null = null;
+      let file = "";
+      const load = () => {
+        const f = FILE[document.documentElement.lang === "sq" ? "sq" : "en"];
+        if (f === file) return;
+        file = f;
+        const pair = [`/work/${f}.webp`, `/work/${f}-px.png`].map((src) => Object.assign(new Image(), { decoding: "async", src: asset(src) }));
+        Promise.all(pair.map((i) => i.decode()))
+          .then(() => {
+            if (f !== file) return; // the language changed meanwhile
+            [jpg, png] = pair;
+            render();
+          })
+          .catch(() => {});
+      };
       const near = new IntersectionObserver(
         ([e]) => {
           if (!e.isIntersecting) return;
-          jpg.src = asset("/work/devart.webp");
-          png.src = asset("/work/devart-px.png");
+          load();
           near.disconnect();
         },
         // root: on phones the page scrolls inside #scroller, whose clip a viewport margin can't reach
         { root: scroller(), rootMargin: "150% 0px" },
       );
       near.observe(el);
-      // decoded off the main thread first, so the canvas's first draw doesn't stall a frame
-      let decoded = 0;
-      const decode = (img: HTMLImageElement) => () =>
-        img
-          .decode()
-          .then(() => {
-            decoded++;
-            render(last);
-          })
-          .catch(() => {});
-      const ready = () => decoded >= 2;
-
+      const offLang = onLang(() => file && load());
       // one LCD pixel: a red, a green and a blue bar with dark gaps. Multiplied over the image at
       // full strength, each pixel of colour (r,g,b) becomes bars lit (r,0,0), (0,g,0), (0,0,b).
       const sub = document.createElement("canvas");
@@ -130,7 +140,8 @@ export function Dive() {
       let imgT = 0;
       let T = { x: 0, y: 0 };
       let sEnd = 1;
-      let last = 0;
+      // how far the flight is; the drawing always reads it here, because a refresh moves it silently
+      const state = { p: 0 };
       // the laptop's box at scale 1 and the readout's spot, both in stage px: the readout's colour
       // depends on what is under it (the page, the dark laptop, or the ice pixel at the end)
       let lap = { l: 0, t: 0, r: 0, b: 0 };
@@ -150,6 +161,7 @@ export function Dive() {
           dot = { x: d.left - s.left + d.width / 2, y: d.top - s.top + d.height / 2, w: d.width || 1, h: d.height || 1 };
         }
         world.style.transform = "none";
+        shot = screenshot(); // another element after a language change
         const st = stage.getBoundingClientRect();
         const r = shot.getBoundingClientRect();
         W = st.width;
@@ -167,7 +179,7 @@ export function Dive() {
         spot = { x: rr.left - st.left + 6, y: rr.top - st.top + 8 };
         // end with the target pixel about 1.6× the larger side of the screen
         sEnd = (1.6 * Math.max(W, H)) / k;
-        render(last);
+        render();
         touchDown(landed);
       };
 
@@ -196,9 +208,9 @@ export function Dive() {
         land.style.backgroundColor = gsap.utils.interpolate(ICE, `rgb(${tokenChannels("--color-accent", ICE)})`, clamp((q - 0.5) / 0.5));
       };
 
-      const render = (p: number) => {
-        last = p;
+      const render = () => {
         if (!W) return;
+        const { p } = state;
         // zoom on a log scale, so every stretch of scroll feels like the same speed
         const q = clamp((p - 0.05) / 0.85);
         const z = q * q * (3 - 2 * q);
@@ -213,11 +225,11 @@ export function Dive() {
 
         // the canvas takes the screen over early, then the screenshot under it goes; the laptop
         // stays until the screen covers the whole view
-        const canvasOn = ready() ? clamp((s - 1.5) / 0.5) : 0;
+        const canvasOn = jpg && png ? clamp((s - 1.5) / 0.5) : 0;
         const ox = tx + imgL * s;
         const oy = ty + imgT * s;
         const covers = canvasOn >= 1 && ox <= 0 && oy <= 0 && ox + NAT.w * c >= W && oy + NAT.h * c >= H;
-        world.style.visibility = covers ? "hidden" : "visible";
+        world.style.visibility = covers ? "hidden" : ""; // "", never "visible": the whole camera may be hidden
         if (!covers) world.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
         shot.style.visibility = canvasOn >= 1 ? "hidden" : "";
         canvas.style.opacity = String(canvasOn);
@@ -265,17 +277,17 @@ export function Dive() {
         const hard = clamp((c - 1.6) / 2.4);
         if (hard < 1) {
           ctx.imageSmoothingEnabled = true;
-          blit(jpg, u0, v0, u1, v1, 0, 0);
+          blit(jpg!, u0, v0, u1, v1, 0, 0);
         }
         if (hard > 0) {
           ctx.imageSmoothingEnabled = false;
           ctx.globalAlpha = hard;
-          blit(jpg, u0, v0, u1, v1, 0, 0);
+          blit(jpg!, u0, v0, u1, v1, 0, 0);
           const a0 = Math.max(u0, CROP.x);
           const a1 = Math.min(u1, CROP.x + CROP.w);
           const b0 = Math.max(v0, CROP.y);
           const b1 = Math.min(v1, CROP.y + CROP.h);
-          if (a1 > a0 && b1 > b0) blit(png, a0, b0, a1, b1, CROP.x, CROP.y);
+          if (a1 > a0 && b1 > b0) blit(png!, a0, b0, a1, b1, CROP.x, CROP.y);
           ctx.globalAlpha = 1;
         }
 
@@ -304,28 +316,25 @@ export function Dive() {
         ctx.restore();
       };
 
-      const onJpg = decode(jpg);
-      const onPng = decode(png);
-      jpg.addEventListener("load", onJpg);
-      png.addEventListener("load", onPng);
       // the screen's box is laid out before its image loads, so this can run right away
       measure();
       ScrollTrigger.addEventListener("refresh", measure);
 
       if (reduce) {
         // no flight: a single still from deep in the zoom
-        render(0.62);
+        state.p = 0.62;
+        render();
         return () => {
           near.disconnect();
+          offLang();
           ScrollTrigger.removeEventListener("refresh", measure);
         };
       }
 
-      const state = { p: 0 };
       gsap.to(state, {
         p: 1,
         ease: "none",
-        onUpdate: () => render(state.p),
+        onUpdate: render,
         scrollTrigger: { trigger: el, start: "top top", end: () => `+=${FLIGHT * safe.offsetHeight}`, scrub: 0.6, invalidateOnRefresh: true },
       });
       const onLand = (self: ScrollTrigger) => touchDown(self.progress);
@@ -345,10 +354,9 @@ export function Dive() {
         near.disconnect();
         offQuality();
         offTheme();
+        offLang();
         if (land) land.style.cssText = "";
         ScrollTrigger.removeEventListener("refresh", measure);
-        jpg.removeEventListener("load", onJpg);
-        png.removeEventListener("load", onPng);
       };
     },
     { scope: root },
@@ -371,7 +379,7 @@ export function Dive() {
             <div className="absolute inset-0 flex items-center justify-center">
               <div data-lap="" className="w-[min(90vw,120svh)] md:w-[min(66vw,118svh)]">
                 <LaptopMock
-                  screens={[{ src: asset("/work/devart.webp"), url: host, bar: "#0d0c0a", tone: "dark", alt: "This site, devart., open in Safari on a MacBook" }]}
+                  screens={[{ src: asset(`/work/${FILE[lang]}.webp`), url: host, bar: "#0d0c0a", tone: "dark", alt: dive.alt }]}
                 />
               </div>
             </div>
@@ -395,14 +403,14 @@ export function Dive() {
 
           {/* captions, bottom left */}
           <div className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[clamp(1.5rem,7svh,4.5rem)]">
-            {CAPS.map((c, i) => (
+            {CAPS.map((_, i) => (
               <p
                 key={i}
                 data-cap=""
                 className="type-lead absolute bottom-0 left-0 max-w-[24ch] rounded-[12px] bg-ink/85 px-4 py-3 text-ivory backdrop-blur-sm"
                 style={{ opacity: i === 0 ? 1 : 0 }}
               >
-                {c.text}
+                {dive.caps[i]}
               </p>
             ))}
           </div>
@@ -411,9 +419,9 @@ export function Dive() {
           {/* always on the ice pixel, so it keeps the dark theme's ink on the light one too */}
           <div data-final="" data-tone="dark" className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[clamp(2rem,10svh,6rem)] text-ink" style={{ opacity: 0 }}>
             <h2 id="dive-title" className="type-display max-w-[12ch]">
-              Placed on purpose.
+              {dive.title}
             </h2>
-            <p className="type-lead mt-5 max-w-[30ch] text-ink/75">Every site I build gets that attention, down to the last pixel.</p>
+            <p className="type-lead mt-5 max-w-[30ch] text-ink/75">{dive.line}</p>
           </div>
         </div>
       </div>

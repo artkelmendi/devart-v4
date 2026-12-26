@@ -1,8 +1,11 @@
+"use client";
+
+import { useLang } from "@/components/Lang";
 import { PlansTitle, PLANS_HERO_POS } from "@/components/plans/PlansTitle";
-import { heroLine } from "@/content/plans";
 
 /** the title and its line at the top of the plans page (also the last picture of the studio page's way in) */
 export function PlansHero({ heading = true }: { heading?: boolean }) {
+  const { heroLine } = useLang().c.plans;
   return (
     <div data-hero="" className={PLANS_HERO_POS}>
       <PlansTitle data-hero-title="" heading={heading} />

@@ -3,8 +3,9 @@
 import { useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { ClientLogo } from "@/components/ui/ClientLogo";
-import { assurances } from "@/content/plans";
-import { projects } from "@/content/projects";
+import type { assurances } from "@/content/plans";
+import { fill } from "@/content/copy";
+import { useLang } from "@/components/Lang";
 
 /**
  * Why it's safe to pick, in four short lines of large type. Each line opens in the middle to make
@@ -16,6 +17,8 @@ type Id = (typeof assurances)[number]["id"];
 const FILL: Record<Id, string> = { sign: "var(--solo)", talk: "var(--duo)", key: "var(--trio)", grow: "var(--solo)" };
 
 export function Assurance() {
+  const { c } = useLang();
+  const { safe } = c.ui.plans;
   const root = useRef<HTMLElement>(null);
 
   const { contextSafe } = useGSAP(
@@ -43,10 +46,10 @@ export function Assurance() {
   });
 
   return (
-    <section ref={root} id="safe" aria-label="Why it’s safe" className="relative z-10 pt-[var(--section-y)]">
+    <section ref={root} id="safe" aria-label={safe.label} className="relative z-10 pt-[var(--section-y)]">
       <div className="shell">
         <ul className="[--signal-x:0.965]" data-signal="0.5" data-signal-spread="12">
-          {assurances.map((a) => (
+          {c.plans.assurances.map((a) => (
             <li
               key={a.id}
               data-line={a.id}
@@ -54,7 +57,7 @@ export function Assurance() {
               className="w-max max-w-full py-[0.09em] text-[clamp(2.2rem,11.6vw,4rem)] font-[560] leading-[1] tracking-[-0.045em] [font-variation-settings:'wdth'_104] max-md:mb-[0.42em] md:text-[clamp(3.4rem,7.5vw,8.2rem)]"
             >
               <span className="flex items-center max-md:flex-wrap">
-                <span className="inline-block overflow-hidden pb-[0.12em] whitespace-nowrap">
+                <span data-words="" className="inline-block overflow-hidden pb-[0.12em] whitespace-nowrap">
                   <span data-word="" className="inline-block">
                     {a.before}
                   </span>
@@ -63,7 +66,7 @@ export function Assurance() {
                   <Picture id={a.id} />
                 </span>
                 <span className="sr-only"> </span>
-                <span className="inline-block overflow-hidden pb-[0.12em] whitespace-nowrap max-md:w-full">
+                <span data-words="" className="inline-block overflow-hidden pb-[0.12em] whitespace-nowrap max-md:w-full">
                   <span data-word="" className="inline-block">
                     {a.after}
                   </span>
@@ -74,11 +77,11 @@ export function Assurance() {
         </ul>
 
         <div data-logos="" className="mt-[clamp(4rem,8vw,7rem)] [--signal-x:0.965]" data-signal="0.5" data-signal-spread="10">
-          <p className="text-label text-mute">Sites already built and running</p>
+          <p className="text-label text-mute">{safe.sites}</p>
           <ul className="mt-6 grid grid-cols-2 items-center gap-x-6 gap-y-7 sm:grid-cols-3 lg:grid-cols-6">
-            {projects.map((p) => (
+            {c.projects.map((p) => (
               <li key={p.slug} data-logo="">
-                <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex text-ivory/50 transition-colors duration-300 hover:text-ivory" data-cursor="Visit" aria-label={`${p.name}, live site`}>
+                <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex text-ivory/50 transition-colors duration-300 hover:text-ivory" data-cursor={c.ui.cursor.visit} aria-label={fill(safe.live, { name: p.name })}>
                   <ClientLogo p={p} size="1.2rem" />
                 </a>
               </li>

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/gsap";
 import { onActive } from "@/lib/active";
 import { ArrowUpRight } from "@/components/ui/icons";
-import { asset } from "@/lib/asset";
+import { useLang } from "@/components/Lang";
 import { plans } from "@/content/plans";
 
 /**
@@ -12,16 +12,20 @@ import { plans } from "@/content/plans";
  * with a caret typing "Your café", "Your clinic"…, taking the next plan's colour with each word;
  * it leads to the plans. It also closes the hole an odd number of sites leaves in two columns.
  */
-const words = ["café", "clinic", "shop", "studio", "gym", "hotel"];
 const fill = (k: number) => plans[k % plans.length].fill;
 
 export function WorkYours() {
+  const { c, href } = useLang();
+  const { work } = c.ui;
+  const words = work.yours;
   const screen = useRef<HTMLDivElement>(null);
   const typed = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
     const out = typed.current!;
+    out.textContent = words[0];
+    screen.current!.style.background = fill(0);
+    if (prefersReducedMotion()) return;
     let t = 0;
     let k = 0;
     let n = words[0].length;
@@ -49,7 +53,7 @@ export function WorkYours() {
       off();
       window.clearTimeout(t);
     };
-  }, []);
+  }, [words]);
 
   return (
     <li
@@ -58,8 +62,8 @@ export function WorkYours() {
       className="transition-opacity duration-500 lg:group-hover/list:opacity-45 lg:group-data-pick/list:opacity-45 lg:hover:opacity-100! lg:data-picked:opacity-100! lg:even:translate-y-[38%]"
     >
       <a
-        href={asset("/plans/")}
-        data-cursor="See the plans"
+        href={href("/plans/")}
+        data-cursor={c.ui.cursor.plans}
         className="group block"
       >
         <div data-lid="">
@@ -71,18 +75,20 @@ export function WorkYours() {
             className="relative flex aspect-[16/10] items-end overflow-hidden rounded-[12px] p-[7%] transition-[box-shadow,translate,background-color] duration-700 [transition-timing-function:var(--ease-expo)] group-hover:-translate-y-1.5 group-hover:shadow-[0_34px_60px_-24px_var(--shadow-deep)]"
           >
             <p className="font-[560] leading-none tracking-[-0.035em] whitespace-nowrap text-ink" style={{ fontSize: "clamp(2.2rem, 0.6rem + 4.6vw, 5.25rem)", fontVariationSettings: '"wdth" 106' }}>
-              Your
-              <br />
-              <span ref={typed}>{words[0]}</span>
-              <span className="ml-[0.06em] inline-block h-[0.86em] w-[0.06em] translate-y-[0.12em] animate-[caret_1.1s_steps(1)_infinite] bg-ink motion-reduce:animate-none" />
+              {/* "Your / café", or "Kafeneja / juaj": the typed word stands where the language puts it */}
+              <span className={work.yourFirst ? "block" : "block translate-y-full"}>{work.your}</span>
+              <span className={work.yourFirst ? "block" : "block -translate-y-full"}>
+                <span ref={typed}>{words[0]}</span>
+                <span className="ml-[0.06em] inline-block h-[0.86em] w-[0.06em] translate-y-[0.12em] animate-[caret_1.1s_steps(1)_infinite] bg-ink motion-reduce:animate-none" />
+              </span>
             </p>
           </div>
         </div>
         <h3 className="mt-6 font-[540] leading-[1] tracking-[-0.03em]" style={{ fontSize: "clamp(1.75rem, 1rem + 2vw, 3rem)", fontVariationSettings: '"wdth" 106' }}>
-          This one’s yours
+          {work.yoursTitle}
           <ArrowUpRight className="ml-2 inline size-[0.55em] opacity-40 transition duration-500 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:opacity-100" />
         </h3>
-        <p className="mt-3 max-w-[48ch] text-note leading-snug text-stone">Three plans, from just the website to your Instagram and videos too.</p>
+        <p className="mt-3 max-w-[48ch] text-note leading-snug text-stone">{work.yoursLine}</p>
       </a>
     </li>
   );

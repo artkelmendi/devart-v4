@@ -1,4 +1,8 @@
+"use client";
+
 import type { CSSProperties } from "react";
+import { useLang } from "@/components/Lang";
+import { fill } from "@/content/copy";
 import { asset } from "@/lib/asset";
 import type { Project } from "@/content/projects";
 
@@ -10,12 +14,13 @@ import type { Project } from "@/content/projects";
  *   <ClientLogo p={project} size="1.25rem" className="text-mute" />
  */
 export function ClientLogo({ p, size, className = "", style }: { p: Project; size: string; className?: string; style?: CSSProperties }) {
+  const { work } = useLang().c.ui;
   const mask = `url(${asset(`/logos/${p.slug}.png`)}) center / contain no-repeat`;
   const h = `calc(${size} * ${Math.pow(4 / p.logo, 0.4).toFixed(3)})`;
   return (
     <span
       role="img"
-      aria-label={`${p.name} logo`}
+      aria-label={fill(work.logo, { name: p.name })}
       className={`inline-block shrink-0 bg-current align-middle ${className}`}
       style={{ height: h, aspectRatio: String(p.logo), mask, WebkitMask: mask, ...style }}
     />

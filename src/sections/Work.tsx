@@ -9,7 +9,9 @@ import { PhoneMock } from "@/components/ui/PhoneMock";
 import { ClientLogo } from "@/components/ui/ClientLogo";
 import { scrollToTarget, scroller } from "@/lib/scroll";
 import { asset } from "@/lib/asset";
-import { projects, phoneStrip, siteCount, type Project } from "@/content/projects";
+import { phoneStrip, type Project } from "@/content/projects";
+import { fill, withCount } from "@/content/copy";
+import { useLang } from "@/components/Lang";
 import { WorkDeck } from "./WorkDeck";
 import { WorkYours } from "./WorkYours";
 
@@ -37,6 +39,9 @@ const INDEX_LINK =
   "inline-grid h-14 items-center text-ivory/45 transition-colors duration-300 hover:text-ivory focus-visible:text-ivory";
 
 export function Work() {
+  const { c } = useLang();
+  const { projects } = c;
+  const { work } = c.ui;
   const root = useRef<HTMLElement>(null);
   const list = useRef<HTMLOListElement>(null);
 
@@ -163,15 +168,14 @@ export function Work() {
       >
         <div className="grid gap-6 md:grid-cols-12 md:items-end">
           <TextReveal as="h2" className="type-h2 md:col-span-6">
-            Selected work
+            {work.title}
           </TextReveal>
           <TextReveal
             as="p"
             className="max-w-[38ch] text-stone md:col-span-5 md:col-start-8 md:justify-self-end"
             delay={0.1}
           >
-            {siteCount().replace(/^./, (c) => c.toUpperCase())} recent builds for businesses, from a blueberry farm to a
-            body kit shop. Each one is running live below.
+            {withCount(c, work.lead)}
           </TextReveal>
         </div>
 
@@ -184,8 +188,8 @@ export function Work() {
                 <li key={p.slug}>
                   <a
                     href={`#work-${p.slug}`}
-                    aria-label={`${p.name}, in the list below`}
-                    data-cursor="View"
+                    aria-label={fill(work.inList, { name: p.name })}
+                    data-cursor={c.ui.cursor.view}
                     onPointerEnter={(e) => e.pointerType === "mouse" && pick(p.slug)}
                     onPointerLeave={() => pick(null)}
                     onFocus={() => pick(p.slug)}
@@ -204,8 +208,8 @@ export function Work() {
                 <li>
                   <a
                     href="#work-yours"
-                    aria-label="Your logo here: this one’s yours, in the list below"
-                    data-cursor="View"
+                    aria-label={work.yourLogoLabel}
+                    data-cursor={c.ui.cursor.view}
                     onPointerEnter={(e) => e.pointerType === "mouse" && pick("yours")}
                     onPointerLeave={() => pick(null)}
                     onFocus={() => pick("yours")}
@@ -218,7 +222,7 @@ export function Work() {
                     style={{ fontSize: "clamp(1.05rem, 0.7rem + 0.7vw, 1.4rem)", fontVariationSettings: '"wdth" 106' }}
                   >
                     <span>
-                      Your logo
+                      {work.yourLogo}
                       <span className="ml-[0.08em] inline-block h-[0.9em] w-[0.07em] translate-y-[0.12em] animate-[caret_1.1s_steps(1)_infinite] bg-current motion-reduce:animate-none" />
                     </span>
                   </a>
@@ -248,6 +252,7 @@ export function Work() {
 }
 
 function Item({ p }: { p: Project }) {
+  const { ui } = useLang().c;
   return (
     // the right column sits lower, so the two columns read as a staggered spread, not a card grid
     <li
@@ -259,7 +264,7 @@ function Item({ p }: { p: Project }) {
         href={p.url}
         target="_blank"
         rel="noreferrer"
-        data-cursor="Visit"
+        data-cursor={ui.cursor.visit}
         className="group block"
       >
         <div data-lid="" className="relative">
@@ -270,7 +275,7 @@ function Item({ p }: { p: Project }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={asset(`/work/scroll/${p.slug}.webp`)}
-              alt={`${p.name} website, home page`}
+              alt={fill(ui.work.page, { name: p.name })}
               loading="lazy"
               decoding="async"
               className="absolute inset-x-0 top-0 block h-auto w-full max-w-none"
@@ -309,7 +314,7 @@ function Item({ p }: { p: Project }) {
         <p className="mt-3 max-w-[48ch] text-note leading-snug text-stone">
           {p.summary}
         </p>
-        <span className="sr-only">(opens in a new tab)</span>
+        <span className="sr-only">{ui.newTab}</span>
       </a>
     </li>
   );

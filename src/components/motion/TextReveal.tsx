@@ -1,14 +1,19 @@
 "use client";
 
-import { useRef, type ElementType, type ReactNode } from "react";
-import { gsap, useGSAP, SplitText, ScrollTrigger, motion, prefersReducedMotion } from "@/lib/gsap";
+import { useEffect, useLayoutEffect, useRef, type ElementType, type ReactNode } from "react";
+import { gsap, SplitText, ScrollTrigger, motion, prefersReducedMotion } from "@/lib/gsap";
 import { intro } from "@/lib/intro";
+import { afterRoll } from "@/lib/roll";
+import { useLang } from "@/components/Lang";
+
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 type SplitBy = "lines" | "words" | "chars";
 
 /**
  * Masked text reveal built on SplitText (re-splits on resize/font load).
  *   <TextReveal as="h2" by="lines">Heading</TextReveal>
+ * In the other language it is a new element: already there if it had been revealed, else still to come.
  * trigger: "scroll" (default, plays once when 85% down the viewport) | "intro" (after the preloader)
  */
 export function TextReveal({
@@ -33,15 +38,28 @@ export function TextReveal({
   className?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
+  const shown = useRef(false);
+  const first = useRef(true);
+  const { lang } = useLang();
 
-  useGSAP(
-    () => {
-      const el = ref.current;
-      if (!el || prefersReducedMotion()) return;
-      let played = false;
-      let current: gsap.core.Tween | null = null;
+  useIsoLayoutEffect(() => {
+    const el = ref.current;
+    const again = !first.current; // the language changed
+    first.current = false;
+    if (!el || shown.current || prefersReducedMotion()) return;
+    let played = false;
+    let current: gsap.core.Tween | null = null;
+    let split: SplitText | null = null;
+    let st: ScrollTrigger | null = null;
+    let off = () => {};
 
-      const split = SplitText.create(el, {
+    const play = () => {
+      if (played) return;
+      played = shown.current = true;
+      current?.play();
+    };
+    const setUp = () => {
+      split = SplitText.create(el, {
         type: by === "lines" ? "lines" : by === "words" ? "words,lines" : "chars,words,lines",
         mask: "lines",
         linesClass: "split-mask",
@@ -60,29 +78,33 @@ export function TextReveal({
           return current;
         },
       });
-
-      const play = () => {
-        if (played) return;
-        played = true;
-        current?.play();
-      };
-
-      let st: ScrollTrigger | null = null;
-      let off = () => {};
       if (trigger === "intro") off = intro.on("done", play);
       else st = ScrollTrigger.create({ trigger: el, start, once: true, onEnter: play });
+    };
 
-      return () => {
-        off();
-        st?.kill();
-        split.revert();
-      };
-    },
-    { scope: ref },
-  );
+    // Splitting measures the page, once per text. On a language change that waits until the words
+    // have rolled over; a text already on the screen by then simply stays.
+    let cancel = () => {};
+    if (!again) setUp();
+    else
+      cancel = afterRoll(() => {
+        if (el.getBoundingClientRect().top < window.innerHeight) shown.current = true;
+        else setUp();
+      });
+
+    return () => {
+      cancel();
+      off();
+      st?.kill();
+      current?.kill();
+      if (el.isConnected) split?.revert();
+      else split?.kill(); // the element is gone with its old words: nothing to put back
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
 
   return (
-    <Tag ref={ref} className={className}>
+    <Tag key={lang} ref={ref} data-words="" className={className}>
       {children}
     </Tag>
   );

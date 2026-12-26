@@ -33,10 +33,6 @@ export type Project = {
   tall?: [number, number];
 };
 
-/** how many sites there are, as a word for running text ("Eleven recent builds…") */
-export const siteCount = () =>
-  ["eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"][projects.length - 8] ?? String(projects.length);
-
 export const projects: Project[] = [
   {
     slug: "tuningshop",
@@ -167,13 +163,13 @@ export const projects: Project[] = [
  * at most ~130 px wide, so a 400 px copy is sharp even at 3x; the 880 px master cost the GPU
  * seven times the pixels for nothing.
  */
-export function phoneScreen(p: Project): PhoneScreen {
+export function phoneScreen(p: Project, alt = ""): PhoneScreen {
   return {
     src: asset(`/work/phone/${p.slug}.webp`),
     url: new URL(p.url).hostname.replace(/^www\./, ""),
     bar: p.phone.bar,
     tone: p.phone.tone,
-    alt: `${p.name} website on a phone`,
+    alt,
   };
 }
 
@@ -181,8 +177,8 @@ export function phoneScreen(p: Project): PhoneScreen {
  * The project's desktop capture as a laptop screen (Safari toolbar tinted like the phone's status
  * bar). The laptop is at most ~530 px wide, so the 1200 px copy covers 2x screens.
  */
-export function laptopScreen(p: Project): PhoneScreen {
-  return { ...phoneScreen(p), src: asset(`/work/laptop/${p.slug}.webp`), alt: `${p.name} website on a laptop` };
+export function laptopScreen(p: Project, alt = ""): PhoneScreen {
+  return { ...phoneScreen(p, alt), src: asset(`/work/laptop/${p.slug}.webp`) };
 }
 
 /**

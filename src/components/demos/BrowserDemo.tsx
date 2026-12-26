@@ -4,6 +4,8 @@ import { useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { onActive } from "@/lib/active";
 import { scroller } from "@/lib/scroll";
+import { useLang } from "@/components/Lang";
+import { fill } from "@/content/copy";
 import { projects, phoneScreen, laptopScreen } from "@/content/projects";
 import { LaptopMock } from "@/components/ui/LaptopMock";
 import { PhoneMock } from "@/components/ui/PhoneMock";
@@ -16,6 +18,7 @@ const SHOWN = ["ecoclean", "curri", "aureberries", "gphotel"];
  * while the new host decodes in the address field.
  */
 export function BrowserDemo() {
+  const { work } = useLang().c.ui;
   const root = useRef<HTMLDivElement>(null);
   const items = SHOWN.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean);
 
@@ -70,10 +73,10 @@ export function BrowserDemo() {
       {/* the stage: phone stands in front of the laptop's right corner, a little nearer */}
       <div className="relative w-full pb-[3.5%]">
         <span aria-hidden="true" className="absolute bottom-[2.5%] left-[3%] h-[3%] w-[80%] rounded-[50%] bg-[var(--shadow-card)] opacity-35 blur-[10px]" />
-        <LaptopMock className="w-[85%]" screens={items.map(laptopScreen)} />
+        <LaptopMock className="w-[85%]" screens={items.map((p) => laptopScreen(p, fill(work.onLaptop, { name: p.name })))} />
         <span aria-hidden="true" className="absolute -bottom-[0.5%] right-[1%] h-[2.5%] w-[17%] rounded-[50%] bg-[var(--shadow-card)] opacity-45 blur-[8px]" />
         <div className="absolute bottom-0 right-0 w-[19.5%]">
-          <PhoneMock screens={items.map(phoneScreen)} className="rounded-[17.5%/8.44%] shadow-[0_14px_24px_-4px_color-mix(in_srgb,var(--shadow-card)_34%,transparent)]" />
+          <PhoneMock screens={items.map((p) => phoneScreen(p, fill(work.onPhone, { name: p.name })))} className="rounded-[17.5%/8.44%] shadow-[0_14px_24px_-4px_color-mix(in_srgb,var(--shadow-card)_34%,transparent)]" />
         </div>
       </div>
     </div>

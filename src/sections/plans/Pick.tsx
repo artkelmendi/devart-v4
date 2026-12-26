@@ -5,11 +5,12 @@ import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { onActive } from "@/lib/active";
 import { signal } from "@/lib/signal";
 import { PillLink } from "@/components/ui/PillLink";
-import { plans, sizes, planMail, type Size } from "@/content/plans";
-import { site } from "@/content/site";
+import { plans as base, type Size } from "@/content/plans";
+import { fill, planMail } from "@/content/copy";
+import { useLang } from "@/components/Lang";
 
 // one object, so React never writes it again over the colour a tap has set
-const START = { background: plans[0].fill };
+const START = { background: base[0].fill };
 
 /**
  * Which one is yours, as a sentence you finish by tapping: "I run a small business and I need a
@@ -19,6 +20,9 @@ const START = { background: plans[0].fill };
  * it's clear the words can be tapped.
  */
 export function Pick({ size, setSize }: { size: Size; setSize: (s: Size) => void }) {
+  const { c } = useLang();
+  const { list: plans, sizes } = c.plans;
+  const { pick } = c.ui.plans;
   const root = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const flood = useRef<HTMLDivElement>(null);
@@ -66,20 +70,20 @@ export function Pick({ size, setSize }: { size: Size; setSize: (s: Size) => void
 
   const pill = "inline-flex items-center gap-[0.22em] rounded-full border-[max(2px,0.035em)] border-ink px-[0.36em] pb-[0.06em] align-baseline leading-[1.02] transition-[background-color,color] duration-500";
   return (
-    <section ref={root} id="pick" aria-label="Which plan is yours" className="relative z-10 px-2 pt-[clamp(5rem,11vw,9rem)] lg:px-3">
+    <section ref={root} id="pick" aria-label={pick.label} className="relative z-10 px-2 pt-[clamp(5rem,11vw,9rem)] lg:px-3">
       <div ref={panel} data-tone="dark" className="relative flex min-h-[calc(100svh-1rem)] flex-col justify-between gap-12 overflow-hidden rounded-[22px] p-[clamp(1.25rem,2.6vw,2.5rem)] text-ink [--focus:var(--color-ink)] lg:rounded-[30px]" style={START}>
         <div ref={flood} className="absolute inset-0" style={START} />
 
         <p className="relative text-[clamp(1.75rem,0.6rem+6.2vw,4rem)] font-[540] leading-[1.24] tracking-[-0.04em] [font-variation-settings:'wdth'_104] lg:text-[clamp(3rem,5.35vw,6.4rem)]">
-          I run{" "}
-          <button type="button" className={`${pill} hover:bg-ink/10`} data-cursor="Change" onClick={() => ((yours.current = true), setSize(size === "small" ? "large" : "small"))}>
+          {pick.run}{" "}
+          <button type="button" className={`${pill} hover:bg-ink/10`} data-cursor={c.ui.cursor.change} onClick={() => ((yours.current = true), setSize(size === "small" ? "large" : "small"))}>
             {sizes[size].who}
             <svg viewBox="0 0 24 24" className="size-[0.5em] shrink-0 transition-transform duration-500 ease-[var(--ease-expo)]" style={{ transform: size === "small" ? "none" : "rotate(180deg)" }} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M8 20V5M8 5 3.5 9.5M8 5l4.5 4.5M16 4v15M16 19l-4.5-4.5M16 19l4.5-4.5" />
             </svg>
-            <span className="sr-only">, change</span>
+            <span className="sr-only">{pick.change}</span>
           </button>{" "}
-          and I need <br className="max-lg:hidden" />
+          {pick.need} <br className="max-lg:hidden" />
           {plans.map((p, i) => (
             <span key={p.id}>
               <button
@@ -102,7 +106,7 @@ export function Pick({ size, setSize }: { size: Size; setSize: (s: Size) => void
 
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <p className="sr-only" aria-live="polite">
-            That’s {plans[plan].name}: {plans[plan].what}.
+            {fill(pick.thats, { name: plans[plan].name, what: plans[plan].what })}
           </p>
           <div aria-hidden="true" className="-ml-[0.04em] grid text-[clamp(7rem,27vw,25rem)] font-[600] leading-[0.8] tracking-[-0.05em] [font-variation-settings:'wdth'_106]">
             {plans.map((p, i) => (
@@ -124,7 +128,7 @@ export function Pick({ size, setSize }: { size: Size; setSize: (s: Size) => void
               {sizes[size].line}
               <span className="block opacity-75">{plans[plan].billing}.</span>
             </p>
-            <PillLink href={planMail(site.email, plans[plan], size)} label="Get my quote" variant="ink" data-cursor="Write" />
+            <PillLink href={planMail(c, plans[plan], size)} label={pick.quote} variant="ink" data-cursor={c.ui.cursor.write} />
           </div>
         </div>
       </div>

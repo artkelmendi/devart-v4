@@ -8,7 +8,9 @@ import { screenScroll } from "@/lib/screenScroll";
 import { PhoneMock } from "@/components/ui/PhoneMock";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "@/components/ui/icons";
 import { ClientLogo } from "@/components/ui/ClientLogo";
-import { projects, phoneStrip } from "@/content/projects";
+import { phoneStrip } from "@/content/projects";
+import { fill } from "@/content/copy";
+import { useLang } from "@/components/Lang";
 
 /**
  * Selected work on phones: every site on a real iPhone, side by side in a row you swipe. The
@@ -37,6 +39,7 @@ const DIAL_FADE = easeGradient("linear", "to right", [
 ]);
 
 export function WorkDeck() {
+  const { projects, ui } = useLang().c;
   const root = useRef<HTMLDivElement>(null);
   const goTo = useRef<(i: number) => void>(() => {});
 
@@ -288,7 +291,7 @@ export function WorkDeck() {
               <ArrowLeft className="size-3.5 animate-[swipe-l_2.4s_var(--ease-in-out-expo)_infinite] motion-reduce:animate-none" />
               <ArrowRight className="size-3.5 animate-[swipe-r_2.4s_var(--ease-in-out-expo)_infinite] motion-reduce:animate-none" />
             </span>
-            Swipe left or right to see more of the work
+            {ui.work.swipe}
           </p>
           {/* the row: full-bleed, the first and last phones can still reach the middle */}
           <div
@@ -350,7 +353,7 @@ export function WorkDeck() {
                     data-dot=""
                     data-on={i === 0 ? "" : undefined}
                     aria-current={i === 0 ? "true" : undefined}
-                    aria-label={`Show ${p.name}`}
+                    aria-label={fill(ui.work.show, { name: p.name })}
                     onClick={() => goTo.current(i)}
                     className="grid h-10 shrink-0 place-items-center text-ivory/35 transition-colors duration-500 focus-visible:text-ivory focus-visible:outline-offset-[-2px] data-on:text-ivory"
                   >
@@ -359,7 +362,7 @@ export function WorkDeck() {
                 ))}
               </div>
             </div>
-            <p className="shrink-0 text-caption text-mute">Tap to visit</p>
+            <p className="shrink-0 text-caption text-mute">{ui.work.tap}</p>
           </div>
 
           {/* the middle site's details: all stacked in one cell so the height never jumps */}
@@ -387,7 +390,7 @@ export function WorkDeck() {
                     {p.name}
                     <ArrowUpRight className="ml-2 inline size-[0.55em] -translate-y-[0.1em] opacity-60" />
                   </h3>
-                  <span className="sr-only">(opens in a new tab)</span>
+                  <span className="sr-only">{ui.newTab}</span>
                 </a>
                 <p className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-label">
                   <span className="text-ivory/85">{p.client}</span>

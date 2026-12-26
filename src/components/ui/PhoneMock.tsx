@@ -56,7 +56,7 @@ export function PhoneMock({
 }) {
   return (
     // isolate: the layers inside keep their z-index to themselves, so a parent can lay a shade over the phone
-    <div className={`relative isolate [container-type:inline-size] ${className}`}>
+    <div data-still="" className={`relative isolate [container-type:inline-size] ${className}`}>
       <div className="relative" style={{ aspectRatio: "100 / 207.4" }}>
         {/* side buttons: action + volume on the left, side button + camera control on the right */}
         {[

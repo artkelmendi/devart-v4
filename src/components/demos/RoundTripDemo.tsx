@@ -4,6 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { tokenAt } from "@/lib/palette";
 import { onActive } from "@/lib/active";
+import { useLang } from "@/components/Lang";
+import { fill } from "@/content/copy";
 
 /**
  * Full-stack card demo: one change, all the way down. A small orders screen (the product),
@@ -61,6 +63,7 @@ function Sql({ text }: { text: string }) {
 }
 
 export function RoundTripDemo() {
+  const { orders } = useLang().c.ui.demos;
   const root = useRef<HTMLDivElement>(null);
   const wireLine = useRef<HTMLSpanElement>(null);
   const packet = useRef<HTMLSpanElement>(null);
@@ -231,25 +234,26 @@ export function RoundTripDemo() {
     <div
       ref={root}
       role="group"
-      aria-label="Interactive demo: an orders screen, the API request it sends and the database rows it changes"
+      aria-label={orders.label}
       className="@container flex h-full min-h-[18rem] flex-col justify-center"
     >
       {/* the product */}
       <div className="rounded-[14px] bg-ivory text-ink [--focus:var(--color-accent-deep)]">
         <div className="flex items-center justify-between gap-3 pb-1.5 pl-4 pr-3 pt-3">
           <p className="flex items-baseline gap-2">
-            <span className="text-note font-semibold tracking-[-0.01em]">Orders</span>
-            <span className="text-micro text-ink/70">latest {ROWS}</span>
+            <span className="text-note font-semibold tracking-[-0.01em]">{orders.title}</span>
+            <span className="text-micro text-ink/70">{fill(orders.latest, { n: ROWS })}</span>
           </p>
           <button
             type="button"
             onClick={() => create()}
+            data-pill=""
             className="inline-flex h-7 items-center gap-1.5 rounded-full border border-ink/20 px-3 text-micro font-medium transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-ivory"
           >
             <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
               <path d="M6 1v10M1 6h10" />
             </svg>
-            New order
+            <span>{orders.add}</span>
           </button>
         </div>
         <ul className="pb-1.5">
@@ -274,8 +278,8 @@ export function RoundTripDemo() {
                   type="button"
                   disabled={done}
                   onClick={() => advance(o.id)}
-                  aria-label={done ? `Order ${o.id}: delivered` : `Order ${o.id}: ${o.status}. Mark as ${next}`}
-                  className={`inline-flex h-7 w-[6.5rem] items-center justify-center gap-1.5 rounded-full border text-micro font-medium capitalize transition-[background-color,color,border-color,box-shadow] duration-300 enabled:hover:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-ink)_12%,transparent)] ${PILL[o.status]}`}
+                  aria-label={fill(done ? orders.done : orders.next, { id: o.id, status: orders.status[o.status], next: next ? orders.status[next] : "" })}
+                  className={`inline-flex h-7 w-[6.5rem] items-center justify-center gap-1.5 rounded-full border text-micro font-medium transition-[background-color,color,border-color,box-shadow] duration-300 enabled:hover:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-ink)_12%,transparent)] ${PILL[o.status]}`}
                 >
                   {done ? (
                     <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -284,7 +288,7 @@ export function RoundTripDemo() {
                   ) : (
                     <span aria-hidden="true" className={`size-1.5 rounded-full ${DOT[o.status]} ${pending === o.id ? "animate-pulse" : ""}`} />
                   )}
-                  {o.status}
+                  <span>{orders.status[o.status]}</span>
                 </button>
               </li>
             );
@@ -293,7 +297,7 @@ export function RoundTripDemo() {
       </div>
 
       {/* the wire */}
-      <div aria-hidden="true" className="relative flex min-h-[4.25rem] items-center pl-10">
+      <div aria-hidden="true" data-still="" className="relative flex min-h-[4.25rem] items-center pl-10">
         <span ref={wireLine} className="absolute inset-y-0 left-[1.25rem] w-px bg-ivory/30" />
         <span ref={packet} className="absolute left-[1.25rem] top-0 -ml-[3.5px] -mt-[3.5px] size-[7px] rounded-full opacity-0" />
         <p className="min-w-0 font-mono text-micro leading-[1.6]">
@@ -311,7 +315,7 @@ export function RoundTripDemo() {
       </div>
 
       {/* the database */}
-      <div aria-hidden="true" className="rounded-[14px] bg-ink font-mono text-micro text-ivory/80">
+      <div aria-hidden="true" data-still="" className="rounded-[14px] bg-ink font-mono text-micro text-ivory/80">
         <div className="flex items-center justify-between px-4 py-2.5">
           <span>
             <span className="text-ivory">orders</span> <span className="text-ivory/60">· postgres</span>

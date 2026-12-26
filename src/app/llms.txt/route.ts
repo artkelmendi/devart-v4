@@ -1,7 +1,8 @@
 import { site } from "@/content/site";
 import { projects } from "@/content/projects";
 import { plans } from "@/content/plans";
-import { abs, PAGES } from "@/lib/seo";
+import { LANGS } from "@/content/copy";
+import { abs, page } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
@@ -16,8 +17,12 @@ export function GET() {
     ``,
     `## Pages`,
     ``,
-    `- [Studio](${abs(PAGES.home.path)}): ${PAGES.home.description}`,
-    `- [Plans](${abs(PAGES.plans.path)}): ${PAGES.plans.description}`,
+    ...LANGS.flatMap((lang) =>
+      (["home", "plans"] as const).map((id) => {
+        const p = page(id, lang);
+        return `- [${p.title}](${abs(p.path)}): ${p.description}`;
+      }),
+    ),
     ``,
     `## Plans`,
     ``,

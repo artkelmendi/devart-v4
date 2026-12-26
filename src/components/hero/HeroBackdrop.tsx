@@ -4,6 +4,7 @@ import { useRef, type CSSProperties } from "react";
 import { gsap, useGSAP, isFinePointer, prefersReducedMotion } from "@/lib/gsap";
 import { asset } from "@/lib/asset";
 import { quality, onQuality } from "@/lib/quality";
+import { onActive } from "@/lib/active";
 import { easeGradient } from "@/lib/ease";
 
 // clearest in the band between the copy and the wordmark, gone toward the headline
@@ -81,15 +82,14 @@ function WorkWall() {
       // up (lib/quality.ts): the wall is the busiest thing to composite on the page
       let seen = false;
       const sync = () => tweens.forEach((tw) => (seen && !reduce && !quality.low ? tw.resume() : tw.pause()));
-      const io = new IntersectionObserver(([e]) => {
-        seen = e.isIntersecting;
+      const offActive = onActive(el, (on) => {
+        seen = on;
         sync();
       });
-      io.observe(el);
       const offQuality = onQuality(sync);
 
       return () => {
-        io.disconnect();
+        offActive();
         offQuality();
         window.removeEventListener("pointermove", move);
       };

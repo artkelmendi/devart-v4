@@ -15,8 +15,10 @@ import { Strings } from "@/components/plans/Strings";
 import { PlansHero, STEP, STEPS_BOX } from "@/components/plans/PlansHero";
 import { PLAN_NAME, STRINGS_AT, StepFace } from "@/components/plans/StepFace";
 import { placeSteps, STEPS_SCRIPT } from "@/components/plans/steps";
-import { plans, example, planMail, slug, type Size } from "@/content/plans";
-import { site } from "@/content/site";
+import { example, slug, type Size } from "@/content/plans";
+import { fill, planMail } from "@/content/copy";
+import { useLang } from "@/components/Lang";
+import { onLang } from "@/lib/lang";
 
 /**
  * Solo, Duo, Trio: the screen is one, two, then three panels, each in its plan's colour with the
@@ -49,6 +51,9 @@ const mixD = (a: D, b: D, k: number): D => ({ x: mix(a.x, b.x, k), y: mix(a.y, b
 
 
 export function PlansStage({ size }: { size: Size }) {
+  const { c } = useLang();
+  const plans = c.plans.list;
+  const words = c.ui.plans;
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const area = useRef<HTMLDivElement>(null);
@@ -270,10 +275,12 @@ export function PlansStage({ size }: { size: Size }) {
       });
       ro.observe(box);
       document.fonts?.ready.then(again);
+      const offLang = onLang(again); // the title and its line have other sizes now
 
       places.current = () => [G.full, G.duo[1], G.trio[2]];
       return () => {
         ro.disconnect();
+        offLang();
         cancelAnimationFrame(soon);
       };
     },
@@ -327,7 +334,7 @@ export function PlansStage({ size }: { size: Size }) {
 
   const live = seen && entered;
   return (
-    <section ref={section} id="plans" aria-label="Plans" className="relative z-10 h-[460svh]">
+    <section ref={section} id="plans" aria-label={words.label} className="relative z-10 h-[460svh]">
       {/* where a link to one plan leads (/plans/#duo) */}
       {plans.map((p, i) => (
         <span key={p.id} id={slug(p)} className="absolute" style={{ top: `${REST[i] * 100}svh` }} />
@@ -356,8 +363,8 @@ export function PlansStage({ size }: { size: Size }) {
                 data-face=""
                 type="button"
                 onClick={() => jump(i)}
-                aria-label={`${p.name}: ${p.what}. ${p.title} Show this plan`}
-                data-cursor="Open"
+                aria-label={fill(words.show, { plan: `${p.name}: ${p.what}. ${p.title}` })}
+                data-cursor={c.ui.cursor.open}
                 className="absolute inset-0 text-left whitespace-normal outline-offset-[-8px]"
               >
                 <StepFace p={p} i={i} strings={<Strings n={i + 1} phase={1.3 + i * 0.55} on={!entered} className={STRINGS_AT} />} />
@@ -373,14 +380,14 @@ export function PlansStage({ size }: { size: Size }) {
                   <span className="whitespace-nowrap">{i ? `+ ${p.word}` : p.word}</span>
                   {i === 0 && (
                     <span className="mt-1 block text-caption font-medium tracking-normal whitespace-nowrap opacity-75">
-                      Example: {example.name}
-                      <span className="max-[379px]:hidden">, a perfume shop</span>
+                      {words.example}
+                      <span className="max-[379px]:hidden">{words.exampleWhat}</span>
                     </span>
                   )}
                 </p>
                 <ul data-gets="" className="shrink-0 text-label font-medium leading-[1.45] whitespace-nowrap lg:text-note">
-                  {p.gets.map((x) => (
-                    <li key={x}>{x}</li>
+                  {p.gets.map((x, n) => (
+                    <li key={n}>{x}</li>
                   ))}
                 </ul>
               </div>
@@ -389,7 +396,7 @@ export function PlansStage({ size }: { size: Size }) {
 
           {/* the plan's name, across its panels */}
           {plans.map((p, i) => (
-            <div key={p.id} className="pointer-events-none absolute left-0 top-0" aria-hidden="true">
+            <div key={p.id} data-still="" className="pointer-events-none absolute left-0 top-0" aria-hidden="true">
               <div className="origin-top-left">
                 <div data-name={i} className={`${PLAN_NAME} flex w-max overflow-hidden pr-[0.06em] text-[length:var(--fs)] leading-[0.86] invisible`}>
                   {[...p.name].map((l, j) => (
@@ -436,7 +443,7 @@ export function PlansStage({ size }: { size: Size }) {
                 ))}
               </div>
               <div className="flex items-center justify-between lg:contents">
-                <div role="group" aria-label="Plans" className="flex lg:order-1">
+                <div role="group" aria-label={words.label} className="flex lg:order-1">
                   {plans.map((p, i) => (
                     <button
                       key={p.id}
@@ -454,18 +461,18 @@ export function PlansStage({ size }: { size: Size }) {
                   {plans.map((p, i) => (
                     <div key={p.id} data-on={i === step} className="transition-[opacity,visibility] duration-300 [grid-area:1/1] data-[on=false]:invisible data-[on=false]:opacity-0">
                       <PillLink
-                        href={planMail(site.email, p, size)}
-                        label={`Ask about ${p.name}`}
+                        href={planMail(c, p, size)}
+                        label={fill(words.askAbout, { name: p.name })}
                         variant="tint"
                         magnetic={false}
                         className="h-11! px-4! text-note! max-lg:hidden"
                         style={{ "--tint": p.fill } as CSSProperties}
-                        data-cursor="Write"
+                        data-cursor={c.ui.cursor.write}
                       />
                       <PillLink
-                        href={planMail(site.email, p, size)}
-                        label="Ask"
-                        aria-label={`Ask about ${p.name}`}
+                        href={planMail(c, p, size)}
+                        label={words.askShort}
+                        aria-label={fill(words.askAbout, { name: p.name })}
                         variant="tint"
                         magnetic={false}
                         className="h-11! px-4! text-note! lg:hidden"

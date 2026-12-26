@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
-import { asset } from "@/lib/asset";
-import { plans, slug } from "@/content/plans";
-import { ARRIVING } from "@/components/plans/PlansTitle";
+import { useLang } from "@/components/Lang";
+import { slug } from "@/content/plans";
+import { ARRIVING } from "@/components/plans/arrive";
 import { PlansHero, STEP, STEPS_BOX } from "@/components/plans/PlansHero";
 import { StepFace } from "@/components/plans/StepFace";
 import { placeSteps } from "@/components/plans/steps";
@@ -24,6 +24,9 @@ import { doors } from "@/components/plans/doors";
  * puts the studio page back as it was.
  */
 export function PlansOutro() {
+  const { c, href: to } = useLang();
+  const plans = c.plans.list;
+  const there = to("/plans/");
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,7 +34,7 @@ export function PlansOutro() {
     const q = gsap.utils.selector(el);
     const flood = q<HTMLElement>("[data-through]")[0];
     const page = q("[data-ring], [data-ink]");
-    const target = new URL(asset("/plans/"), location.href).pathname;
+    const target = new URL(there, location.href).pathname;
     let busy = false;
     let warmed = false;
     let tl: gsap.core.Timeline | null = null;
@@ -181,7 +184,9 @@ export function PlansOutro() {
       window.removeEventListener("pageshow", onShow);
       tl?.kill();
     };
-  }, []);
+    // the plans are the same three in either language; only the address changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [there]);
 
   return (
     <div ref={root} aria-hidden="true" className="pointer-events-none invisible fixed inset-0 z-[200]">

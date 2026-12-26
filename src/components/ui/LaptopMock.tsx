@@ -30,7 +30,7 @@ const SYS = '"SF Pro Text",-apple-system,system-ui,"Segoe UI",sans-serif';
 
 export function LaptopMock({ screens, className = "" }: { screens: LaptopScreen[]; className?: string }) {
   return (
-    <div className={`relative isolate [container-type:inline-size] ${className}`}>
+    <div data-still="" className={`relative isolate [container-type:inline-size] ${className}`}>
       {/* lid: 88% of the base's width, which reads as the base's front edge being nearer */}
       <div className="relative mx-auto w-[88%] [container-type:inline-size]">
         <div

@@ -8,8 +8,9 @@ import { PillLink } from "@/components/ui/PillLink";
 import { PLAN_NAME } from "@/components/plans/StepFace";
 import { doors as bus } from "@/components/plans/doors";
 import { asset } from "@/lib/asset";
+import { useLang } from "@/components/Lang";
 import { easeGradient } from "@/lib/ease";
-import { plans, intro, slug } from "@/content/plans";
+import { slug } from "@/content/plans";
 
 /**
  * "Pick a door.": the studio page's way into the plans. Solo, Duo and Trio are three doors in
@@ -33,7 +34,9 @@ const pic = (n: string) => asset(`/plans/doors/${n}.webp`);
 
 export function PlansDoors() {
   const root = useRef<HTMLElement>(null);
-  const href = asset("/plans/");
+  const { c, href: to } = useLang();
+  const { list: plans, intro } = c.plans;
+  const href = to("/plans/");
 
   useGSAP(
     () => {
@@ -161,7 +164,7 @@ export function PlansDoors() {
               <a
                 href={`${href}#${slug(p)}`}
                 data-door={slug(p)}
-                data-cursor="Come in"
+                data-cursor={c.ui.cursor.enter}
                 aria-label={`${p.name}: ${p.what}. ${p.title}`}
                 className="relative block rounded-t-[14px] outline-offset-4 [container-type:inline-size] lg:rounded-t-[22px]"
                 style={{ "--fill": p.fill } as CSSProperties}

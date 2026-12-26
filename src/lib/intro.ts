@@ -1,17 +1,15 @@
 "use client";
 
 /**
- * Intro choreography bus. The preloader drives the phases; sections subscribe so
- * their entrance animations wait for the logo reveal instead of playing underneath it.
+ * Intro choreography bus. The preloader says when; sections subscribe so their entrance
+ * animations wait for the logo reveal instead of playing underneath it.
  *
- *   "handoff" — the preloader wordmark has landed on the hero wordmark (swap them)
- *   "done"    — the overlay is gone; hero copy, nav and the signal line may enter
+ *   "done" — the word stands and its ground is lifting: hero copy, nav and the signal line enter
  */
-export type IntroPhase = "handoff" | "done";
+export type IntroPhase = "done";
 
 const reached = new Set<IntroPhase>();
 const listeners: Record<IntroPhase, Set<() => void>> = {
-  handoff: new Set(),
   done: new Set(),
 };
 
@@ -22,8 +20,6 @@ export const intro = {
   emit(phase: IntroPhase) {
     if (reached.has(phase)) return;
     reached.add(phase);
-    // "done" implies "handoff"
-    if (phase === "done" && !reached.has("handoff")) intro.emit("handoff");
     listeners[phase].forEach((fn) => fn());
     listeners[phase].clear();
   },

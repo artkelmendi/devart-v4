@@ -4,15 +4,18 @@ import type { ReactNode } from "react";
 import { RollText } from "@/components/motion/RollText";
 import { ArrowUp, ArrowUpRight } from "@/components/ui/icons";
 import { scrollToTarget } from "@/lib/scroll";
-import { navHref, type NavLink } from "@/components/layout/Nav";
-import { site } from "@/content/site";
+import type { NavLink } from "@/components/layout/Nav";
+import { useLang } from "@/components/Lang";
 
 /**
  * Footer: a quiet index (the studio, the sections, contact) and a last line where the signal
  * path ends, in the small ice dot of the "taking on projects" status at the bottom right.
  * The line runs down the right margin (the empty last column on desktop) to reach it.
  */
-export function Footer({ links = site.nav }: { links?: readonly NavLink[] } = {}) {
+export function Footer({ links: own }: { links?: readonly NavLink[] } = {}) {
+  const { c, href } = useLang();
+  const { site, ui } = c;
+  const links = own ?? site.nav;
   return (
     <footer className="relative z-10 pt-[clamp(3.5rem,8vw,6.5rem)] pb-[clamp(1.25rem,2.5vw,2rem)]">
       <div className="shell">
@@ -23,11 +26,11 @@ export function Footer({ links = site.nav }: { links?: readonly NavLink[] } = {}
         >
           <p className="col-span-2 max-w-[32ch] text-stone md:col-span-3 lg:col-span-5">{site.aboutFacts[1].v}</p>
 
-          <Column title="Index" className="lg:col-span-2 lg:col-start-7">
+          <Column title={ui.footer.index} className="lg:col-span-2 lg:col-start-7">
             {links.map((n) => (
               <li key={n.href}>
                 <a
-                  href={navHref(n.href)}
+                  href={href(n.href)}
                   onClick={(e) => {
                     if (!n.href.startsWith("#")) return;
                     e.preventDefault();
@@ -41,7 +44,7 @@ export function Footer({ links = site.nav }: { links?: readonly NavLink[] } = {}
             ))}
           </Column>
 
-          <Column title="Contact" className="lg:col-span-3 lg:col-start-9">
+          <Column title={ui.footer.contact} className="lg:col-span-3 lg:col-start-9">
             <li>
               <a href={`mailto:${site.email}`} className="hover:text-ivory">
                 {site.email}
@@ -64,13 +67,13 @@ export function Footer({ links = site.nav }: { links?: readonly NavLink[] } = {}
               © {new Date().getFullYear()} {site.person}
             </span>
             <button type="button" onClick={() => scrollToTarget(0)} className="roll-host inline-flex shrink-0 items-center gap-1.5 hover:text-ivory">
-              <RollText text="Back to top" />
+              <RollText text={ui.footer.top} />
               <ArrowUp className="size-4" />
             </button>
           </div>
           {/* the end of the signal path */}
           <p className="ml-auto inline-flex items-center gap-7 text-stone">
-            {site.hero.status}
+            <span>{site.hero.status}</span>
             <span className="relative inline-flex size-3">
               <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-50 motion-reduce:hidden" />
               <span data-signal-end="" className="relative inline-flex size-3 rounded-full bg-accent" />

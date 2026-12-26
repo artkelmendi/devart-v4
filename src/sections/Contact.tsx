@@ -8,6 +8,7 @@ import { RollText } from "@/components/motion/RollText";
 import { Copy, Check, ArrowUpRight } from "@/components/ui/icons";
 import { FIELD_FRAG } from "@/shaders/field";
 import { site } from "@/content/site";
+import { useLang } from "@/components/Lang";
 
 // colours come straight from the CSS tokens (see lib/palette.ts); --field-* change with the theme
 const FIELD_UNIFORMS = {
@@ -24,11 +25,14 @@ const FIELD_UNIFORMS = {
  */
 export function Contact({
   id = "contact",
-  title = "Let’s make something that moves.",
-  lead = "Tell me about your project: motion, a product, or a website for your business.",
+  title: ownTitle,
+  lead: ownLead,
   mail = `mailto:${site.email}`,
   landing = false,
 }: { id?: string; title?: string; lead?: string; mail?: string; landing?: boolean } = {}) {
+  const { contact, cursor } = useLang().c.ui;
+  const title = ownTitle ?? contact.title;
+  const lead = ownLead ?? contact.lead;
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -55,7 +59,7 @@ export function Contact({
       <div className="shell relative flex min-h-[100svh] flex-col justify-center gap-[clamp(2.5rem,6svh,4.5rem)] py-[var(--section-y)]">
         {landing ? (
           // no reveal of its own: the landing pixel uncovers it. z-10 so the pixel covers the rest
-          <h2 className="type-display relative z-10 max-w-[13ch]">
+          <h2 data-words="" className="type-display relative z-10 max-w-[13ch]">
             {title.slice(0, title.lastIndexOf(" ") + 1)}
             <span className="whitespace-nowrap">
               {title.slice(title.lastIndexOf(" ") + 1, -1)}
@@ -77,7 +81,7 @@ export function Contact({
             <Magnetic strength={0.12}>
               <a
                 href={mail}
-                data-cursor="Write"
+                data-cursor={cursor.write}
                 className="roll-host group inline-flex items-center gap-4 border-b border-ivory/30 pb-2 font-[520] tracking-[-0.03em] transition-colors hover:border-accent hover:text-accent"
                 style={{ fontSize: "clamp(1.6rem, 0.8rem + 3.4vw, 4rem)", fontVariationSettings: '"wdth" 104' }}
               >
@@ -88,11 +92,12 @@ export function Contact({
             <button
               type="button"
               onClick={copy}
+              data-pill=""
               className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-ivory/25 px-4 text-label text-stone transition-colors hover:border-ivory hover:text-ivory"
               aria-live="polite"
             >
               {copied ? <Check className="size-4 text-accent" /> : <Copy className="size-4" />}
-              {copied ? "Copied" : "Copy email"}
+              <span>{copied ? contact.copied : contact.copy}</span>
             </button>
           </div>
           <ul className="flex flex-wrap gap-x-8 gap-y-2 text-stone">

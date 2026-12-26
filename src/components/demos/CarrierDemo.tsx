@@ -5,6 +5,7 @@ import { prefersReducedMotion } from "@/lib/gsap";
 import { tokenChannels } from "@/lib/palette";
 import { onTheme } from "@/lib/theme";
 import { onActive } from "@/lib/active";
+import { useLang } from "@/components/Lang";
 import { quality } from "@/lib/quality";
 import { easeStops } from "@/lib/ease";
 
@@ -29,6 +30,7 @@ const VISIBLE_BITS = 9;
 const bitAt = (k: number) => BITS[((k % BITS.length) + BITS.length) % BITS.length];
 
 export function CarrierDemo() {
+  const { demos } = useLang().c.ui;
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -205,7 +207,8 @@ export function CarrierDemo() {
       <p
         className="flex justify-center font-[560] leading-none tracking-[-0.03em]"
         style={{ fontSize: "19cqw", fontVariationSettings: '"wdth" 110' }}
-        aria-label="devart., sent one bit at a time"
+        data-still=""
+        aria-label={demos.bits}
       >
         {Array.from(TEXT).map((c, i) => (
           <span
@@ -222,7 +225,7 @@ export function CarrierDemo() {
         ref={canvas}
         className="block h-[clamp(11rem,22cqw,15rem)] w-full"
         role="img"
-        aria-label="A radio carrier scrolling past a marker; its phase flips with each bit of the text"
+        aria-label={demos.carrier}
       />
     </div>
   );

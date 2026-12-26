@@ -49,6 +49,7 @@ export function SmoothScroll() {
       lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 1, touchMultiplier: 1.4 });
       scroll.lenis = lenis;
       lenis.on("scroll", ScrollTrigger.update);
+      if (document.documentElement.classList.contains("scroll-locked")) lenis.stop(); // the logo reveal is on
     } else {
       scrollSource().addEventListener("scroll", ScrollTrigger.update, { passive: true });
     }

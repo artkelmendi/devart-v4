@@ -8,12 +8,14 @@ import { PillLink, TextLink } from "@/components/ui/PillLink";
 import { ArrowDown } from "@/components/ui/icons";
 import { gsap, useGSAP, ScrollTrigger, isFinePointer, prefersReducedMotion } from "@/lib/gsap";
 import { intro } from "@/lib/intro";
+import { BALL } from "@/lib/introMotion";
 import { signal } from "@/lib/signal";
-import { site } from "@/content/site";
+import { useLang } from "@/components/Lang";
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
-  const { hero } = site;
+  const { lang, c } = useLang();
+  const { hero } = c.site;
 
   useGSAP(
     () => {
@@ -28,11 +30,9 @@ export function Hero() {
 
       /* ---------- entrance, choreographed after the preloader ---------- */
       if (!reduce && !intro.has("done")) {
-        if (!intro.has("handoff")) gsap.set(wm, { autoAlpha: 0 });
         gsap.set(lines, { yPercent: 112 });
         gsap.set(fades, { autoAlpha: 0, y: 26, filter: "blur(10px)" });
       }
-      const offHandoff = intro.on("handoff", () => gsap.set(wm, { autoAlpha: 1 }));
 
       /* ---------- the dot is a node on the signal line: it beats when a burst passes ---------- */
       const dotG = wm.querySelector<SVGGElement>("[data-dot]")!;
@@ -56,7 +56,7 @@ export function Hero() {
         });
       });
 
-      if (reduce) return () => (offHandoff(), offDone(), offBeat());
+      if (reduce) return () => (offDone(), offBeat());
 
       /* ---------- scroll-out: letters drift apart at different speeds ---------- */
       const drift = [-60, -150, -95, -190, -120, -165];
@@ -91,7 +91,6 @@ export function Hero() {
 
       ScrollTrigger.refresh(true);
       return () => {
-        offHandoff();
         offDone();
         offBeat();
         cleanupPointer();
@@ -141,17 +140,17 @@ export function Hero() {
             }}
           >
             <span className="sr-only">
-              {hero.lead} {hero.words.join(" ").replace(/\.(?=.)/g, ",").replace(/, (\S+)$/, " and $1")}
+              {hero.lead} {hero.words.map((w) => w.slice(0, -1)).slice(0, -1).join(", ")} {c.ui.and} {hero.words[hero.words.length - 1]}
             </span>
             <span aria-hidden="true" className="block">
               <span className="block overflow-hidden pb-[0.06em]">
                 <span data-hero-line="" className="block">
-                  <ProximityText text={hero.lead} />
+                  <ProximityText key={lang} text={hero.lead} />
                 </span>
               </span>
               <span className="block overflow-hidden pb-[0.06em]">
                 <span data-hero-line="" className="block text-accent">
-                  <ScrambleWords words={[...hero.words]} />
+                  <ScrambleWords key={lang} words={hero.words} />
                 </span>
               </span>
             </span>
@@ -171,12 +170,15 @@ export function Hero() {
       </div>
 
       <div className="shell mt-auto w-full pt-[clamp(2rem,6svh,4.5rem)]">
-        <Wordmark
-          data-hero-wordmark=""
-          title="devart."
-          className="block h-auto w-full max-w-[150svh] text-ivory"
-          dotProps={{ "data-signal-node": "" }}
-        />
+        <div className="relative w-full max-w-[150svh] [container-type:inline-size]">
+          <Wordmark data-hero-wordmark="" title="devart." className="block h-auto w-full text-ivory" dotProps={{ "data-signal-node": "" }} />
+          {/* the full stop while it is still a bouncing dot (lib/introMotion.ts); it ends exactly where the wordmark's own is */}
+          <div data-ball-x="" aria-hidden="true" className="pointer-events-none absolute hidden aspect-square will-change-transform" style={BALL}>
+            <div data-ball-y="" className="size-full will-change-transform">
+              <div data-ball-s="" className="size-full origin-bottom rounded-full bg-accent will-change-transform" />
+            </div>
+          </div>
+        </div>
         {/* right padding keeps the meta row clear of the signal line falling from the dot */}
         <div data-hero-fade="" className="mt-4 flex items-center justify-between gap-4 pr-[9%] text-label text-mute">
           <span className="inline-flex items-center gap-2.5">
@@ -186,9 +188,9 @@ export function Hero() {
             </span>
             {hero.status}
           </span>
-          <span className="hidden sm:inline">Embedded C/C++ by day · freelance by night</span>
+          <span className="hidden sm:inline">{c.ui.hero.day}</span>
           <span className="inline-flex items-center gap-1.5">
-            Scroll <ArrowDown className="size-3.5" />
+            {c.ui.hero.scroll} <ArrowDown className="size-3.5" />
           </span>
         </div>
       </div>

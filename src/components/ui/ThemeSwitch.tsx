@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLang } from "@/components/Lang";
 import { onTheme, switchTheme, syncThemeColor, theme, type Theme } from "@/lib/theme";
 
 /**
@@ -16,14 +17,15 @@ export function ThemeSwitch({ className = "" }: { className?: string }) {
     return onTheme(setCurrent);
   }, []);
   const light = current === "light";
+  const { nav } = useLang().c.ui;
 
   return (
     <button
       type="button"
       role="switch"
       aria-checked={light}
-      aria-label="Light theme"
-      title={light ? "Switch to dark" : "Switch to light"}
+      aria-label={nav.lightTheme}
+      title={light ? nav.toDark : nav.toLight}
       onClick={(e) => {
         const b = e.currentTarget.getBoundingClientRect();
         switchTheme(b.left + b.width / 2, b.top + b.height / 2);

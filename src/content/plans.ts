@@ -2,7 +2,8 @@
  * The plans page (/plans). Three plans, Solo, Duo and Trio, each the one before it plus one more
  * thing (the name says how many things it looks after). No prices: every business gets its own
  * quote. The page explains itself with panels, one per thing, so the copy here stays short: names,
- * three things you get, one line. Edit it here; the page reads everything from this file.
+ * three things you get, one line. Edit it here (Albanian: sq.ts); the page reads
+ * everything from this file.
  */
 export type PlanId = "site" | "social" | "video";
 export type Size = "small" | "large";
@@ -79,9 +80,10 @@ export const intro = {
   cta: "See the plans",
 };
 
-export const sizes: Record<Size, { who: string; line: string }> = {
-  small: { who: "a small business", line: "No marketing team needed." },
-  large: { who: "a larger company", line: "One look across everything." },
+/** `who` is its word in the "I run…" sentence, `we` how the visitor's email says it */
+export const sizes: Record<Size, { who: string; we: string; line: string }> = {
+  small: { who: "a small business", we: "We’re a small business.", line: "No marketing team needed." },
+  large: { who: "a larger company", we: "We’re a larger company.", line: "One look across everything." },
 };
 
 /**
@@ -172,23 +174,3 @@ export const bigger = {
     },
   ],
 };
-
-export function biggerMail(email: string, path: (typeof bigger.paths)[number]) {
-  const body = ["Hi Art,", "", path.body, ""].join("\n");
-  return `mailto:${email}?subject=${encodeURIComponent(path.subject)}&body=${encodeURIComponent(body)}`;
-}
-
-/** the email a plan button opens (to site.email) */
-export function planMail(email: string, plan: Plan | null, size: Size) {
-  const subject = plan ? `The ${plan.name} plan (${plan.what})` : "Which plan fits my business?";
-  const body = [
-    "Hi Art,",
-    "",
-    plan ? `I’m interested in ${plan.name} (${plan.what}).` : "I’d like help picking a plan.",
-    `We’re ${sizes[size].who}.`,
-    "",
-    "A bit about the business:",
-    "",
-  ].join("\n");
-  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}

@@ -7,7 +7,7 @@ import { forwardRef, useId, type SVGProps } from "react";
  * Each glyph is its own <g data-letter> so motion code can animate letters
  * individually; the period is <g data-dot> and is painted in the accent colour.
  * Letters sit inside a clip that ends on the baseline, so translating a letter
- * down hides it "below the line" (used by the preloader and footer reveals).
+ * down hides it "below the line".
  */
 
 export const WORDMARK_VIEWBOX = "18 636 868 250";
@@ -82,7 +82,10 @@ export const Wordmark = forwardRef<SVGSVGElement, WordmarkProps>(function Wordma
       <g clipPath={`url(#wm-${clipId})`}>
         {LETTERS.map((l) => (
           <g key={l.key} data-letter={l.key}>
-            <path d={l.d} {...paint} />
+            {/* its own group: the logo reveal grows it here (CSS), clear of what GSAP moves */}
+            <g data-rise="">
+              <path d={l.d} {...paint} />
+            </g>
           </g>
         ))}
       </g>

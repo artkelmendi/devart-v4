@@ -4,8 +4,8 @@ import { useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { ArrowUpRight } from "@/components/ui/icons";
-import { bigger, biggerMail } from "@/content/plans";
-import { site } from "@/content/site";
+import { biggerMail } from "@/content/copy";
+import { useLang } from "@/components/Lang";
 
 /**
  * Past the plans: a project with its own back end, or a developer who wants to work together. Two
@@ -13,6 +13,8 @@ import { site } from "@/content/site";
  * developer. Pointing at one fills it with ice from below.
  */
 export function Bigger() {
+  const { c } = useLang();
+  const { bigger } = c.plans;
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -36,8 +38,8 @@ export function Bigger() {
           <a
             key={p.id}
             data-path=""
-            href={biggerMail(site.email, p)}
-            data-cursor="Write"
+            href={biggerMail(c, p)}
+            data-cursor={c.ui.cursor.write}
             data-tone={i ? undefined : "dark"}
             className={`group ${i ? "bg-ivory text-ink [--focus:var(--color-ink)]" : "bg-accent-deep text-ivory"} relative flex hover:[--focus:#0d0c0a] min-h-[clamp(15rem,24vw,23rem)] flex-col justify-between gap-10 overflow-hidden rounded-[22px] p-[clamp(1.25rem,2.6vw,2.5rem)] outline-offset-[-8px] lg:rounded-[30px]`}
           >

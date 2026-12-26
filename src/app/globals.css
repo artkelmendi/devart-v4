@@ -121,6 +121,12 @@ html[data-switching]::view-transition-new(root) {
 html[data-switching]::view-transition-new(root) { z-index: 2; }
 html[data-switching]::view-transition-old(root) { z-index: 1; }
 
+/* The language switch (lib/roll.ts): each text on the screen is a picture of its own; the old words
+   leave through the top of their box and the new ones come up from below. The rest of its rules are
+   written as it runs. */
+@keyframes words-out { to { transform: translateY(calc(-1 * var(--drum))); } }
+@keyframes words-in { from { transform: translateY(var(--drum)); } }
+
 .theme-disc { transition: rotate 0.9s var(--ease-expo); }
 [data-theme="light"] .theme-disc { rotate: 180deg; }
 /* while the circle opens, colours change at once: the nav bar or a link fading on its own inside
@@ -138,7 +144,7 @@ html {
   scrollbar-color: var(--color-accent) var(--color-ink);
   scrollbar-width: thin;
   /* keep the scrollbar's space reserved while the intro locks scrolling; otherwise the page
-     narrows the moment the intro ends and the hero wordmark jumps under the handoff */
+     narrows the moment the logo reveal ends and the hero wordmark jumps */
   scrollbar-gutter: stable;
   /* phones: no rubber-band past the top or the bottom of the page (and no pull-to-refresh) */
   overscroll-behavior: none;
@@ -283,11 +289,8 @@ html.scroll-locked, html.scroll-locked #scroller { overflow: hidden; }
 /* Custom cursor hides the native one only on fine pointers once JS mounts it */
 html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [role=button], html.has-cursor label, html.has-cursor summary { cursor: none; }
 
-/* Preloader failsafe: if JS never takes over, fade the overlay out */
-@keyframes preloader-failsafe { to { opacity: 0; visibility: hidden; } }
 /* the visitor's own work screen's caret, and the logo index's (WorkYours, Work) */
 @keyframes caret { 50% { opacity: 0; } }
-.preloader-failsafe { animation: preloader-failsafe 0.6s 5s forwards; }
 /* plans page: a new post lands on the feed */
 @keyframes plans-post-in { from { opacity: 0; transform: scale(0.55); } }
 /* the phone work row's "swipe" arrows: a small nudge each way (WorkDeck) */
@@ -296,16 +299,19 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [rol
 
 @media (prefers-reduced-motion: reduce) {
   .roll-char { transition: none; }
-  .preloader { display: none !important; }
 }
 
 /* ------------------------------ intro ------------------------------ */
-/* Letters start hidden so the first paint is the empty stage, not the finished logo */
-.preloader [data-letter],
-.preloader [data-dot] { opacity: 0; }
-html.is-intro { overflow: hidden; }
+/* The logo reveal (Preloader.tsx, lib/introMotion.ts). <html data-intro> is "full" or "short" while
+   the dot bounces over the page's bare ground; data-intro-out joins it while that ground lifts. */
+html[data-intro] {
+  & [data-ground], & [data-ball-x] { display: block; }
+  & [data-hero-wordmark] [data-dot] { visibility: hidden; }
+  &:not([data-intro-out]) :is([data-hero-copy], [data-hero-fade], header) { visibility: hidden; }
+}
+[data-rise] { transform-box: fill-box; transform-origin: 50% 100%; }
 
-/* the plans page's way in (see ENTER_SCRIPT in components/plans/PlansTitle.tsx). In CSS, so it plays
+/* the plans page's way in (see ENTER_SCRIPT in components/plans/arrive.ts). In CSS, so it plays
    with the first paint instead of waiting for the page's scripts */
 html[data-enter-nav] header { visibility: hidden; }
 @keyframes enter-line { from { translate: 0 115%; } }

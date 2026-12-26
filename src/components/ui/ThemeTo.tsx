@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLang } from "@/components/Lang";
 import { onTheme, switchTheme, theme, type Theme } from "@/lib/theme";
 
 /**
@@ -14,12 +15,13 @@ export function ThemeTo({ to }: { to: Theme }) {
     return onTheme(setCurrent);
   }, []);
   const on = current === to;
+  const { nav } = useLang().c.ui;
 
   return (
     <button
       type="button"
       aria-pressed={on}
-      aria-label={to === "light" ? "Show this site by day (light theme)" : "Show this site by night (dark theme)"}
+      aria-label={to === "light" ? nav.byDay : nav.byNight}
       onClick={(e) => {
         if (theme() === to) return;
         const b = e.currentTarget.getBoundingClientRect();

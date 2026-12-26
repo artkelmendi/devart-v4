@@ -6,7 +6,7 @@ import { intro } from "@/lib/intro";
 
 /**
  * Cycles through words with a hex-decoder scramble. Pauses while off-screen.
- * The first word is server-rendered, so it reads fine without JS.
+ * The first word is server-rendered, so it reads fine without JS. Give it a new `key` with new words.
  */
 export function ScrambleWords({
   words,

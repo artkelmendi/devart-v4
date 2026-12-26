@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/gsap";
 import { onActive } from "@/lib/active";
+import { useLang } from "@/components/Lang";
 import { quality } from "@/lib/quality";
 
 /**
@@ -21,6 +22,7 @@ const ROWS = 5;
 const LEVELS = 36;
 
 export function KineticDemo() {
+  const { demos } = useLang().c.ui;
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -98,7 +100,8 @@ export function KineticDemo() {
       ref={root}
       className="relative flex h-full min-h-[18rem] select-none flex-col justify-center overflow-hidden [contain:layout_paint] [container-type:inline-size]"
       role="img"
-      aria-label="The word motion stacked in five rows, its letters swelling in weight and width in a travelling wave"
+      data-still=""
+      aria-label={demos.motion}
     >
       {Array.from({ length: ROWS }, (_, r) => (
         <div

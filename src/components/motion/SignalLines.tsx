@@ -8,6 +8,7 @@ import { signal } from "@/lib/signal";
 import { tokenChannels } from "@/lib/palette";
 import { onTheme, theme } from "@/lib/theme";
 import { quality, onQuality } from "@/lib/quality";
+import { isResting } from "@/lib/active";
 import { easeStops } from "@/lib/ease";
 
 /**
@@ -283,7 +284,7 @@ export function SignalLines({ strands = 6, palette }: { strands?: number; palett
     }
 
     function frame(_t: number, deltaMs: number) {
-      if (!ready) return;
+      if (!ready || isResting()) return;
       const dt = Math.min(deltaMs, 50) / 1000;
       if (!reduce) time += dt;
       const sy = scroll.y;

@@ -1,11 +1,15 @@
+"use client";
+
 import type { ComponentType } from "react";
+import { useLang } from "@/components/Lang";
+import { fill } from "@/content/copy";
 import { StackCards } from "@/components/motion/StackCards";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { KineticDemo } from "@/components/demos/KineticDemo";
 import { RoundTripDemo } from "@/components/demos/RoundTripDemo";
 import { BrowserDemo } from "@/components/demos/BrowserDemo";
 import { CarrierDemo } from "@/components/demos/CarrierDemo";
-import { services, type Service, type ServiceDemo, type ServiceTheme } from "@/content/services";
+import { type Service, type ServiceDemo, type ServiceTheme } from "@/content/services";
 
 const DEMOS: Record<ServiceDemo, ComponentType> = {
   kinetic: KineticDemo,
@@ -27,6 +31,7 @@ const THEMES: Record<ServiceTheme, { card: string; soft: string; chip: string; d
 function ServiceCard({ s }: { s: Service }) {
   const t = THEMES[s.theme];
   const Demo = DEMOS[s.demo];
+  const { ui } = useLang().c;
   return (
     <article
       className={`grid min-h-[min(80svh,46rem)] gap-8 overflow-hidden rounded-[16px] p-[clamp(1.25rem,3vw,3rem)] lg:grid-cols-[1fr_1.05fr] lg:gap-14 ${t.card}`}
@@ -47,14 +52,14 @@ function ServiceCard({ s }: { s: Service }) {
         </div>
         <div>
           <p className={`max-w-[44ch] ${t.soft}`}>{s.body}</p>
-          <ul className="mt-6 flex flex-wrap gap-2" aria-label={`${s.title} capabilities`}>
-            {s.points.map((p) => (
-              <li key={p} className={`rounded-full border px-3.5 py-1.5 text-label ${t.chip}`}>
-                {p}
+          <ul className="mt-6 flex flex-wrap gap-2" aria-label={fill(ui.services.includes, { name: s.title })}>
+            {s.points.map((p, i) => (
+              <li key={i} data-pill="" className={`rounded-full border px-3.5 py-1.5 text-label ${t.chip}`}>
+                <span className="block">{p}</span>
               </li>
             ))}
           </ul>
-          <p className={`mt-8 text-label ${t.soft}`}>{s.note ?? "Freelance"}</p>
+          <p className={`mt-8 text-label ${t.soft}`}>{s.note ?? ui.services.note}</p>
         </div>
       </div>
       <div className="min-h-[18rem] min-w-0">
@@ -65,16 +70,17 @@ function ServiceCard({ s }: { s: Service }) {
 }
 
 export function Services() {
+  const { services, ui } = useLang().c;
   return (
     <section id="services" className="relative z-10 pb-[var(--section-y)]">
       <div className="shell max-md:[--signal-spread:6] max-md:[--signal-x:0.97]" data-signal="0.72" data-signal-at="0.2">
         {/* signal waypoint in the gap between heading and intro, so the line never crosses the copy */}
         <div className="mb-[clamp(2.5rem,6vw,5rem)] grid gap-6 md:grid-cols-12 md:items-end" data-signal="0.58" data-signal-at="0.5">
           <TextReveal as="h2" className="type-h2 md:col-span-7">
-            What I build
+            {ui.services.title}
           </TextReveal>
           <TextReveal as="p" className="max-w-[38ch] text-stone md:col-span-5 md:justify-self-end" delay={0.1}>
-            Three services for clients, and the day job that keeps them sharp.
+            {ui.services.lead}
           </TextReveal>
         </div>
         <StackCards>

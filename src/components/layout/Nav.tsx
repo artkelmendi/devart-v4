@@ -4,17 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { RollText } from "@/components/motion/RollText";
 import { PillLink } from "@/components/ui/PillLink";
+import { LangSwitch } from "@/components/ui/LangSwitch";
 import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { intro } from "@/lib/intro";
 import { onScroll, scrollToTarget, scrollTop, lockScroll, scroller } from "@/lib/scroll";
-import { asset } from "@/lib/asset";
-import { site } from "@/content/site";
+import { useLang } from "@/components/Lang";
 
 export type NavLink = { label: string; href: string; mark?: boolean };
-
-/** "#…" stays on the page; "/…" is a page of the site, so it gets the deploy base path */
-export const navHref = (href: string) => (href.startsWith("#") ? href : asset(href));
 
 /** the section of this page a link stands for: "#work" → work, "/plans/" → plans (the home page's
  *  own short plans section) */
@@ -38,14 +35,18 @@ function PlanDots({ className = "" }: { className?: string }) {
  * Other pages pass their own links, where the wordmark goes (`home`) and the pill (`cta`).
  */
 export function Nav({
-  links = site.nav,
+  links: own,
   home = "#top",
-  cta = site.hero.primary,
+  cta: ownCta,
 }: {
   links?: readonly NavLink[];
   home?: string;
   cta?: NavLink;
 } = {}) {
+  const { lang, c, href } = useLang();
+  const { site, ui } = c;
+  const links = own ?? site.nav;
+  const cta = ownCta ?? site.hero.primary;
   const bar = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -116,7 +117,7 @@ export function Nav({
     const x = link.offsetLeft + link.offsetWidth / 2;
     if (gsap.getProperty(d, "scale") === 0) gsap.set(d, { x });
     gsap.to(d, { x, scale: 1, duration: prefersReducedMotion() ? 0 : 0.7, ease: "expo.out", overwrite: true });
-  }, [here]);
+  }, [here, lang]);
 
   // mobile menu open/close
   useEffect(() => {
@@ -157,17 +158,18 @@ export function Nav({
       <header
         ref={bar}
         data-solid="false"
-        className="group/nav fixed inset-x-0 top-0 z-50 transition-[background-color] duration-500 data-[solid=true]:bg-ink/[0.92]"
+        data-open={open}
+        className="group/nav fixed inset-x-0 top-0 z-50 transition-[background-color] duration-500 data-[solid=true]:bg-ink/[0.92] data-[open=true]:bg-transparent"
       >
         <div className="shell flex h-[var(--nav-h)] items-center justify-between gap-6">
-          <a href={navHref(home)} onClick={go(home)} aria-label={home === "#top" ? "devart. — back to top" : "devart. — home"} className="block shrink-0 py-2">
+          <a href={href(home)} onClick={go(home)} aria-label={home === "#top" ? ui.nav.toTop : ui.nav.toHome} className="block shrink-0 py-2">
             <Wordmark title="" className="h-[1.35rem] w-auto text-ivory" />
           </a>
-          <nav aria-label="Primary" className="relative hidden items-center gap-5 whitespace-nowrap md:flex lg:gap-9">
+          <nav aria-label={ui.nav.primary} className="relative hidden items-center gap-5 whitespace-nowrap md:flex lg:gap-9">
             {links.map((n) => (
               <a
                 key={n.href}
-                href={navHref(n.href)}
+                href={href(n.href)}
                 data-nav={n.href}
                 aria-current={here === n.href ? "location" : undefined}
                 onClick={go(n.href)}
@@ -180,34 +182,37 @@ export function Nav({
             <span ref={dot} aria-hidden="true" className="absolute -bottom-2 left-0 -ml-[2.5px] size-[5px] rounded-full bg-accent" style={{ transform: "scale(0)" }} />
           </nav>
           <div className="flex shrink-0 items-center gap-3">
+            <LangSwitch />
             <ThemeSwitch />
-            <div className="hidden md:block">
+            {/* from 54rem: on a small tablet the links and both switches already fill the bar */}
+            <div className="hidden min-[54rem]:block">
               <PillLink href={cta.href} label={cta.label} size="sm" />
             </div>
             <button
               type="button"
-              className="roll-host relative z-[60] -mr-2 h-11 px-2 text-note font-medium md:hidden"
+              className="roll-host relative -mr-2 h-11 px-2 text-note font-medium md:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen((o) => !o)}
             >
-              <RollText text={open ? "Close" : "Menu"} />
+              <RollText text={open ? ui.nav.close : ui.nav.menu} />
             </button>
           </div>
         </div>
       </header>
 
+      {/* under the bar, so its switches and the Close button stay in reach */}
       <div
         ref={panel}
         id="mobile-menu"
-        className="fixed inset-x-0 top-0 z-[55] hidden h-lvh flex-col justify-between bg-ink-2 px-[var(--gutter)] pb-[calc(100lvh-100svh+2.5rem)] pt-[calc(var(--nav-h)+2rem)] md:hidden"
+        className="fixed inset-x-0 top-0 z-[49] hidden h-lvh flex-col justify-between bg-ink-2 px-[var(--gutter)] pb-[calc(100lvh-100svh+2.5rem)] pt-[calc(var(--nav-h)+2rem)] md:hidden"
         aria-hidden={!open}
       >
-        <nav aria-label="Mobile">
+        <nav aria-label={ui.nav.mobile}>
           <ul className="space-y-1">
             {links.map((n) => (
               <li key={n.href} className="overflow-hidden">
-                <a href={navHref(n.href)} onClick={go(n.href)} data-menu-item="" className="type-h2 block py-1 focus-visible:outline-offset-[-2px]">
+                <a href={href(n.href)} onClick={go(n.href)} data-menu-item="" className="type-h2 block py-1 focus-visible:outline-offset-[-2px]">
                   {n.label}
                   {n.mark && <PlanDots className="ml-2.5 text-[0.7em] align-[0.3em]" />}
                 </a>

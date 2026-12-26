@@ -46,6 +46,7 @@ export function PillLink({
           scrollToTarget(href);
         }
       }}
+      data-pill=""
       className={`roll-host inline-flex shrink-0 items-center rounded-full whitespace-nowrap font-medium tracking-[-0.01em] transition-colors duration-300 ${pad} ${variants[variant]} ${className}`}
       {...rest}
     >

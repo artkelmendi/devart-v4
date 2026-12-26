@@ -6,6 +6,7 @@ import { LoadAhead } from "@/components/motion/LoadAhead";
 import { rootMeta } from "@/lib/seo";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { BRAVE_SCRIPT } from "@/lib/brave";
+import { LANG_SCRIPT } from "@/lib/lang";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -44,9 +45,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // data-theme and data-brave are set by the scripts below before React hydrates, hence suppressHydrationWarning
+    // data-theme, data-brave and the Albanian pages' lang are set by the scripts below before React
+    // hydrates, hence suppressHydrationWarning (tools/lang.mjs writes the lang into the built files too)
     <html lang="en" className={`${archivo.variable} ${jetbrains.variable} ${serif.variable}`} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: LANG_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: BRAVE_SCRIPT }} />
       </head>

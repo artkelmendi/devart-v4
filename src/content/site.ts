@@ -1,5 +1,5 @@
 /**
- * Site-wide copy and links. Edit here — sections read from this file.
+ * Site-wide copy and links, in English (Albanian: sq.ts). Edit here — sections read from this file.
  * TODO(Art): replace the placeholder email with your real address.
  */
 export const site = {
@@ -19,7 +19,7 @@ export const site = {
     { label: "Work", href: "#work" },
     { label: "Plans", href: "/plans/", mark: true }, // with the three plan colours
     { label: "Contact", href: "#contact" },
-  ],
+  ] as { label: string; href: string; mark?: boolean }[],
   hero: {
     lead: "Software that moves",
     words: ["signals.", "brands.", "products.", "people."],
@@ -34,5 +34,5 @@ export const site = {
   aboutFacts: [
     { k: "By day", theme: "light", v: "Embedded software engineer in telecom R&D. C and C++ for baseband and radio, CI/CD, test automation." },
     { k: "By night", theme: "dark", v: "devart. — an independent studio for motion design, full-stack products and business websites." },
-  ],
-} as const;
+  ] as { k: string; theme: "light" | "dark"; v: string }[],
+};

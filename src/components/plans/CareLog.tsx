@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { example } from "@/content/plans";
+import { useLang } from "@/components/Lang";
 
 /**
  * The Website plan's yearly maintenance, made concrete: a year of upkeep for the example shop,
@@ -10,6 +11,7 @@ import { example } from "@/content/plans";
  * Sized in cqw of itself.
  */
 export function CareLog({ active }: { active: boolean }) {
+  const { c } = useLang();
   const root = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
 
@@ -43,12 +45,12 @@ export function CareLog({ active }: { active: boolean }) {
     <div ref={root} className="rounded-[14px] border border-ivory/10 bg-ink-2/95 [container-type:inline-size]">
       <div className="px-[6cqw] pb-[5cqw] pt-[4.5cqw]">
         <p className="flex items-center justify-between whitespace-nowrap font-[480] text-mute" style={{ fontSize: "max(10px, 4.2cqw)" }}>
-          <span>Maintenance this year</span>
+          <span>{c.ui.plans.care}</span>
           <span className="text-stone @max-[13rem]:hidden">{example.host}</span>
         </p>
         <ul className="mt-[4cqw] space-y-[3.4cqw] font-[480]" style={{ fontSize: "max(10px, 4.6cqw)" }}>
-          {example.log.map(([month, job]) => (
-            <li key={month + job} data-log="" className="flex items-center gap-[3cqw] text-ivory">
+          {c.plans.log.map(([month, job], i) => (
+            <li key={i} data-log="" className="flex items-center gap-[3cqw] text-ivory">
               <span className="type-mono w-[max(9cqw,2.1em)] shrink-0 text-mute" style={{ fontSize: "inherit" }}>
                 {month}
               </span>

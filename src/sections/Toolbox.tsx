@@ -6,7 +6,7 @@ import { onActive } from "@/lib/active";
 import { scroll } from "@/lib/scroll";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { act, type ActId } from "@/components/toolbox/acts";
-import { toolGroups } from "@/content/tools";
+import { useLang } from "@/components/Lang";
 
 /**
  * The toolbox: every tool's name in big type, and each name does what the tool does (see
@@ -17,6 +17,7 @@ import { toolGroups } from "@/content/tools";
 const PAD = 8; // px between a name and the brackets
 
 export function Toolbox() {
+  const { c } = useLang();
   const root = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -145,18 +146,19 @@ export function Toolbox() {
       <div className="shell">
         <div className="mb-[clamp(2.5rem,5vw,4.5rem)] grid gap-6 md:grid-cols-12 md:items-end">
           <TextReveal as="h2" className="type-h2 md:col-span-7">
-            The toolbox
+            {c.ui.toolbox.title}
           </TextReveal>
           <TextReveal as="p" className="max-w-[36ch] text-stone md:col-span-5 md:justify-self-end" delay={0.1}>
-            From registers to rendering: what I reach for by day and by night.
+            {c.ui.toolbox.lead}
           </TextReveal>
         </div>
 
         <div ref={root} className="relative space-y-[clamp(2.25rem,4.5vw,4rem)]">
-          {toolGroups.map((g) => (
-            <div key={g.label} className="grid gap-y-3 lg:grid-cols-12 lg:gap-x-6">
+          {c.tools.map((g, i) => (
+            <div key={i} className="grid gap-y-3 lg:grid-cols-12 lg:gap-x-6">
               <h3 className="font-medium text-ivory lg:col-span-2 lg:pt-[0.9em]">{g.label}</h3>
               <ul
+                data-still=""
                 className="flex flex-wrap gap-x-[0.62em] gap-y-[0.08em] font-[540] leading-[1.18] tracking-[-0.03em] select-none lg:col-span-10"
                 style={{ fontSize: "clamp(2rem, 1.05rem + 3.35vw, 4.25rem)", fontVariationSettings: '"wdth" 104' }}
               >
