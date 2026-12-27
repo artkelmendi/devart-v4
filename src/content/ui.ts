@@ -7,14 +7,14 @@ export const ui = {
   /** page titles and descriptions (lib/seo.ts); {count} is how many sites there are */
   meta: {
     home: {
-      title: "devart. — Business websites, products & motion design",
-      description: "A software engineer’s studio for business websites, full-stack products and motion design. See {count} sites built for businesses, and the monthly plans.",
+      title: "Websites & software for businesses in Kosovo — devart.",
+      description: "Websites, systems, apps and motion design for businesses, built by a software engineer. See {count} live sites and the Solo, Duo and Trio plans.",
       imageAlt: "devart.: “Software that moves brands.” over a wall of client websites",
     },
     plans: {
       title: "Plans for your website, Instagram & video — devart.",
       description:
-        "Solo, Duo and Trio: a website kept running all year, Instagram posts designed every month and short videos edited. No price list, just a clear quote for your business.",
+        "Solo, Duo and Trio: a website kept running all year, Instagram posts every month and short videos. Ask for a clear quote for your business.",
       imageAlt: "devart. plans: Website + Social + Video, over three panels of colour: Solo, Duo and Trio",
     },
   },

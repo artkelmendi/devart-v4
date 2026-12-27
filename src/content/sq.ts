@@ -164,14 +164,14 @@ export const sqPlans = {
 export const sqUi: Ui = {
   meta: {
     home: {
-      title: "devart. — Webfaqe për biznese, aplikacione dhe animacione",
-      description: "Webfaqe për biznese, aplikacione dhe animacione. Shihni {count} webfaqe të ndërtuara për biznese dhe paketat mujore.",
+      title: "Krijimi i webfaqeve për biznese në Kosovë — devart.",
+      description: "Webfaqe, sisteme, aplikacione dhe animacione për biznese në Kosovë. Shihni {count} webfaqe që janë online dhe paketat Solo, Duo dhe Trio.",
       imageAlt: "devart.: “Webfaqe që ju sjellin klientë.” mbi një mur me webfaqe klientësh",
     },
     plans: {
       title: "Paketa për webfaqe, Instagram dhe video — devart.",
       description:
-        "Solo, Duo dhe Trio: webfaqe e mirëmbajtur gjithë vitin, postime në Instagram çdo muaj dhe video të shkurtra. Pa listë çmimesh, vetëm një ofertë e qartë për biznesin tuaj.",
+        "Solo, Duo dhe Trio: webfaqe e mirëmbajtur gjithë vitin, postime në Instagram çdo muaj dhe video të shkurtra. Kërkoni ofertë për biznesin tuaj.",
       imageAlt: "Paketat devart.: Webfaqe + Instagram + Video, mbi tri panele me ngjyra: Solo, Duo dhe Trio",
     },
   },
