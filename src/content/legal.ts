@@ -113,7 +113,7 @@ const en: Legal = {
         title: "Who else sees it.",
         short: "I don’t sell your data or share it for ads.",
         body: [
-          "Email passes through the companies that deliver and store it, such as Google. If we work together, the services your project needs (hosting, a domain, Instagram) get only what they need to run.",
+          "Three services carry my email: Cloudflare receives and stores it, Resend sends my replies, and Google keeps a copy in Gmail. If we work together, the services your project needs (hosting, a domain, Instagram) get only what they need to run.",
           "Some of them are outside Kosovo, mostly in the EU and the United States. Where the Agency has no adequacy decision for a country, your data goes there only when answering you, or doing the work you asked for, needs it.",
           "If you write to me on Instagram, {meta} applies there too. If the law requires it, I may have to give data to an authority.",
         ],
@@ -303,7 +303,7 @@ const sq: Legal = {
         title: "Kush tjetër i sheh.",
         short: "Të dhënat tuaja nuk i shes dhe nuk i jap për reklama.",
         body: [
-          "Emaili kalon nëpër kompanitë që e dërgojnë dhe e ruajnë, si Google. Nëse punojmë bashkë, shërbimet që i duhen projektit tuaj (hostimi, domeni, Instagrami) marrin vetëm aq sa u duhet.",
+          "Emaili im kalon nëpër tri shërbime: Cloudflare e pranon dhe e ruan, Resend i dërgon përgjigjet e mia, kurse Google e mban një kopje në Gmail. Nëse punojmë bashkë, shërbimet që i duhen projektit tuaj (hostimi, domeni, Instagrami) marrin vetëm aq sa u duhet.",
           "Disa prej tyre janë jashtë Kosovës, kryesisht në BE dhe në SHBA. Kur Agjencia nuk ka vendim përshtatshmërie për një vend, të dhënat shkojnë atje vetëm kur kjo duhet për t’ju përgjigjur ose për ta bërë punën që keni kërkuar.",
           "Nëse më shkruani në Instagram, aty vlen edhe {meta}. Nëse e kërkon ligji, mund të më duhet t’ia jap të dhënat një autoriteti.",
         ],
