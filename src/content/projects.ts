@@ -158,6 +158,12 @@ export const projects: Project[] = [
   },
 ];
 
+/** what the address bar says: the site's own domain, or its name while it still lives on github.io (that address has the owner's name in it, which the site never shows) */
+const address = (p: Project) => {
+  const host = new URL(p.url).hostname.replace(/^www\./, "");
+  return host.endsWith("github.io") ? p.name : host;
+};
+
 /**
  * The phone-mock screen for a project: its Safari capture, host and status-bar tint. The phone is
  * at most ~130 px wide, so a 400 px copy is sharp even at 3x; the 880 px master cost the GPU
@@ -166,7 +172,7 @@ export const projects: Project[] = [
 export function phoneScreen(p: Project, alt = ""): PhoneScreen {
   return {
     src: asset(`/work/phone/${p.slug}.webp`),
-    url: new URL(p.url).hostname.replace(/^www\./, ""),
+    url: address(p),
     bar: p.phone.bar,
     tone: p.phone.tone,
     alt,

@@ -64,7 +64,7 @@ export function Footer({ links: own }: { links?: readonly NavLink[] } = {}) {
         <div className="mt-[clamp(3.5rem,9vw,7rem)] flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-label text-mute">
           <div className="flex items-center gap-6">
             <span>
-              © {new Date().getFullYear()} {site.person}
+              © {new Date().getFullYear()} devart.
             </span>
             <button type="button" onClick={() => scrollToTarget(0)} className="roll-host inline-flex shrink-0 items-center gap-1.5 hover:text-ivory">
               <RollText text={ui.footer.top} />

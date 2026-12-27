@@ -349,7 +349,7 @@ export function PlansStage({ size }: { size: Size }) {
 
         {/* Clip, not hidden: tabbing to a device that waits under the screen would scroll a hidden box
             and leave everything in it shifted */}
-        <div ref={area} data-steps="" data-tone="dark" className={STEPS_BOX}>
+        <div ref={area} data-steps="" className={STEPS_BOX}>
           {plans.map((p, i) => (
             <div
               key={p.id}

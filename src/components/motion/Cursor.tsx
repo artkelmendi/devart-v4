@@ -12,8 +12,7 @@ import { scrollSource } from "@/lib/scroll";
  *   data-cursor="hide"    the cursor steps aside
  *   data-cursor-lock      lock onto this too, though it isn't a control
  * The dot and brackets use difference blending, so they read on ink, ivory and ice alike. Their
- * colour is fixed light (not the ivory token): on the paper theme that token is near-black, and
- * difference with a dark colour shows nothing.
+ * colour stays light: difference with a dark colour shows nothing.
  */
 const PAD = 7; // gap between a locked control and the brackets
 const IDLE = 20; // reticle size at rest

@@ -7,7 +7,7 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "devart. — Art Kelmendi",
+    name: "devart.",
     short_name: "devart.",
     description: site.description,
     start_url: `${BASE}/`,

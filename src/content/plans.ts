@@ -18,7 +18,7 @@ export type Plan = {
   what: string;
   /** its colour as type and ticks on the page's ground (darker in daylight) */
   color: string;
-  /** its colour as a whole panel with ink type on it (the same in both themes) */
+  /** its colour as a whole panel with ink type on it */
   fill: string;
   title: string;
   billing: string;

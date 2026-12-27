@@ -5,7 +5,6 @@ import { Wordmark } from "@/components/brand/Wordmark";
 import { RollText } from "@/components/motion/RollText";
 import { PillLink } from "@/components/ui/PillLink";
 import { LangSwitch } from "@/components/ui/LangSwitch";
-import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { intro } from "@/lib/intro";
 import { onScroll, scrollToTarget, scrollTop, lockScroll, scroller } from "@/lib/scroll";
@@ -183,8 +182,7 @@ export function Nav({
           </nav>
           <div className="flex shrink-0 items-center gap-3">
             <LangSwitch />
-            <ThemeSwitch />
-            {/* from 54rem: on a small tablet the links and both switches already fill the bar */}
+            {/* from 54rem: on a small tablet the links and the switch already fill the bar */}
             <div className="hidden min-[54rem]:block">
               <PillLink href={cta.href} label={cta.label} size="sm" />
             </div>

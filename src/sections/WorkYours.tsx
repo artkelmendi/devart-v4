@@ -70,7 +70,6 @@ export function WorkYours() {
           <div
             ref={screen}
             aria-hidden="true"
-            data-tone="dark"
             style={{ background: fill(0) }}
             className="relative flex aspect-[16/10] items-end overflow-hidden rounded-[12px] p-[7%] transition-[box-shadow,translate,background-color] duration-700 [transition-timing-function:var(--ease-expo)] group-hover:-translate-y-1.5 group-hover:shadow-[0_34px_60px_-24px_var(--shadow-deep)]"
           >

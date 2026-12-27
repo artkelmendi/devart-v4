@@ -246,8 +246,7 @@ function Card({ p, i, liked, onLike, onAdd }: { p: Product; i: number; liked: bo
         <button
           type="button"
           onClick={onAdd}
-          // a dark button: its ring is ice in both themes (deep ice, as on the white page, is 2.4:1 here)
-          data-tone="dark"
+          // a dark button: its ring is ice (deep ice, as on the white page, is 2.4:1 here)
           className="absolute [--focus:var(--color-accent)] translate-y-[120%] rounded-full text-white opacity-0 transition-[opacity,translate] duration-500 ease-[var(--ease-expo)] group-hover:translate-y-0 group-hover:opacity-100 group-data-[hover=true]:translate-y-0 group-data-[hover=true]:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
           style={{ left: c(0.6), right: c(0.6), bottom: c(0.6), height: c(2.3), background: SHOP.ink, fontSize: c(0.8) }}
         >

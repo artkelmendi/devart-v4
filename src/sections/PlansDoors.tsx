@@ -170,7 +170,7 @@ export function PlansDoors() {
                 style={{ "--fill": p.fill } as CSSProperties}
               >
                 <span className="block overflow-hidden rounded-t-[inherit]">
-                  <span data-doorway="" data-tone="dark" className="relative isolate block text-ink h-[clamp(17rem,50svh,30rem)] overflow-hidden rounded-t-[14px] [perspective:330cqw] lg:h-[clamp(20rem,66svh,46rem)] lg:rounded-t-[22px]" style={{ background: "var(--fill)" }}>
+                  <span data-doorway="" className="relative isolate block text-ink h-[clamp(17rem,50svh,30rem)] overflow-hidden rounded-t-[14px] [perspective:330cqw] lg:h-[clamp(20rem,66svh,46rem)] lg:rounded-t-[22px]" style={{ background: "var(--fill)" }}>
                     <span className="absolute inset-0">
                       <Room />
                       <Things n={i} />

@@ -40,7 +40,6 @@ export function Bigger() {
             data-path=""
             href={biggerMail(c, p)}
             data-cursor={c.ui.cursor.write}
-            data-tone={i ? undefined : "dark"}
             className={`group ${i ? "bg-ivory text-ink [--focus:var(--color-ink)]" : "bg-accent-deep text-ivory"} relative flex hover:[--focus:#0d0c0a] min-h-[clamp(15rem,24vw,23rem)] flex-col justify-between gap-10 overflow-hidden rounded-[22px] p-[clamp(1.25rem,2.6vw,2.5rem)] outline-offset-[-8px] lg:rounded-[30px]`}
           >
             <span

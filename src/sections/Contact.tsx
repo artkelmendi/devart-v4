@@ -10,7 +10,7 @@ import { FIELD_FRAG } from "@/shaders/field";
 import { site } from "@/content/site";
 import { useLang } from "@/components/Lang";
 
-// colours come straight from the CSS tokens (see lib/palette.ts); --field-* change with the theme
+// colours come straight from the CSS tokens (see lib/palette.ts)
 const FIELD_UNIFORMS = {
   uA: "--field-a",
   uB: "--field-b",

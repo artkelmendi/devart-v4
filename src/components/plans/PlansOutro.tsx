@@ -197,7 +197,7 @@ export function PlansOutro() {
           <div className="shell absolute inset-0">
             <PlansHero heading={false} />
           </div>
-          <div data-steps="" data-tone="dark" className={STEPS_BOX}>
+          <div data-steps="" className={STEPS_BOX}>
             {plans.map((p, i) => (
               <div key={p.id} data-panel={i} className={STEP} style={{ background: p.fill } as CSSProperties}>
                 <StepFace p={p} i={i} />

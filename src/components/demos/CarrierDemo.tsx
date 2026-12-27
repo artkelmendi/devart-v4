@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/gsap";
 import { tokenChannels } from "@/lib/palette";
-import { onTheme } from "@/lib/theme";
 import { onActive } from "@/lib/active";
 import { useLang } from "@/components/Lang";
 import { quality } from "@/lib/quality";
@@ -40,13 +39,8 @@ export function CarrierDemo() {
     const ctx = cv.getContext("2d")!;
     const letters = Array.from(el.querySelectorAll<HTMLSpanElement>("[data-ch]"));
     const reduce = prefersReducedMotion();
-    // the Embedded card trades places with the page on the light theme, so the carrier follows the tokens
-    let IVORY = tokenChannels("--color-ivory", "#f5f1ea");
-    let ACCENT = tokenChannels("--color-accent", "#8fb8ff");
-    const offTheme = onTheme(() => {
-      IVORY = tokenChannels("--color-ivory", "#f5f1ea");
-      ACCENT = tokenChannels("--color-accent", "#8fb8ff");
-    });
+    const IVORY = tokenChannels("--color-ivory", "#f5f1ea");
+    const ACCENT = tokenChannels("--color-accent", "#8fb8ff");
     const mono = getComputedStyle(cv).getPropertyValue("--font-mono").trim() || "monospace";
     let W = 0;
     let H = 0;
@@ -193,7 +187,6 @@ export function CarrierDemo() {
     size();
     draw();
     return () => {
-      offTheme();
       cancelAnimationFrame(raf);
       stopActive();
       ro.disconnect();

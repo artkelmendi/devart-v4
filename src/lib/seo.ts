@@ -12,7 +12,6 @@ export const abs = (path = "/") => `${SITE_URL}${path}`;
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const STUDIO = abs("/#studio");
-const PERSON = abs("/#art");
 const WEBSITE = abs("/#website");
 
 type PageId = "home" | "plans";
@@ -60,8 +59,8 @@ export function pageMeta(id: PageId, lang: Lang): Metadata {
 export const rootMeta: Metadata = {
   metadataBase: new URL(`${SITE_URL}/`),
   applicationName: "devart.",
-  authors: [{ name: site.person, url: abs("/") }],
-  creator: site.person,
+  authors: [{ name: "devart.", url: abs("/") }],
+  creator: "devart.",
   publisher: "devart.",
   category: "technology",
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
@@ -83,17 +82,6 @@ export const rootMeta: Metadata = {
 
 /* ------------------------------ structured data ------------------------------ */
 
-const person = (lang: Lang) => ({
-  "@type": "Person",
-  "@id": PERSON,
-  name: site.person,
-  url: abs("/"),
-  jobTitle: "Software engineer",
-  description: copy[lang].site.hero.intro,
-  knowsAbout: ["Web design", "Web development", "Next.js", "React", "GSAP", "Motion design", "Full-stack development", "C", "C++", "Embedded software"],
-  sameAs: site.socials.map((s) => s.href),
-});
-
 const studio = (lang: Lang) => ({
   "@type": "Organization",
   "@id": STUDIO,
@@ -102,8 +90,6 @@ const studio = (lang: Lang) => ({
   logo: abs("/icon-512.png"),
   image: abs(page("home", lang).image),
   description: copy[lang].site.description,
-  founder: { "@id": PERSON },
-  sameAs: site.socials.map((s) => s.href),
   knowsAbout: ["Business websites", "Full-stack products", "Motion design", "Instagram design", "Short video editing"],
 });
 
@@ -135,7 +121,6 @@ export const homeLd = (lang: Lang) => ({
   "@graph": [
     website(lang),
     studio(lang),
-    person(lang),
     webPage(page("home", lang), lang, { mainEntity: { "@id": `${abs("/")}#work` } }),
     {
       "@type": "ItemList",
@@ -151,7 +136,7 @@ export const homeLd = (lang: Lang) => ({
           url: p.url,
           description: `${p.client}. ${p.summary}`,
           image: abs(`/work/thumb/${p.slug}.jpg`),
-          creator: { "@id": PERSON },
+          creator: { "@id": STUDIO },
           keywords: p.tags.join(", "),
         },
       })),

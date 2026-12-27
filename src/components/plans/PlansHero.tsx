@@ -16,6 +16,6 @@ export function PlansHero({ heading = true }: { heading?: boolean }) {
   );
 }
 
-/** the box the panels stand in: ink type on colour, the same in both themes */
+/** the box the panels stand in: ink type on colour */
 export const STEPS_BOX = "absolute inset-2 z-30 overflow-clip rounded-[22px] text-ink [--focus:var(--color-ink)] lg:inset-3 lg:rounded-[30px]";
 export const STEP = "absolute overflow-hidden rounded-[22px] lg:rounded-[30px]";

@@ -7,8 +7,8 @@ export const ui = {
   /** page titles and descriptions (lib/seo.ts); {count} is how many sites there are */
   meta: {
     home: {
-      title: "devart. — Websites, products & motion by Art Kelmendi",
-      description: "Art Kelmendi’s studio for business websites, full-stack products and motion design. See {count} sites built for businesses, and the monthly plans.",
+      title: "devart. — Business websites, products & motion design",
+      description: "A software engineer’s studio for business websites, full-stack products and motion design. See {count} sites built for businesses, and the monthly plans.",
       imageAlt: "devart.: “Software that moves brands.” over a wall of client websites",
     },
     plans: {
@@ -30,11 +30,6 @@ export const ui = {
     mobile: "Mobile",
     toTop: "devart. — back to top",
     toHome: "devart. — home",
-    lightTheme: "Light theme",
-    toDark: "Switch to dark",
-    toLight: "Switch to light",
-    byDay: "Show this site by day (light theme)",
-    byNight: "Show this site by night (dark theme)",
   },
   /** what the cursor says over large areas */
   cursor: { visit: "Visit", view: "View", write: "Write", change: "Change", open: "Open", enter: "Come in", plans: "See the plans" },
@@ -111,7 +106,7 @@ export const ui = {
     safe: { label: "Why it’s safe", sites: "Sites already built and running", live: "{name}, live site" },
     contact: { title: "Not sure which one fits?", lead: "Tell me what your business does. I’ll suggest one and send you a quote." },
     mail: {
-      hi: "Hi Art,",
+      hi: "Hi,",
       subject: "The {name} plan ({what})",
       subjectAny: "Which plan fits my business?",
       about: "I’m interested in {name} ({what}).",

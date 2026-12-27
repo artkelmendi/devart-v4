@@ -6,7 +6,6 @@ import { scroll, scrollTop, scrollHeight } from "@/lib/scroll";
 import { intro } from "@/lib/intro";
 import { signal } from "@/lib/signal";
 import { tokenChannels } from "@/lib/palette";
-import { onTheme, theme } from "@/lib/theme";
 import { quality, onQuality } from "@/lib/quality";
 import { isResting } from "@/lib/active";
 import { easeStops } from "@/lib/ease";
@@ -53,27 +52,11 @@ export function SignalLines({ strands = 6, palette }: { strands?: number; palett
     const reduce = prefersReducedMotion();
     const mobile = window.matchMedia("(max-width: 767px)").matches;
     const N = mobile ? Math.max(3, strands - 2) : strands;
-    // colours come from the tokens and change with the theme. On paper the strands are ink, the
-    // packets' heads take the signal colour (an ink drop reads as dirt) and the cursor's "light"
-    // darkens the strands a little less
-    let IVORY = "";
-    let ACCENT = "";
-    let HEAD = "";
-    let BASE = 0.12;
-    let LAMP = 0.42;
-    let LIGHT = false;
-    let COLS: string[] | null = null; // per palette colour, "r,g,b"
-    const paint = () => {
-      const light = theme() === "light";
-      IVORY = tokenChannels("--color-ivory", "#f5f1ea");
-      ACCENT = tokenChannels("--color-accent", "#8fb8ff");
-      HEAD = light ? ACCENT : IVORY;
-      BASE = light ? 0.16 : 0.12;
-      LAMP = light ? 0.3 : 0.42;
-      LIGHT = light;
-      COLS = palette?.length ? palette.map((n) => tokenChannels(n, "#8fb8ff")) : null;
-    };
-    paint();
+    const IVORY = tokenChannels("--color-ivory", "#f5f1ea");
+    const ACCENT = tokenChannels("--color-accent", "#8fb8ff");
+    const BASE = 0.12;
+    const LAMP = 0.42;
+    const COLS: string[] | null = palette?.length ? palette.map((n) => tokenChannels(n, "#8fb8ff")) : null; // per palette colour, "r,g,b"
 
     let W = 0;
     let H = 0;
@@ -277,7 +260,7 @@ export function SignalLines({ strands = 6, palette }: { strands?: number; palett
       ctx.strokeStyle = g;
       ctx.lineWidth = width;
       ctx.stroke(p);
-      ctx.fillStyle = `rgba(${COLS && LIGHT ? col : HEAD},${alpha * 0.9})`;
+      ctx.fillStyle = `rgba(${IVORY},${alpha * 0.9})`;
       ctx.beginPath();
       ctx.arc(hx, hy, width * 0.8, 0, Math.PI * 2);
       ctx.fill();
@@ -363,7 +346,7 @@ export function SignalLines({ strands = 6, palette }: { strands?: number; palett
       ctx.lineWidth = 1;
       if (COLS)
         paths.forEach((p, i) => {
-          ctx.strokeStyle = `rgba(${colOf(i)},${(LIGHT ? 0.4 : 0.38) * grow * wOf(i)})`;
+          ctx.strokeStyle = `rgba(${colOf(i)},${0.38 * grow * wOf(i)})`;
           ctx.stroke(p);
         });
       else {
@@ -390,7 +373,7 @@ export function SignalLines({ strands = 6, palette }: { strands?: number; palett
         ctx.lineWidth = COLS ? 1.4 : 1.1;
         paths.forEach((p, i) => {
           const col = COLS ? colOf(i) : IVORY;
-          const a = COLS ? (LIGHT ? 0.75 : 0.9) * Math.max(0.5, wOf(i)) : LAMP;
+          const a = COLS ? 0.9 * Math.max(0.5, wOf(i)) : LAMP;
           const cg = ctx.createRadialGradient(mx, my - sy, 0, mx, my - sy, R * 1.1);
           easeStops(cg, col, a * mouse.on, 0);
           ctx.strokeStyle = cg;
@@ -569,7 +552,6 @@ export function SignalLines({ strands = 6, palette }: { strands?: number; palett
     document.documentElement.addEventListener("pointerleave", onLeave);
     window.addEventListener("pointerdown", onDown, { passive: true });
     gsap.ticker.add(frame);
-    const offTheme = onTheme(paint);
     const offFocus = signal.on("focus", ({ i, burst }) => {
       focus = i !== null && i >= 0 && i < P ? i : null;
       // a burst down that colour's strands, from the top of the screen
@@ -587,7 +569,6 @@ export function SignalLines({ strands = 6, palette }: { strands?: number; palett
 
     return () => {
       offIntro();
-      offTheme();
       offFocus();
       ro.disconnect();
       window.clearTimeout(roTimer);

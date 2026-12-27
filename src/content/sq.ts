@@ -6,14 +6,14 @@ import type { Ui } from "./ui";
  * the example shop). Shapes follow the English files; copy.ts puts them together.
  */
 export const sqSite = {
-  description: "devart. është studioja e Art Kelmendit, inxhinier i softuerit që bën animacione, aplikacione web dhe webfaqe për biznese.",
-  nav: ["Shërbimet", "Mjetet", "Punët", "Paketat", "Kontakti"],
+  description: "devart. është studio e një inxhinieri softuerik që krijon webfaqe, sisteme, aplikacione dhe animacione për biznese.",
+  nav: ["Shërbimet", "Mjetet", "Projektet", "Paketat", "Kontakti"],
   hero: {
-    lead: "Dizajnoj dhe ndërtoj",
-    words: ["webfaqe.", "aplikacione.", "animacione.", "dyqane online."],
-    intro: "Jam Art Kelmendi, inxhinier i softuerit. Ditën shkruaj C dhe C++ për baseband dhe radio. Natën bëj webfaqe për biznese, aplikacione web dhe animacione.",
+    lead: "Webfaqe që ju sjellin",
+    words: ["klientë.", "porosi.", "thirrje.", "shitje."],
+    intro: "Jam inxhinier softuerik. Ditën punoj me C dhe C++ në hardware. Në mbrëmje krijoj webfaqe, sisteme, aplikacione dhe animacione për biznese.",
     primary: "Më shkruani",
-    secondary: "Shihni punët",
+    secondary: "Shihni projektet",
     status: "Pranoj projekte të reja",
   },
   about:
@@ -164,9 +164,9 @@ export const sqPlans = {
 export const sqUi: Ui = {
   meta: {
     home: {
-      title: "devart. — Webfaqe, aplikacione dhe animacione nga Art Kelmendi",
-      description: "Studioja e Art Kelmendit për webfaqe biznesesh, aplikacione web dhe animacione. Shihni {count} webfaqe të ndërtuara për biznese dhe paketat mujore.",
-      imageAlt: "devart.: “Dizajnoj dhe ndërtoj webfaqe.” mbi një mur me webfaqe klientësh",
+      title: "devart. — Webfaqe për biznese, aplikacione dhe animacione",
+      description: "Webfaqe për biznese, aplikacione dhe animacione. Shihni {count} webfaqe të ndërtuara për biznese dhe paketat mujore.",
+      imageAlt: "devart.: “Webfaqe që ju sjellin klientë.” mbi një mur me webfaqe klientësh",
     },
     plans: {
       title: "Paketa për webfaqe, Instagram dhe video — devart.",
@@ -186,15 +186,10 @@ export const sqUi: Ui = {
     mobile: "Menuja",
     toTop: "devart. — në krye të faqes",
     toHome: "devart. — faqja kryesore",
-    lightTheme: "Pamja e çelët",
-    toDark: "Kaloni në pamjen e errët",
-    toLight: "Kaloni në pamjen e çelët",
-    byDay: "Shiheni faqen ditën (pamja e çelët)",
-    byNight: "Shiheni faqen natën (pamja e errët)",
   },
   cursor: { visit: "Vizitoni", view: "Shihni", write: "Shkruani", change: "Ndryshoni", open: "Hapeni", enter: "Hyni", plans: "Shihni paketat" },
 
-  hero: { day: "Ditën embedded C/C++ · natën freelance", scroll: "Më poshtë" },
+  hero: { day: "Ditën C/C++ · në mbrëmje webfaqe", scroll: "Më poshtë" },
   about: { title: "Rreth meje" },
   services: {
     title: "Çfarë bëj",
@@ -218,7 +213,7 @@ export const sqUi: Ui = {
   },
   toolbox: { title: "Mjetet", lead: "Me çfarë punoj ditën dhe natën." },
   work: {
-    title: "Punë të zgjedhura",
+    title: "Projekte të zgjedhura",
     lead: "{Count} webfaqe për biznese, nga një fermë boronicash te një dyqan për body kit. Të gjitha janë online.",
     inList: "{name}, në listën më poshtë",
     yourLogo: "Logoja juaj",
@@ -251,7 +246,7 @@ export const sqUi: Ui = {
   footer: { index: "Përmbajtja", contact: "Kontakti", top: "Në krye" },
 
   plans: {
-    nav: { plans: "Paketat", pick: "Zgjidhni", safe: "Siguria", bigger: "Projekte të mëdha", studio: "Studioja", work: "Punët" },
+    nav: { plans: "Paketat", pick: "Zgjidhni", safe: "Siguria", bigger: "Projekte të mëdha", studio: "Studioja", work: "Projektet" },
     ask: "Pyetni për paketat",
     label: "Paketat",
     show: "{plan} Shihni këtë paketë",
@@ -264,7 +259,7 @@ export const sqUi: Ui = {
     safe: { label: "Pse është e sigurt", sites: "Webfaqe të ndërtuara që janë online", live: "{name}, faqja online" },
     contact: { title: "Nuk e dini cila ju përshtatet?", lead: "Më tregoni me çfarë merret biznesi juaj. Ju sugjeroj njërën dhe ju dërgoj ofertë." },
     mail: {
-      hi: "Përshëndetje Art,",
+      hi: "Përshëndetje,",
       subject: "Paketa {name} ({what})",
       subjectAny: "Cila paketë i përshtatet biznesit tim?",
       about: "Më intereson paketa {name} ({what}).",

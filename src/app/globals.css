@@ -56,16 +56,12 @@
   --step-small: 0.875rem;
 }
 
-/* ------------------------------ themes ------------------------------
-   Dark is the studio's own look and the default. Light ("paper") gives every token a daylight
-   value, so utilities, canvases and shaders (through lib/palette.ts) all follow one switch:
-   lib/theme.ts sets <html data-theme="light"> and remembers it. */
 :root {
   /* the plans' own colours (/plans only, see DESIGN.md) */
   --plan-1: #8fb8ff;
   --plan-2: #c2a6ff;
   --plan-3: #7fdfb6;
-  /* the same three as whole panels with ink type on them; they keep their colour in daylight */
+  /* the same three as whole panels with ink type on them */
   --solo: #8fb8ff;
   --duo: #c2a6ff;
   --trio: #7fdfb6;
@@ -79,60 +75,12 @@
   --shadow-soft: rgb(5 4 2 / 0.58);
   --shadow-card: #3b2c12;
 }
-:root[data-theme="light"] {
-  color-scheme: light;
-  --color-ink: #f3eee6;        /* paper ground, warm like the ink it replaces */
-  --color-ink-2: #eae4da;      /* raised surfaces, one step into the paper */
-  --color-ink-3: #ded6ca;      /* hairlines and wells */
-  --color-ivory: #171513;      /* primary type */
-  --color-stone: #45403a;      /* secondary type */
-  --color-mute: #6a645b;       /* quiet type, 5:1 on paper */
-  --color-accent: #2461ce;     /* the signal in daylight: ice would vanish on paper (5:1) */
-  --plan-1: #2461ce;
-  --plan-2: #7447d1;
-  --plan-3: #0f7452;
-  --field-a: #f3eee6;
-  --field-b: #dce3f1;
-  --field-c: #6994df;
-  --shadow-deep: rgb(74 56 24 / 0.42);
-  --shadow-soft: rgb(74 56 24 / 0.26);
-  --shadow-card: #040301; /* the ivory card is near black here */
-}
-/* Fields that keep their colours in daylight (the ice and cobalt service cards): the dark
-   values again, so everything inside reads exactly as designed. */
-:root[data-theme="light"] [data-tone="dark"] {
-  color-scheme: dark;
-  --color-ink: #0d0c0a;
-  --color-ink-2: #181715;
-  --color-ink-3: #23211f;
-  --color-ivory: #f5f1ea;
-  --color-stone: #d9d2c9;
-  --color-mute: #a29b92;
-  --color-accent: #8fb8ff;
-}
-
-/* The switch (ThemeSwitch): the new theme opens from the button as a circle with a ring on its
-   edge; lib/theme.ts drives both. The page snapshots don't cross-fade. */
-html[data-switching]::view-transition-old(root),
-html[data-switching]::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-html[data-switching]::view-transition-new(root) { z-index: 2; }
-html[data-switching]::view-transition-old(root) { z-index: 1; }
 
 /* The language switch (lib/roll.ts): each text on the screen is a picture of its own; the old words
    leave through the top of their box and the new ones come up from below. The rest of its rules are
    written as it runs. */
 @keyframes words-out { to { transform: translateY(calc(-1 * var(--drum))); } }
 @keyframes words-in { from { transform: translateY(var(--drum)); } }
-
-.theme-disc { transition: rotate 0.9s var(--ease-expo); }
-[data-theme="light"] .theme-disc { rotate: 180deg; }
-/* while the circle opens, colours change at once: the nav bar or a link fading on its own inside
-   the circle would read as a second, slower switch */
-html[data-switching] *:not(.theme-disc) { transition: none !important; }
-@media (prefers-reduced-motion: reduce) { .theme-disc { transition: none; } }
 
 /* ------------------------------ base ------------------------------ */
 html {

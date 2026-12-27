@@ -71,7 +71,7 @@ export function Pick({ size, setSize }: { size: Size; setSize: (s: Size) => void
   const pill = "inline-flex items-center gap-[0.22em] rounded-full border-[max(2px,0.035em)] border-ink px-[0.36em] pb-[0.06em] align-baseline leading-[1.02] transition-[background-color,color] duration-500";
   return (
     <section ref={root} id="pick" aria-label={pick.label} className="relative z-10 px-2 pt-[clamp(5rem,11vw,9rem)] lg:px-3">
-      <div ref={panel} data-tone="dark" className="relative flex min-h-[calc(100svh-1rem)] flex-col justify-between gap-12 overflow-hidden rounded-[22px] p-[clamp(1.25rem,2.6vw,2.5rem)] text-ink [--focus:var(--color-ink)] lg:rounded-[30px]" style={START}>
+      <div ref={panel} className="relative flex min-h-[calc(100svh-1rem)] flex-col justify-between gap-12 overflow-hidden rounded-[22px] p-[clamp(1.25rem,2.6vw,2.5rem)] text-ink [--focus:var(--color-ink)] lg:rounded-[30px]" style={START}>
         <div ref={flood} className="absolute inset-0" style={START} />
 
         <p className="relative text-[clamp(1.75rem,0.6rem+6.2vw,4rem)] font-[540] leading-[1.24] tracking-[-0.04em] [font-variation-settings:'wdth'_104] lg:text-[clamp(3rem,5.35vw,6.4rem)]">

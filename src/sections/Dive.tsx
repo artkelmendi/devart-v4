@@ -10,8 +10,6 @@ import { asset } from "@/lib/asset";
 import { site } from "@/content/site";
 import { quality, onQuality } from "@/lib/quality";
 import { scroller } from "@/lib/scroll";
-import { onTheme } from "@/lib/theme";
-import { tokenChannels } from "@/lib/palette";
 
 /**
  * The dive, between the work and contact: a MacBook showing this very site, and as you scroll
@@ -48,7 +46,7 @@ const TARGET = { x: 1897, y: 1098 };
 // /work/devart-px.png: a lossless crop around it
 const CROP = { x: 1717, y: 978, w: 360, h: 240 };
 const BEZEL = "#060607";
-const ICE = "#8fb8ff"; // the pixel's own colour, in either theme
+const ICE = "#8fb8ff"; // the pixel's own colour
 // scroll, in screens (100svh): the flight, a rest on the last frame, the landing
 const FLIGHT = 3.2;
 const REST = 0.3;
@@ -142,10 +140,6 @@ export function Dive() {
       let sEnd = 1;
       // how far the flight is; the drawing always reads it here, because a refresh moves it silently
       const state = { p: 0 };
-      // the laptop's box at scale 1 and the readout's spot, both in stage px: the readout's colour
-      // depends on what is under it (the page, the dark laptop, or the ice pixel at the end)
-      let lap = { l: 0, t: 0, r: 0, b: 0 };
-      let spot = { x: 0, y: 0 };
 
       // the landing: the full stop's centre and size, from the top left of its own section
       let dot = { x: 0, y: 0, w: 1, h: 1 };
@@ -173,10 +167,6 @@ export function Dive() {
         imgL = r.left - st.left;
         imgT = r.top - st.top;
         T = { x: imgL + (TARGET.x + 0.5) * k, y: imgT + (TARGET.y + 0.5) * k };
-        const lr = (world.querySelector("[data-lap]") ?? shot).getBoundingClientRect();
-        lap = { l: lr.left - st.left, t: lr.top - st.top, r: lr.right - st.left, b: lr.bottom - st.top };
-        const rr = readout.getBoundingClientRect();
-        spot = { x: rr.left - st.left + 6, y: rr.top - st.top + 8 };
         // end with the target pixel about 1.6× the larger side of the screen
         sEnd = (1.6 * Math.max(W, H)) / k;
         render();
@@ -204,8 +194,7 @@ export function Dive() {
         const dx = (W / 2 - dot.x) * (1 - q);
         const dy = (H / 2 - y) * (1 - q);
         land.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${size(W * 1.7, dot.w) / dot.w}, ${size(H * 1.7, dot.h) / dot.h})`;
-        // ice on the way down, the theme's signal colour by the time it is type
-        land.style.backgroundColor = gsap.utils.interpolate(ICE, `rgb(${tokenChannels("--color-accent", ICE)})`, clamp((q - 0.5) / 0.5));
+        land.style.backgroundColor = ICE;
       };
 
       const render = () => {
@@ -243,10 +232,8 @@ export function Dive() {
         const f = clamp((p - 0.9) / 0.05);
         fin.style.opacity = String(f);
         fin.style.transform = `translateY(${(1 - f) * 24}px)`;
-        // the readout reads on whatever is under it: the page (theme type), the dark laptop and its
-        // screen (ivory in either theme), then the ice pixel (ink)
-        const onLaptop = spot.x >= tx + lap.l * s && spot.x <= tx + lap.r * s && spot.y >= ty + lap.t * s && spot.y <= ty + lap.b * s;
-        readout.style.color = c > Math.max(W, H) * 0.45 ? "#0d0c0a" : onLaptop || canvasOn > 0 ? "#f5f1ea" : "var(--color-ivory)";
+        // the readout reads on whatever is under it: ivory on the page and the laptop, ink on the ice pixel
+        readout.style.color = c > Math.max(W, H) * 0.45 ? "#0d0c0a" : "#f5f1ea";
         zoomOut.textContent = `×${s < 10 ? s.toFixed(1) : Math.round(s).toLocaleString("en")}`;
         pxOut.style.opacity = String(clamp((c - 30) / 40) * (1 - f));
       };
@@ -348,12 +335,10 @@ export function Dive() {
       });
 
       const offQuality = onQuality(measure);
-      const offTheme = onTheme(() => touchDown(landed));
 
       return () => {
         near.disconnect();
         offQuality();
-        offTheme();
         offLang();
         if (land) land.style.cssText = "";
         ScrollTrigger.removeEventListener("refresh", measure);
@@ -377,7 +362,7 @@ export function Dive() {
         <div data-cam="">
           <div data-world="" className="absolute inset-0 origin-top-left">
             <div className="absolute inset-0 flex items-center justify-center">
-              <div data-lap="" className="w-[min(90vw,120svh)] md:w-[min(66vw,118svh)]">
+              <div className="w-[min(90vw,120svh)] md:w-[min(66vw,118svh)]">
                 <LaptopMock
                   screens={[{ src: asset(`/work/${FILE[lang]}.webp`), url: host, bar: "#0d0c0a", tone: "dark", alt: dive.alt }]}
                 />
@@ -416,8 +401,7 @@ export function Dive() {
           </div>
 
           {/* the last frame: one ice pixel, full screen */}
-          {/* always on the ice pixel, so it keeps the dark theme's ink on the light one too */}
-          <div data-final="" data-tone="dark" className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[clamp(2rem,10svh,6rem)] text-ink" style={{ opacity: 0 }}>
+          <div data-final="" className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[clamp(2rem,10svh,6rem)] text-ink" style={{ opacity: 0 }}>
             <h2 id="dive-title" className="type-display max-w-[12ch]">
               {dive.title}
             </h2>

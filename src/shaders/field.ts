@@ -37,25 +37,21 @@ void main() {
   float lift = uHover * 0.35 * exp(-md * md * 7.0);
   float f = fbm(p * 1.6 + q * 1.8 + vec2(t * 0.5, 0.0)) + lift;
 
-  // a light ground (the paper theme) gets quieter fields, firmer lines and less vignette
-  float paper = step(0.5, dot(uA, vec3(0.299, 0.587, 0.114)));
-
   // base colouring
   vec3 col = mix(uA, uB, smoothstep(0.28, 0.78, f));
-  col = mix(col, uC, smoothstep(0.62, 1.0, f) * mix(0.55, 0.3, paper));
+  col = mix(col, uC, smoothstep(0.62, 1.0, f) * 0.55);
 
-  // contour lines (iso-lines of signal strength), mixed toward the signal colour so they show
-  // on paper too (on ink this is the same as adding it)
+  // contour lines (iso-lines of signal strength), mixed toward the signal colour
   float bands = f * 18.0;
   float e = abs(fract(bands + 0.5) - 0.5); // 0 on an iso-line
   float line = 1.0 - smoothstep(0.0, 0.07, e);
-  col = mix(col, uC, line * mix(0.22, 0.5, paper) * smoothstep(0.25, 0.75, f));
+  col = mix(col, uC, line * 0.22 * smoothstep(0.25, 0.75, f));
 
   // cursor glow
   col = mix(col, uC, 0.18 * uHover * exp(-md * md * 9.0));
 
   // vignette
-  col *= 1.0 - mix(0.35, 0.08, paper) * pow(length(uv - 0.5) * 1.2, 2.0);
+  col *= 1.0 - 0.35 * pow(length(uv - 0.5) * 1.2, 2.0);
 
   // grain
   col += (hash(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5) * 0.028;
