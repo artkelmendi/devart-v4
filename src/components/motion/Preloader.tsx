@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { useGSAP } from "@/lib/gsap";
 import { intro } from "@/lib/intro";
-import { INTRO_CSS, LANDED } from "@/lib/introMotion";
+import { COPY_CSS, INTRO_CSS, LANDED } from "@/lib/introMotion";
 import { lockScroll } from "@/lib/scroll";
 
 const SESSION_KEY = "devart:intro-seen";
@@ -44,7 +44,7 @@ export function Preloader() {
     });
     let skipped = () => {};
     const skip = new Promise<void>((ok) => (skipped = ok)).then(() =>
-      document.querySelectorAll("[data-ball-x],[data-ball-y],[data-ball-s],[data-hero-wordmark] [data-rise]").forEach((n) => n.getAnimations().forEach((a) => a.finish())),
+      document.querySelectorAll("[data-ball-x],[data-ball-y],[data-ball-s],[data-hero-wordmark] [data-rise],[data-hero-line],[data-hero-fade]").forEach((n) => n.getAnimations().forEach((a) => a.finish())),
     );
     const events = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
     events.forEach((e) => window.addEventListener(e, skipped, { passive: true }));
@@ -76,7 +76,7 @@ export function Preloader() {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
-      <style dangerouslySetInnerHTML={{ __html: INTRO_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: INTRO_CSS + COPY_CSS }} />
       <div ref={ground} data-ground="" aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[5] hidden h-lvh bg-ink will-change-transform" />
     </>
   );

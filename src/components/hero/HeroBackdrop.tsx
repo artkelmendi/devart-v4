@@ -113,7 +113,7 @@ function WorkWall() {
               <div data-col="" className="flex flex-col gap-[1.6svmax] pb-[1.6svmax]">
                 {[...c.sites, ...c.sites].map((slug, k) => (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <img fetchPriority="low"
                     key={k}
                     src={asset(`/work/thumb/${slug}${c.kind === "m" ? "-m" : ""}.jpg`)}
                     alt=""

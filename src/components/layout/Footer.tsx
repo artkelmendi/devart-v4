@@ -71,6 +71,13 @@ export function Footer({ links: own }: { links?: readonly NavLink[] } = {}) {
               <ArrowUp className="size-4" />
             </button>
           </div>
+          <nav aria-label={ui.footer.legal} className="flex flex-wrap gap-x-6 gap-y-2">
+            {([["privacy", "/privacy/"], ["cookies", "/privacy/#cookies"], ["terms", "/terms/"]] as const).map(([k, to]) => (
+              <a key={k} href={href(to)} className="roll-host inline-flex hover:text-ivory">
+                <RollText text={ui.footer[k]} />
+              </a>
+            ))}
+          </nav>
           {/* the end of the signal path */}
           <p className="ml-auto inline-flex items-center gap-7 text-stone">
             <span>{site.hero.status}</span>

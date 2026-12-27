@@ -255,9 +255,31 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [rol
 html[data-intro] {
   & [data-ground], & [data-ball-x] { display: block; }
   & [data-hero-wordmark] [data-dot] { visibility: hidden; }
-  &:not([data-intro-out]) :is([data-hero-copy], [data-hero-fade], header) { visibility: hidden; }
+  &:not([data-intro-out]) header { visibility: hidden; } /* the hero's copy times itself: COPY_CSS in lib/introMotion.ts */
 }
 [data-rise] { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* the legal pages' title (sections/legal/LegalPage.tsx): the letters rise, the full stop falls in and
+   bounces to rest, the lead follows. In CSS, so it plays with the first paint. */
+@media (prefers-reduced-motion: no-preference) {
+  .legal-hero[data-entering="true"] {
+    & [data-letter] { animation: legal-letter 1.1s calc(0.08s + var(--i) * 0.045s) var(--ease-expo) both; }
+    & [data-stop-dot] { animation: legal-dot 1.5s 0.45s both; }
+    & [data-lead] { animation: legal-lead 1.1s 0.5s var(--ease-expo) both; }
+  }
+}
+@keyframes legal-letter { from { transform: translateY(116%); } }
+@keyframes legal-lead { from { opacity: 0; transform: translateY(22px); color: var(--color-mute); } }
+@keyframes legal-dot { /* gravity: a bounce half as long is a quarter as high */
+  0% { transform: translateY(-100svh); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33); }
+  36% { transform: none; animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1); }
+  52% { transform: translateY(-14svh); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33); }
+  68% { transform: none; animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1); }
+  76% { transform: translateY(-3.5svh); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33); }
+  84% { transform: none; animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1); }
+  88% { transform: translateY(-0.9svh); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33); }
+  92%, 100% { transform: none; }
+}
 
 /* the plans page's way in (see ENTER_SCRIPT in components/plans/arrive.ts). In CSS, so it plays
    with the first paint instead of waiting for the page's scripts */

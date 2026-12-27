@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { copy, withCount, type Copy, type Lang } from "@/content/copy";
-import { keepLang, pageHref } from "@/lib/lang";
+import { keepLang, pageHref, PAGES, type PageId } from "@/lib/lang";
 import { rollWords } from "@/lib/roll";
 
 type Value = {
@@ -18,14 +18,14 @@ type Value = {
 const LangContext = createContext<Value | null>(null);
 
 /** Around each page: `lang` is the language of its address, `page` its own path in English. */
-export function LangProvider({ lang: first, page, children }: { lang: Lang; page: "home" | "plans"; children: ReactNode }) {
+export function LangProvider({ lang: first, page, children }: { lang: Lang; page: PageId; children: ReactNode }) {
   const [lang, setLang] = useState(first);
   const swap = useCallback(
     (x: number, y: number) => {
       const next: Lang = lang === "en" ? "sq" : "en";
       rollWords(x, y, () => {
         flushSync(() => setLang(next));
-        keepLang(next, page === "home" ? "/" : "/plans/", withCount(copy[next], copy[next].ui.meta[page].title));
+        keepLang(next, PAGES[page], withCount(copy[next], copy[next].ui.meta[page].title));
       });
     },
     [lang, page],

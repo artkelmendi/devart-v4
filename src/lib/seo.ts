@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { site } from "@/content/site";
 import { copy, withCount, type Lang } from "@/content/copy";
+import { PAGES, type PageId } from "@/lib/lang";
 
 /**
  * Search and sharing: absolute URLs, each page's metadata and its structured data (JSON-LD).
@@ -14,18 +15,17 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const STUDIO = abs("/#studio");
 const WEBSITE = abs("/#website");
 
-type PageId = "home" | "plans";
-const PATH: Record<PageId, string> = { home: "/", plans: "/plans/" };
 const LOCALE: Record<Lang, string> = { en: "en_US", sq: "sq_AL" };
 
 /** a page in one language: its address, title, description and social card */
 export function page(id: PageId, lang: Lang) {
   const { title, description, imageAlt } = copy[lang].ui.meta[id];
   return {
-    path: (lang === "sq" ? "/sq" : "") + PATH[id],
+    path: (lang === "sq" ? "/sq" : "") + PAGES[id],
     title,
     description: withCount(copy[lang], description),
-    image: `/og/${id}${lang === "sq" ? "-sq" : ""}.png`,
+    // the legal pages share the home page's card
+    image: `/og/${id === "plans" ? id : "home"}${lang === "sq" ? "-sq" : ""}.png`,
     imageAlt,
   };
 }

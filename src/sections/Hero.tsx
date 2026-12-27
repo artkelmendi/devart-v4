@@ -28,8 +28,9 @@ export function Hero() {
       const fades = q<HTMLElement>("[data-hero-fade]");
       const reduce = prefersReducedMotion();
 
-      /* ---------- entrance, choreographed after the preloader ---------- */
-      if (!reduce && !intro.has("done")) {
+      /* ---------- entrance: with the logo reveal it is CSS (COPY_CSS in lib/introMotion.ts); this is for coming in without it ---------- */
+      const revealed = !!document.documentElement.dataset.intro;
+      if (!reduce && !revealed && !intro.has("done")) {
         gsap.set(lines, { yPercent: 112 });
         gsap.set(fades, { autoAlpha: 0, y: 26, filter: "blur(10px)" });
       }
@@ -42,7 +43,7 @@ export function Hero() {
         gsap.fromTo(dotPath, { scale: 1.16 }, { scale: 1, duration: 0.9, ease: "elastic.out(1, 0.45)", transformOrigin: "50% 50%", overwrite: true });
       });
       const offDone = intro.on("done", () => {
-        if (reduce) return;
+        if (reduce || revealed) return;
         gsap.to(lines, { yPercent: 0, duration: 1.35, stagger: 0.11, ease: "expo.out" });
         gsap.to(fades, {
           autoAlpha: 1,

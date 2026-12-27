@@ -82,6 +82,32 @@ export const INTRO_CSS = [
   ...LETTERS.map((_, i) => letter("short", i, `intro-rise 0.6s ${n(START + short.hits[0] + (5 - i) * 0.045)}s ease-out backwards`)),
 ].join("");
 
+/**
+ * The hero's copy comes in while the dot is still bouncing. It is CSS like the rest, so on a slow phone
+ * it waits for neither the page's scripts nor the end of the logo: it is the page's largest text, what
+ * Google times as LCP. On phones the dot bounces under the copy, so it can come at once; on wider
+ * screens it waits until the dot has passed the headline.
+ * The paragraph changes colour too: that makes the browser paint it as it fades, and a text is only
+ * timed when it is painted (a fade of opacity alone is timed when it ends).
+ */
+const line = "0.9s cubic-bezier(0.16,1,0.3,1) both";
+const copyIn = (mode: string, t: number) =>
+  [
+    ["[data-hero-line]", "intro-line", 0],
+    ["span+span>[data-hero-line]", "intro-line", 0.09],
+    ["[data-hero-fade]", "intro-fade", 0.5],
+    ["[data-hero-copy] p[data-hero-fade]", "intro-read", 0.06],
+    ["[data-hero-copy] div[data-hero-fade]", "intro-fade", 0.16],
+  ]
+    .map(([q, name, late]) => `html[data-intro="${mode}"] ${q}{animation:${name} ${line};animation-delay:${n(t + Number(late))}s}`)
+    .join("");
+export const COPY_CSS = [
+  "@keyframes intro-line{from{transform:translateY(112%)}}@keyframes intro-fade{from{opacity:0;transform:translateY(22px)}}@keyframes intro-read{from{opacity:0;transform:translateY(22px);color:var(--color-mute)}}",
+  copyIn("full", 0.35),
+  copyIn("short", 0.2),
+  `@media (min-width:48rem){${copyIn("full", 1.2)}}`,
+].join("");
+
 /** the dot's own size and place, in cqw of the wordmark's width */
 export const BALL = {
   left: `${n((REST.x - R) * UNIT)}cqw`,

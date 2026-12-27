@@ -174,6 +174,16 @@ export const sqUi: Ui = {
         "Solo, Duo dhe Trio: webfaqe e mirëmbajtur gjithë vitin, postime në Instagram çdo muaj dhe video të shkurtra. Kërkoni ofertë për biznesin tuaj.",
       imageAlt: "Paketat devart.: Webfaqe + Instagram + Video, mbi tri panele me ngjyra: Solo, Duo dhe Trio",
     },
+    privacy: {
+      title: "Privatësia dhe cookies — devart.",
+      description: "Pa cookies dhe pa përcjellje në devart.build. Çfarë ndodh me emailat që dërgoni, sa kohë qëndrojnë dhe çfarë mund të kërkoni.",
+      imageAlt: "devart.: “Webfaqe që ju sjellin klientë.” mbi një mur me webfaqe klientësh",
+    },
+    terms: {
+      title: "Kushtet e përdorimit dhe të punës — devart.",
+      description: "Si shkon një projekt me devart.: oferta me shkrim, pagesa, kujt i takon puna, çfarë ndodh kur doni të ndaleni dhe rregullat e kësaj faqeje.",
+      imageAlt: "devart.: “Webfaqe që ju sjellin klientë.” mbi një mur me webfaqe klientësh",
+    },
   },
   counts: ["tetë", "nëntë", "dhjetë", "njëmbëdhjetë", "dymbëdhjetë", "trembëdhjetë", "katërmbëdhjetë", "pesëmbëdhjetë"],
   and: "dhe",
@@ -243,7 +253,7 @@ export const sqUi: Ui = {
     copy: "Kopjoni emailin",
     copied: "U kopjua",
   },
-  footer: { index: "Përmbajtja", contact: "Kontakti", top: "Në krye" },
+  footer: { index: "Përmbajtja", contact: "Kontakti", top: "Në krye", legal: "Rregullat", privacy: "Privatësia", cookies: "Cookies", terms: "Kushtet" },
 
   plans: {
     nav: { plans: "Paketat", pick: "Zgjidhni", safe: "Siguria", bigger: "Projekte të mëdha", studio: "Studioja", work: "Projektet" },

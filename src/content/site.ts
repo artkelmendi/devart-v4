@@ -4,7 +4,7 @@
  */
 export const site = {
   name: "devart.",
-  email: "hello@devart.build", // TODO: no mailbox behind it yet
+  email: "info@devart.build", // TODO: no mailbox behind it yet
   // the live address, used for canonical links, social cards, the sitemap and structured data
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://devart.build",
   description:

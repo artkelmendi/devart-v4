@@ -17,6 +17,16 @@ export const ui = {
         "Solo, Duo and Trio: a website kept running all year, Instagram posts every month and short videos. Ask for a clear quote for your business.",
       imageAlt: "devart. plans: Website + Social + Video, over three panels of colour: Solo, Duo and Trio",
     },
+    privacy: {
+      title: "Privacy and cookies — devart.",
+      description: "No cookies and no tracking on devart.build. What happens to the emails you send, how long they stay and what you can ask for.",
+      imageAlt: "devart.: “Software that moves brands.” over a wall of client websites",
+    },
+    terms: {
+      title: "Terms of use and service — devart.",
+      description: "How a project with devart. works: the written quote, payment, who owns the work, what happens when you want to stop, and the rules for this site.",
+      imageAlt: "devart.: “Software that moves brands.” over a wall of client websites",
+    },
   },
   /** eight to fifteen, for running text */
   counts: ["eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"],
@@ -90,7 +100,7 @@ export const ui = {
     copy: "Copy email",
     copied: "Copied",
   },
-  footer: { index: "Index", contact: "Contact", top: "Back to top" },
+  footer: { index: "Index", contact: "Contact", top: "Back to top", legal: "Legal", privacy: "Privacy", cookies: "Cookies", terms: "Terms" },
 
   plans: {
     nav: { plans: "Plans", pick: "Find yours", safe: "Why it’s safe", bigger: "Bigger builds", studio: "Studio", work: "Work" },
