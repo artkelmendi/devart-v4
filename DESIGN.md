@@ -358,7 +358,7 @@ The site has to feel quick on mid-range laptops and phones, not just a fast mach
 
 All of it lives in `src/lib/seo.ts` and is built from the content files, so copy changes carry through.
 
-- **Address:** `site.url` (content/site.ts) is the live address, `https://artkelmendi.github.io/devart-v4`; the final domain is devart.build: once it is bought set `NEXT_PUBLIC_SITE_URL=https://devart.build` (no trailing slash) and an empty `NEXT_PUBLIC_BASE_PATH` in the deploy workflow. Canonicals, social cards, the sitemap and the structured data all follow it.
+- **Address:** `site.url` (content/site.ts) is the live address, `https://devart.build` (Spaceship domain and DNS, GitHub Pages custom domain, no base path; the old github.io/devart-v4 address redirects to it). Canonicals, social cards, the sitemap and the structured data all follow it.
 - **Per page:** `PAGES.home` and `PAGES.plans` hold each page's title (~55–60 characters), description (~150) and social card; `pageMeta()` turns one into the canonical, Open Graph and X card.
 - **Social cards:** `public/og/home.png` and `public/og/plans.png`, 1200×630 captures of the real pages' first screen (intro skipped; `tools/self.mjs` + `tools/self.py`). Re-capture them when the hero changes.
 - **Structured data (JSON-LD):** home has WebSite, Organization (devart.), WebPage and an ItemList of the work sites; plans has a breadcrumb and an OfferCatalog of Solo/Duo/Trio as Services, without prices (there are none).

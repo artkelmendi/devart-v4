@@ -30,7 +30,7 @@ jobs:
       - name: Build static site
         run: npm run build
         env:
-          NEXT_PUBLIC_BASE_PATH: /devart-v4
+          NEXT_PUBLIC_SITE_URL: https://devart.build
 
       - name: Add .nojekyll
         run: touch out/.nojekyll

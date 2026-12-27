@@ -4,11 +4,9 @@
  */
 export const site = {
   name: "devart.",
-  email: "hello@devart.build", // placeholder until the domain is bought and has a mailbox
-  // the live address, used for canonical links, social cards, the sitemap and structured data.
-  // Moving to devart.build once it is bought: in .github/workflows/deploy.yml set NEXT_PUBLIC_SITE_URL to
-  // https://devart.build and NEXT_PUBLIC_BASE_PATH to nothing, and add the domain in the repo's Pages settings.
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://artkelmendi.github.io/devart-v4",
+  email: "hello@devart.build", // TODO: no mailbox behind it yet
+  // the live address, used for canonical links, social cards, the sitemap and structured data
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://devart.build",
   description:
     "devart. is the studio of a software engineer who builds motion design, full-stack products and websites for businesses.",
   socials: [{ label: "GitHub", href: "https://github.com/artkelmendi" }],

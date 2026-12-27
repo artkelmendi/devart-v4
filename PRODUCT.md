@@ -30,7 +30,7 @@ Freelance work happens alongside a full-time job. Clients so far are local busin
 
 - Services: motion design (scroll storytelling, logo/type animation, WebGL), full-stack products, websites for business.
 - Employer must NOT be named on the site (user decision). Say "telecom R&D" / "baseband and radio" generically. No employer logos.
-- Contact email is a placeholder (`hello@devart.build`; the domain devart.build is chosen, not bought yet) until the user supplies the real one.
+- Contact email is a placeholder (`hello@devart.build`) until the user supplies the real one.
 - Every animation and component must be reusable and easy to change; content lives in data files, not inside section markup.
 
 ## Brand Commitments
