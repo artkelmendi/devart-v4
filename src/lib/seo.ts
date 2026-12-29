@@ -90,7 +90,7 @@ const studio = (lang: Lang) => ({
   logo: abs("/icon-512.png"),
   image: abs(page("home", lang).image),
   description: copy[lang].site.description,
-  sameAs: site.socials.filter((s) => s.label === "Instagram").map((s) => s.href), // not GitHub: that address has the owner's name in it
+  sameAs: site.socials.map((s) => s.href),
   areaServed: { "@type": "Country", name: "Kosovo" },
   knowsAbout: ["Business websites", "Full-stack products", "Motion design", "Instagram design", "Short video editing"],
 });

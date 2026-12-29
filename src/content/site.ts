@@ -11,7 +11,6 @@ export const site = {
     "devart. is the studio of a software engineer who builds motion design, full-stack products and websites for businesses.",
   socials: [
     { label: "Instagram", href: "https://www.instagram.com/devart.build/" },
-    { label: "GitHub", href: "https://github.com/artkelmendi" },
   ],
   // "#…" scrolls this page; "/…" is another page (the base path is added where it's rendered)
   nav: [
