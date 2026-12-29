@@ -235,7 +235,7 @@ export function RoundTripDemo() {
       ref={root}
       role="group"
       aria-label={orders.label}
-      className="@container flex h-full min-h-[18rem] flex-col justify-center"
+      className="@container flex h-full md:min-h-[18rem] flex-col justify-center"
     >
       {/* the product */}
       <div className="rounded-[14px] bg-ivory text-ink [--focus:var(--color-accent-deep)]">
@@ -264,7 +264,7 @@ export function RoundTripDemo() {
               <li
                 key={o.id}
                 data-row="ui"
-                className="grid grid-cols-[1fr_auto] items-center gap-3 py-2 pl-4 pr-3 @xs:grid-cols-[auto_1fr_auto] @sm:grid-cols-[auto_1fr_auto_auto]"
+                className="grid grid-cols-[1fr_auto] items-center gap-3 py-2 pl-4 pr-3 max-md:py-1 @xs:grid-cols-[auto_1fr_auto] @sm:grid-cols-[auto_1fr_auto_auto]"
               >
                 <span aria-hidden="true" className="hidden size-8 place-items-center rounded-full bg-ink/[0.06] text-micro font-semibold text-ink/70 @xs:grid">
                   {initials(o.name)}
@@ -297,7 +297,7 @@ export function RoundTripDemo() {
       </div>
 
       {/* the wire */}
-      <div aria-hidden="true" data-still="" className="relative flex min-h-[4.25rem] items-center pl-10">
+      <div aria-hidden="true" data-still="" className="relative flex min-h-[4.25rem] items-center max-md:-mb-2 max-md:min-h-[3.25rem] pl-10">
         <span ref={wireLine} className="absolute inset-y-0 left-[1.25rem] w-px bg-ivory/30" />
         <span ref={packet} className="absolute left-[1.25rem] top-0 -ml-[3.5px] -mt-[3.5px] size-[7px] rounded-full opacity-0" />
         <p className="min-w-0 font-mono text-micro leading-[1.6]">
@@ -315,7 +315,8 @@ export function RoundTripDemo() {
       </div>
 
       {/* the database */}
-      <div aria-hidden="true" data-still="" className="rounded-[14px] bg-ink font-mono text-micro text-ivory/80">
+      {/* not on a phone: the card has to fit one screen, and the request line above already tells it */}
+      <div aria-hidden="true" data-still="" className="rounded-[14px] bg-ink font-mono max-md:hidden text-micro text-ivory/80">
         <div className="flex items-center justify-between px-4 py-2.5">
           <span>
             <span className="text-ivory">orders</span> <span className="text-ivory/60">· postgres</span>

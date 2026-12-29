@@ -196,7 +196,7 @@ export function CarrierDemo() {
   }, []);
 
   return (
-    <div ref={root} className="flex h-full min-h-[18rem] flex-col justify-center gap-6 [container-type:inline-size]">
+    <div ref={root} className="flex h-full md:min-h-[18rem] flex-col justify-center gap-6 max-md:gap-4 [container-type:inline-size]">
       <p
         className="flex justify-center font-[560] leading-none tracking-[-0.03em]"
         style={{ fontSize: "19cqw", fontVariationSettings: '"wdth" 110' }}
@@ -216,7 +216,7 @@ export function CarrierDemo() {
       </p>
       <canvas
         ref={canvas}
-        className="block h-[clamp(11rem,22cqw,15rem)] w-full"
+        className="block h-[clamp(11rem,22cqw,15rem)] w-full max-md:h-[8.5rem]"
         role="img"
         aria-label={demos.carrier}
       />

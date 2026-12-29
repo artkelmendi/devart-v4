@@ -98,7 +98,7 @@ export function KineticDemo() {
   return (
     <div
       ref={root}
-      className="relative flex h-full min-h-[18rem] select-none flex-col justify-center overflow-hidden [contain:layout_paint] [container-type:inline-size]"
+      className="relative flex h-full md:min-h-[18rem] select-none flex-col justify-center overflow-hidden [contain:layout_paint] [container-type:inline-size]"
       role="img"
       data-still=""
       aria-label={demos.motion}
@@ -107,7 +107,7 @@ export function KineticDemo() {
         <div
           key={r}
           aria-hidden="true"
-          className="flex justify-center whitespace-nowrap"
+          className={`flex justify-center whitespace-nowrap ${r > 2 ? "max-md:hidden" : ""}`} // three rows are enough on a phone
           style={{
             fontSize: "23cqw",
             lineHeight: 0.86,

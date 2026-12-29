@@ -69,7 +69,7 @@ export function BrowserDemo() {
   );
 
   return (
-    <div ref={root} className="flex h-full min-h-[18rem] items-center">
+    <div ref={root} className="flex h-full md:min-h-[18rem] items-center">
       {/* the stage: phone stands in front of the laptop's right corner, a little nearer */}
       <div className="relative w-full pb-[3.5%]">
         <span aria-hidden="true" className="absolute bottom-[2.5%] left-[3%] h-[3%] w-[80%] rounded-[50%] bg-[var(--shadow-card)] opacity-35 blur-[10px]" />

@@ -32,34 +32,34 @@ function ServiceCard({ s }: { s: Service }) {
   const { ui } = useLang().c;
   return (
     <article
-      className={`grid min-h-[min(80svh,46rem)] gap-8 overflow-hidden rounded-[16px] p-[clamp(1.25rem,3vw,3rem)] lg:grid-cols-[1fr_1.05fr] lg:gap-14 ${t.card}`}
+      className={`grid gap-8 max-md:gap-6 md:min-h-[min(80svh,46rem)] overflow-hidden rounded-[16px] p-[clamp(1.25rem,3vw,3rem)] lg:grid-cols-[1fr_1.05fr] lg:gap-14 ${t.card}`}
       aria-labelledby={`svc-${s.id}`}
     >
       {/* min-w-0: the demo's code block must scroll inside its column, not widen the grid */}
-      <div className="flex min-w-0 flex-col justify-between gap-10">
+      <div className="flex min-w-0 flex-col justify-between gap-10 max-md:gap-4">
         <div>
           <h3
             id={`svc-${s.id}`}
-            className="font-[560] leading-[0.95] tracking-[-0.035em]"
-            style={{ fontSize: "clamp(2.4rem, 1.2rem + 3.6vw, 4.75rem)", fontVariationSettings: '"wdth" 108' }}
+            className="text-[2rem] font-[560] leading-[0.95] tracking-[-0.035em] md:text-[clamp(2.4rem,1.2rem+3.6vw,4.75rem)]"
+            style={{ fontVariationSettings: '"wdth" 108' }}
           >
             {s.title}
           </h3>
-          <p className="type-lead mt-4 max-w-[18em]">{s.line}</p>
+          <p className="type-lead mt-4 max-w-[18em] max-md:mt-2 max-md:text-[1.2rem]">{s.line}</p>
         </div>
         <div>
-          <p className={`max-w-[44ch] ${t.soft}`}>{s.body}</p>
-          <ul className="mt-6 flex flex-wrap gap-2" aria-label={fill(ui.services.includes, { name: s.title })}>
+          <p className={`max-w-[44ch] max-md:text-[0.9375rem] max-md:leading-[1.45] ${t.soft}`}>{s.body}</p>
+          <ul className="mt-6 flex flex-wrap gap-2 max-md:mt-4 max-md:gap-1.5" aria-label={fill(ui.services.includes, { name: s.title })}>
             {s.points.map((p, i) => (
-              <li key={i} data-pill="" className={`rounded-full border px-3.5 py-1.5 text-label ${t.chip}`}>
+              <li key={i} data-pill="" className={`rounded-full border px-3.5 py-1.5 text-label max-md:px-2.5 max-md:py-1 max-md:text-micro ${t.chip}`}>
                 <span className="block">{p}</span>
               </li>
             ))}
           </ul>
-          <p className={`mt-8 text-label ${t.soft}`}>{s.note ?? ui.services.note}</p>
+          <p className={`mt-8 text-label max-md:mt-4 max-md:text-micro ${t.soft}`}>{s.note ?? ui.services.note}</p>
         </div>
       </div>
-      <div className="min-h-[18rem] min-w-0">
+      <div className="min-w-0 md:min-h-[18rem]">
         <Demo />
       </div>
     </article>
