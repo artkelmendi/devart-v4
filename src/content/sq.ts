@@ -60,6 +60,11 @@ export const sqProjects: Record<string, { client: string; summary: string; tags:
     summary: "Katalog pjesësh për tuning, i menduar së pari për telefon: pjesët ndahen sipas markës dhe modelit, porosia dërgohet në Viber dhe pronari i shton vetë produktet.",
     tags: ["Next.js", "Supabase", "GSAP"],
   },
+  fatuning: {
+    client: "Pjesë për tuning, Maqedoni e Veriut",
+    summary: "Dyqan pjesësh që nis nga makina jote: zgjedh markën, sheh çka i përshtatet dhe e dërgon porosinë në WhatsApp, në shqip, anglisht ose maqedonisht.",
+    tags: ["Next.js", "Supabase", "Tri gjuhë"],
+  },
   ecoclean: {
     client: "Lavanderi industriale, Kosovë",
     summary: "Webfaqe për një kompani që pastron tekstile: video në hyrje, shërbimet të treguara hap pas hapi dhe një sipërfaqe që e pastroni vetë.",
@@ -165,7 +170,7 @@ export const sqUi: Ui = {
   meta: {
     home: {
       title: "Krijimi i webfaqeve për biznese në Kosovë — devart.",
-      description: "Webfaqe, sisteme, aplikacione dhe animacione për biznese në Kosovë. Shihni {count} webfaqe që janë online dhe paketat Solo, Duo dhe Trio.",
+      description: "Webfaqe, sisteme, aplikacione dhe animacione për biznese në Kosovë. Shihni {count} webfaqe dhe paketat Solo, Duo dhe Trio.",
       imageAlt: "devart.: “Webfaqe që ju sjellin klientë.” mbi një mur me webfaqe klientësh",
     },
     plans: {
@@ -187,7 +192,6 @@ export const sqUi: Ui = {
   },
   counts: ["tetë", "nëntë", "dhjetë", "njëmbëdhjetë", "dymbëdhjetë", "trembëdhjetë", "katërmbëdhjetë", "pesëmbëdhjetë"],
   and: "dhe",
-  newTab: "(hapet në skedë të re)",
 
   nav: {
     menu: "Menu",
@@ -197,7 +201,7 @@ export const sqUi: Ui = {
     toTop: "devart. — në krye të faqes",
     toHome: "devart. — faqja kryesore",
   },
-  cursor: { visit: "Vizitoni", view: "Shihni", write: "Shkruani", change: "Ndryshoni", open: "Hapeni", enter: "Hyni", plans: "Shihni paketat" },
+  cursor: { view: "Shihni", write: "Shkruani", change: "Ndryshoni", open: "Hapeni", enter: "Hyni", plans: "Shihni paketat" },
 
   hero: { day: "Ditën C/C++ · në mbrëmje webfaqe", scroll: "Më poshtë" },
   about: { title: "Rreth meje" },
@@ -224,7 +228,7 @@ export const sqUi: Ui = {
   toolbox: { title: "Mjetet", lead: "Me çfarë punoj ditën dhe natën." },
   work: {
     title: "Projekte të zgjedhura",
-    lead: "{Count} webfaqe për biznese, nga një fermë boronicash te një dyqan për body kit. Të gjitha janë online.",
+    lead: "{Count} webfaqe për biznese, nga një fermë boronicash te një dyqan për body kit. Shihni si duket secila.",
     inList: "{name}, në listën më poshtë",
     yourLogo: "Logoja juaj",
     yourLogoLabel: "Logoja juaj këtu: ky vend është për ju, në listën më poshtë",
@@ -233,7 +237,6 @@ export const sqUi: Ui = {
     onLaptop: "Webfaqja {name} në laptop",
     logo: "Logoja {name}",
     swipe: "Rrëshqitni majtas ose djathtas për më shumë",
-    tap: "Prekni për ta hapur",
     show: "Shfaqni {name}",
     your: "juaj",
     yourFirst: false,
@@ -266,7 +269,7 @@ export const sqUi: Ui = {
     askShort: "Pyetni",
     care: "Mirëmbajtja këtë vit",
     pick: { label: "Cila paketë është për ju", run: "Kam", need: "dhe dua", change: ", ndryshoni", thats: "Kjo është {name}: {what}.", quote: "Kërkoni ofertë" },
-    safe: { label: "Pse është e sigurt", sites: "Webfaqe të ndërtuara që janë online", live: "{name}, faqja online" },
+    safe: { label: "Pse është e sigurt", sites: "Webfaqe të ndërtuara" },
     contact: { title: "Nuk e dini cila ju përshtatet?", lead: "Më tregoni me çfarë merret biznesi juaj. Ju sugjeroj njërën dhe ju dërgoj ofertë." },
     mail: {
       hi: "Përshëndetje,",

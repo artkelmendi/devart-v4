@@ -135,7 +135,6 @@ export const homeLd = (lang: Lang) => ({
         item: {
           "@type": "WebSite",
           name: p.name,
-          url: p.url,
           description: `${p.client}. ${p.summary}`,
           image: abs(`/work/thumb/${p.slug}.jpg`),
           creator: { "@id": STUDIO },

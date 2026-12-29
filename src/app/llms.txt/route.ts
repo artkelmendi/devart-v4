@@ -30,7 +30,7 @@ export function GET() {
     ``,
     `## Selected work`,
     ``,
-    ...projects.map((p) => `- [${p.name}](${p.url}): ${p.client}. ${p.summary}`),
+    ...projects.map((p) => `- ${p.name}: ${p.client}. ${p.summary}`),
     ``,
     `## Contact`,
     ``,

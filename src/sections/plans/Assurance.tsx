@@ -11,7 +11,7 @@ import { useLang } from "@/components/Lang";
  * Why it's safe to pick, in four short lines of large type. Each line opens in the middle to make
  * room for a small picture that acts it out: a signature, two people talking, a key that turns,
  * one panel becoming three. Pointing at a line (or tapping it) plays it again. Under them, the
- * sites already running, each logo a link to the live site.
+ * sites already built, as their logos.
  */
 type Id = (typeof assurances)[number]["id"];
 const FILL: Record<Id, string> = { sign: "var(--solo)", talk: "var(--duo)", key: "var(--trio)", grow: "var(--solo)" };
@@ -81,9 +81,9 @@ export function Assurance() {
           <ul className="mt-6 grid grid-cols-2 items-center gap-x-6 gap-y-7 sm:grid-cols-3 lg:grid-cols-6">
             {c.projects.map((p) => (
               <li key={p.slug} data-logo="">
-                <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex text-ivory/50 transition-colors duration-300 hover:text-ivory" data-cursor={c.ui.cursor.visit} aria-label={fill(safe.live, { name: p.name })}>
+                <span className="inline-flex text-ivory/50">
                   <ClientLogo p={p} size="1.2rem" />
-                </a>
+                </span>
               </li>
             ))}
           </ul>

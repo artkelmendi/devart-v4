@@ -4,7 +4,6 @@ import { useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { screenScroll } from "@/lib/screenScroll";
 import { TextReveal } from "@/components/motion/TextReveal";
-import { ArrowUpRight } from "@/components/ui/icons";
 import { PhoneMock } from "@/components/ui/PhoneMock";
 import { ClientLogo } from "@/components/ui/ClientLogo";
 import { scrollToTarget, scroller } from "@/lib/scroll";
@@ -17,7 +16,7 @@ import { WorkYours } from "./WorkYours";
 
 /**
  * Work: every site in full. Each one is its whole 16:10 screen, resting on its hero; hover
- * one (or tab to it) and its page starts scrolling inside the screen (a four-screen capture
+ * one and its page starts scrolling inside the screen (a four-screen capture
  * moved by a transform, not a video), while an iPhone showing the same site rises at the
  * screen's corner and scrolls with it; on leave both glide back up and the phone sinks away.
  * Few people hover (and touch screens can't), so as you scroll one screen at a time, picked at
@@ -107,8 +106,8 @@ export function Work() {
       offs.push(() => io.disconnect());
 
       gsap.utils.toArray<HTMLElement>("[data-screen]", root.current).forEach((screen) => {
-        const link = screen.closest("a")!;
-        const phone = link.querySelector<HTMLImageElement>("[data-phone-strip]");
+        const item = screen.closest<HTMLElement>("[data-item]")!;
+        const phone = item.querySelector<HTMLImageElement>("[data-phone-strip]");
         // the phone's capture loads on the first hover, not with the page
         const wake = () => {
           if (phone?.dataset.src && !phone.src) phone.src = phone.dataset.src;
@@ -117,7 +116,7 @@ export function Work() {
         const tour: Tour = { li: screen, play: p.play, stop: p.stop };
         tours.push(tour);
         io.observe(screen);
-        // hovering (or tabbing to) a screen plays that one; the tour picks up again after
+        // hovering a screen plays that one; the tour picks up again after
         const play = () => {
           wake();
           if (on && on !== tour) on.stop();
@@ -132,19 +131,14 @@ export function Work() {
           pickNext();
         };
         const enter = (e: PointerEvent) => e.pointerType === "mouse" && play();
-        const focus = () => link.matches(":focus-visible") && play();
         if (hover) {
-          link.addEventListener("pointerenter", enter);
-          link.addEventListener("pointerleave", leave);
+          item.addEventListener("pointerenter", enter);
+          item.addEventListener("pointerleave", leave);
         }
-        link.addEventListener("focus", focus);
-        link.addEventListener("blur", leave);
         offs.push(() => {
           p.stop();
-          link.removeEventListener("pointerenter", enter);
-          link.removeEventListener("pointerleave", leave);
-          link.removeEventListener("focus", focus);
-          link.removeEventListener("blur", leave);
+          item.removeEventListener("pointerenter", enter);
+          item.removeEventListener("pointerleave", leave);
         });
       });
       return () => offs.forEach((off) => off());
@@ -260,13 +254,8 @@ function Item({ p }: { p: Project }) {
       data-slug={p.slug}
       className="transition-opacity duration-500 lg:group-hover/list:opacity-45 lg:group-data-pick/list:opacity-45 lg:hover:opacity-100! lg:data-picked:opacity-100! lg:even:translate-y-[38%]"
     >
-      <a
-        href={p.url}
-        target="_blank"
-        rel="noreferrer"
-        data-cursor={ui.cursor.visit}
-        className="group block"
-      >
+      {/* shown, not linked: many of the sites aren't out yet (user, 2026-12-29) */}
+      <div data-item="" className="group">
         <div data-lid="" className="relative">
           <div
             data-screen=""
@@ -286,7 +275,7 @@ function Item({ p }: { p: Project }) {
           {/* the same site on a phone: rises at the corner on hover and scrolls with the screen */}
           <div
             aria-hidden="true"
-            className="pointer-events-none invisible absolute -right-[3.5%] -bottom-[7%] z-10 w-[21%] origin-bottom translate-y-[14%] rotate-[5deg] opacity-0 transition-[opacity,translate,rotate,visibility] duration-300 ease-out group-hover:visible group-hover:-translate-y-1.5 group-hover:rotate-0 group-hover:opacity-100 group-hover:delay-100 group-hover:duration-[900ms] group-hover:[transition-timing-function:var(--ease-expo)] group-focus-visible:visible group-focus-visible:-translate-y-1.5 group-focus-visible:rotate-0 group-focus-visible:opacity-100 motion-reduce:translate-y-0 motion-reduce:rotate-0"
+            className="pointer-events-none invisible absolute -right-[3.5%] -bottom-[7%] z-10 w-[21%] origin-bottom translate-y-[14%] rotate-[5deg] opacity-0 transition-[opacity,translate,rotate,visibility] duration-300 ease-out group-hover:visible group-hover:-translate-y-1.5 group-hover:rotate-0 group-hover:opacity-100 group-hover:delay-100 group-hover:duration-[900ms] group-hover:[transition-timing-function:var(--ease-expo)] motion-reduce:translate-y-0 motion-reduce:rotate-0"
           >
             <PhoneMock
               screens={[{ ...phoneStrip(p), defer: true }]}
@@ -303,7 +292,6 @@ function Item({ p }: { p: Project }) {
           }}
         >
           {p.name}
-          <ArrowUpRight className="ml-2 inline size-[0.55em] -translate-y-[0.1em] opacity-40 transition duration-500 group-hover:-translate-y-[0.25em] group-hover:translate-x-1 group-hover:opacity-100" />
         </h3>
         <p className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-label">
           <span className="text-ivory/85">{p.client}</span>
@@ -314,8 +302,7 @@ function Item({ p }: { p: Project }) {
         <p className="mt-3 max-w-[48ch] text-note leading-snug text-stone">
           {p.summary}
         </p>
-        <span className="sr-only">{ui.newTab}</span>
-      </a>
+      </div>
     </li>
   );
 }

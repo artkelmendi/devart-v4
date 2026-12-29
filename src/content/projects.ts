@@ -23,7 +23,6 @@ export type Project = {
   client: string;
   summary: string;
   tags: string[];
-  url: string;
   domain: string;
   /** phone mock chrome: status-bar colour (the page's top colour) and whether the page is light or dark */
   phone: { bar: string; tone: "light" | "dark" };
@@ -40,10 +39,20 @@ export const projects: Project[] = [
     client: "Car tuning parts, Kosovo",
     summary: "A phone-first catalogue of tuning parts sorted by make and model, with an order list sent over Viber and its own admin for adding new products.",
     tags: ["Next.js", "Supabase", "GSAP"],
-    url: "https://tuningshop-ks.com/",
     domain: "tuningshop-ks.com",
-    phone: { bar: "#0c0c0d", tone: "dark" },
+    phone: { bar: "#000000", tone: "dark" },
     logo: 10.305,
+  },
+  {
+    slug: "fatuning",
+    name: "FA Tuning",
+    client: "Car tuning parts, North Macedonia",
+    summary: "A parts shop that starts with your car: pick the make, see what fits and send the order over WhatsApp, in Albanian, English or Macedonian.",
+    tags: ["Next.js", "Supabase", "Three languages"],
+    domain: "fatuning-mk.com",
+    phone: { bar: "#143c54", tone: "dark" },
+    logo: 5.633,
+    tall: [3.806, 3.639],
   },
   {
     slug: "ecoclean",
@@ -51,7 +60,6 @@ export const projects: Project[] = [
     client: "Industrial laundry, Kosovo",
     summary: "A cinematic site for a textile-care company: drum-video hero, sticky service stories and a wipe-to-clean canvas.",
     tags: ["Next.js", "GSAP", "Video"],
-    url: "https://ecc-ks.com/",
     domain: "ecc-ks.com",
     phone: { bar: "#2c3544", tone: "dark" },
     logo: 3.93,
@@ -62,7 +70,6 @@ export const projects: Project[] = [
     client: "Pool builder & pool shop",
     summary: "Pool construction and a pool shop on one site: six pool styles, a four-step approach, a shop with a bag and a light/dark switch.",
     tags: ["Brand site", "Shop", "Light/dark"],
-    url: "https://artkelmendi.github.io/baulipa/",
     domain: "baulipa",
     phone: { bar: "#e3f2ef", tone: "light" },
     logo: 3.359,
@@ -73,7 +80,6 @@ export const projects: Project[] = [
     client: "Architecture practice, Peja",
     summary: "Portfolio for an independent architect, bilingual SQ/EN with a light/dark switch and a project archive.",
     tags: ["Next.js", "Bilingual", "Theming"],
-    url: "https://curriarch.com/",
     domain: "curriarch.com",
     phone: { bar: "#0b0b0b", tone: "dark" },
     logo: 5.422,
@@ -84,7 +90,6 @@ export const projects: Project[] = [
     client: "Blueberry farm, Pejë",
     summary: "Export-focused one-pager for a blueberry farm, with a custom wordmark and berries you can drop anywhere on the page.",
     tags: ["HTML", "GSAP", "Physics"],
-    url: "https://artkelmendi.github.io/blueberries/", // TODO: switch back to http://aureberries.com/ once its DNS stops serving a GitHub Pages 404
     domain: "aureberries.com",
     phone: { bar: "#13111f", tone: "dark" },
     logo: 3.164,
@@ -95,7 +100,6 @@ export const projects: Project[] = [
     client: "Car body parts, Pejë",
     summary: "A dark, quiet shop for a workshop that has been at it since 1991: pick your car by its badge, find the part, and see what the workshop has rebuilt.",
     tags: ["Next.js", "E-commerce", "Car finder"],
-    url: "https://artkelmendi.github.io/autodekorgafuri/",
     domain: "autodekorgafuri",
     phone: { bar: "#060709", tone: "dark" },
     logo: 9.133,
@@ -106,7 +110,6 @@ export const projects: Project[] = [
     client: "Body kits and car styling, Pejë",
     summary: "A full online shop for body kits, lights and wraps: search, a bag and checkout, and an admin where the owner sets the prices and gets the orders.",
     tags: ["Next.js", "Cloudflare", "E-commerce"],
-    url: "https://artkelmendi.github.io/autodekorgold/",
     domain: "autodekorgold",
     phone: { bar: "#12110e", tone: "dark" },
     logo: 10.727,
@@ -118,7 +121,6 @@ export const projects: Project[] = [
     client: "Hotel supplies",
     summary: "An editorial catalogue for hotel furniture, lighting and essentials, built around room-by-room collections.",
     tags: ["Catalogue", "Editorial", "Responsive"],
-    url: "https://gphotelsupplies.com/",
     domain: "gphotelsupplies.com",
     phone: { bar: "#eef3f7", tone: "light" },
     logo: 5.758,
@@ -129,7 +131,6 @@ export const projects: Project[] = [
     client: "Phones & e-mobility, Pejë",
     summary: "Albanian-first storefront for phones, e-scooters and electric bikes, with category browsing and search.",
     tags: ["E-commerce", "Albanian", "Search"],
-    url: "https://artkelmendi.github.io/ziposhop/",
     domain: "ziposhop",
     phone: { bar: "#ffffff", tone: "light" },
     logo: 4.953,
@@ -140,7 +141,6 @@ export const projects: Project[] = [
     client: "Menswear store",
     summary: "A storefront with bag, wishlist and dark mode, where orders are confirmed over Instagram.",
     tags: ["Storefront", "Dark mode", "Wishlist"],
-    url: "https://wolfshop.style/",
     domain: "wolfshop.style",
     phone: { bar: "#fafbf9", tone: "light" },
     logo: 1.219,
@@ -151,18 +151,14 @@ export const projects: Project[] = [
     client: "Dental clinic, Pejë",
     summary: "A bright, bilingual site for a dental clinic: a lit operating-lamp hero, six treatments to scroll through and real before-and-after smiles.",
     tags: ["Next.js", "GSAP", "Bilingual"],
-    url: "https://artkelmendi.github.io/eurodent-v2/",
     domain: "eurodent",
     phone: { bar: "#eff3f6", tone: "light" },
     logo: 4.805,
   },
 ];
 
-/** what the address bar says: the site's own domain, or its name while it still lives on github.io (that address has the owner's name in it, which the site never shows) */
-const address = (p: Project) => {
-  const host = new URL(p.url).hostname.replace(/^www\./, "");
-  return host.endsWith("github.io") ? p.name : host;
-};
+/** what the address bar says: the site's own domain, or its name while it has none. The sites are shown, never linked */
+const address = (p: Project) => (p.domain.includes(".") ? p.domain : p.name);
 
 /**
  * The phone-mock screen for a project: its Safari capture, host and status-bar tint. The phone is

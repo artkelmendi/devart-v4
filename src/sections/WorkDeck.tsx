@@ -6,7 +6,7 @@ import { easeGradient } from "@/lib/ease";
 import { scroller } from "@/lib/scroll";
 import { screenScroll } from "@/lib/screenScroll";
 import { PhoneMock } from "@/components/ui/PhoneMock";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "@/components/ui/icons";
+import { ArrowLeft, ArrowRight } from "@/components/ui/icons";
 import { ClientLogo } from "@/components/ui/ClientLogo";
 import { phoneStrip } from "@/content/projects";
 import { fill } from "@/content/copy";
@@ -16,13 +16,13 @@ import { useLang } from "@/components/Lang";
  * Selected work on phones: every site on a real iPhone, side by side in a row you swipe. The
  * phone in the middle faces you; its neighbours turn in toward it, shrink and dim as they slide
  * out (all from the row's own scroll position, so the turn follows the finger). Under the row:
- * the clients' logos as a dial that turns with it (tap one to jump) and a hint, then the middle site's name, client, tags and a line on what was
+ * the clients' logos as a dial that turns with it (tap one to jump), then the middle site's name, client, tags and a line on what was
  * built, crossfading as the row moves.
  * While the row is in view the middle phone reads itself: its page scrolls slowly down and back
  * (user, 2026-12-12: few people hover, and phones can't; earlier they had asked for still
  * phones). It pauses while the row is being swiped and picks up on the new middle phone. Press
  * and hold the middle phone and it lifts as if under a thumb; let go and it carries on.
- * Tapping a side phone brings it to the middle; tapping the middle one opens the site.
+ * Tapping a side phone brings it to the middle; the sites are shown, not linked.
  * The page scrolls past it freely, up and down (it used to pin and walk the row sideways; the
  * user asked for it not to, 2026-12-10); a line above the row says to swipe for more work.
  * Captures: /work/mstrip (four iPhone screens per site): the middle phone and two either side
@@ -47,7 +47,7 @@ export function WorkDeck() {
     const deck = root.current!;
     const track = deck.querySelector<HTMLElement>("[data-track]")!;
     const slides = Array.from(
-      track.querySelectorAll<HTMLAnchorElement>("[data-slide]"),
+      track.querySelectorAll<HTMLElement>("[data-slide]"),
     );
     const phones = slides.map((s) =>
       s.querySelector<HTMLElement>("[data-phone]")!,
@@ -186,7 +186,7 @@ export function WorkDeck() {
     let held = -1;
     let sx = 0;
     let sy = 0;
-    let swallow = false; // the click that ends a hold must not open the site
+    let swallow = false; // the click that ends a hold must not move the row
     let touchy = false; // last press was a finger or pen, not a mouse
 
     const release = () => {
@@ -248,16 +248,11 @@ export function WorkDeck() {
         (e) => held === i && e.cancelable && e.preventDefault(),
         { passive: false },
       );
-      // a long press opens no link preview or image menu
+      // a long press opens no image menu
       on(slide, "contextmenu", (e) => touchy && e.preventDefault());
-      on(slide, "click", (e) => {
-        if (swallow) {
-          e.preventDefault();
-          swallow = false;
-        } else if (i !== cur) {
-          e.preventDefault();
-          go(i);
-        }
+      on(slide, "click", () => {
+        if (!swallow && i !== cur) go(i);
+        swallow = false;
       });
     });
 
@@ -306,14 +301,9 @@ export function WorkDeck() {
               }}
             />
             {projects.map((p) => (
-              <a
+              <div
                 key={p.slug}
                 data-slide=""
-                href={p.url}
-                target="_blank"
-                rel="noreferrer"
-                tabIndex={-1}
-                draggable={false}
                 className="group/slide block w-[var(--phone-w)] shrink-0 snap-center select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]"
               >
                 <div data-phone="">
@@ -328,7 +318,7 @@ export function WorkDeck() {
                     />
                   </div>
                 </div>
-              </a>
+              </div>
             ))}
             <span
               className="shrink-0"
@@ -362,7 +352,6 @@ export function WorkDeck() {
                 ))}
               </div>
             </div>
-            <p className="shrink-0 text-caption text-mute">{ui.work.tap}</p>
           </div>
 
           {/* the middle site's details: all stacked in one cell so the height never jumps */}
@@ -374,12 +363,6 @@ export function WorkDeck() {
                 data-on={i === 0 ? "" : undefined}
                 className="invisible translate-y-2 opacity-0 transition-[opacity,translate,visibility] duration-300 [grid-area:1/1] [transition-timing-function:var(--ease-expo)] data-on:visible data-on:translate-y-0 data-on:opacity-100 data-on:duration-700"
               >
-                <a
-                  href={p.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group inline-block"
-                >
                   <h3
                     className="font-[540] leading-[1] tracking-[-0.03em]"
                     style={{
@@ -388,10 +371,7 @@ export function WorkDeck() {
                     }}
                   >
                     {p.name}
-                    <ArrowUpRight className="ml-2 inline size-[0.55em] -translate-y-[0.1em] opacity-60" />
                   </h3>
-                  <span className="sr-only">{ui.newTab}</span>
-                </a>
                 <p className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-label">
                   <span className="text-ivory/85">{p.client}</span>
                   <span className="font-mono text-micro uppercase tracking-[0.06em] text-mute">

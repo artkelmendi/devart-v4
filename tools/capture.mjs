@@ -1,5 +1,6 @@
 // Photographs a client's live site for the work list (see src/content/projects.ts):
 //   node tools/capture.mjs <outDir> <slug>=<url> …
+// A language kept on the device goes behind the address: tuningshop=https://tuningshop-ks.com/@ts-lang=en
 // Leaves two PNGs per kind in <outDir>: <slug>-d0 / -p0 (the first screen: 1440×900 @1.5, and
 // 440×897 @2 as iPhone Safari) and <slug>-d1 / -p1 (the three screens under it, in one shot, so a
 // row that walks by itself leaves no seam). `python tools/pictures.py <outDir> <slug> …` turns them into
@@ -37,12 +38,13 @@ const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebK
 // what stands still on the page would repeat on every screen: bars pinned to an edge go after the first one
 const BARS = `document.querySelectorAll("body *").forEach((e)=>{const c=getComputedStyle(e);if((c.position==="fixed"||c.position==="sticky")&&e.offsetHeight>0&&e.offsetHeight<170&&e.offsetHeight<innerHeight*.3){const r=e.getBoundingClientRect();if(r.top<=4||r.bottom>=innerHeight-90)e.style.setProperty("visibility","hidden","important")}})`;
 // the buttons that say no to cookies, or close a notice
-const CLOSE = `(()=>{const b=[...document.querySelectorAll("button,a")].filter(e=>e.offsetParent!==null||getComputedStyle(e).position==="fixed").find(e=>/^(refuzo|vetëm të nevojshmet|vetëm të domosdoshmet|reject|decline|only necessary|necessary only|reject all)/i.test(e.textContent.trim()));if(b)b.click();return b?b.textContent.trim():""})()`;
+const CLOSE = `(()=>{const b=[...document.querySelectorAll("button,a")].filter(e=>e.offsetParent!==null||getComputedStyle(e).position==="fixed").find(e=>/^(refuzo|vetëm të nevojshmet|vetëm të domosdoshmet|reject|decline|only necessary|only what.s needed|necessary only|reject all)/i.test(e.textContent.trim()));if(b)b.click();return b?b.textContent.trim():""})()`;
 
 // a cookie note with nothing to refuse is only hidden for the picture, not agreed to
 const NOTE = `document.querySelectorAll("body *").forEach((e)=>{if(getComputedStyle(e).position==="fixed"&&/cookie/i.test(e.textContent)&&e.offsetHeight<innerHeight*.6)e.style.setProperty("display","none","important")})`;
 
-const shoot = async (slug, url, phone) => {
+const shoot = async (slug, address, phone) => {
+  const [url, kept] = address.split("@");
   const t = await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: "PUT" }).then((r) => r.json());
   const send = await connect(t.webSocketDebuggerUrl);
   const run = async (expression) => (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
@@ -53,6 +55,7 @@ const shoot = async (slug, url, phone) => {
     await send("Emulation.setUserAgentOverride", { userAgent: IPHONE, platform: "iPhone" });
     await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
   }
+  if (kept) await send("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem(${kept.split("=").map((x) => JSON.stringify(x)).join(",")})` });
   await send("Page.navigate", { url });
   await sleep(6500);
   const said = await run(CLOSE);

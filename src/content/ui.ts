@@ -8,7 +8,7 @@ export const ui = {
   meta: {
     home: {
       title: "Websites & software for businesses in Kosovo — devart.",
-      description: "Websites, systems, apps and motion design for businesses, built by a software engineer. See {count} live sites and the Solo, Duo and Trio plans.",
+      description: "Websites, systems, apps and motion design for businesses, built by a software engineer. See {count} websites and the Solo, Duo and Trio plans.",
       imageAlt: "devart.: “Software that moves brands.” over a wall of client websites",
     },
     plans: {
@@ -31,7 +31,6 @@ export const ui = {
   /** eight to fifteen, for running text */
   counts: ["eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"],
   and: "and",
-  newTab: "(opens in a new tab)",
 
   nav: {
     menu: "Menu",
@@ -42,7 +41,7 @@ export const ui = {
     toHome: "devart. — home",
   },
   /** what the cursor says over large areas */
-  cursor: { visit: "Visit", view: "View", write: "Write", change: "Change", open: "Open", enter: "Come in", plans: "See the plans" },
+  cursor: { view: "View", write: "Write", change: "Change", open: "Open", enter: "Come in", plans: "See the plans" },
 
   hero: { day: "Embedded C/C++ by day · freelance by night", scroll: "Scroll" },
   about: { title: "About" },
@@ -69,7 +68,7 @@ export const ui = {
   toolbox: { title: "The toolbox", lead: "From registers to rendering: what I reach for by day and by night." },
   work: {
     title: "Selected work",
-    lead: "{Count} recent builds for businesses, from a blueberry farm to a body kit shop. Each one is running live below.",
+    lead: "{Count} recent builds for businesses, from a blueberry farm to a body kit shop. Watch each one scroll below.",
     inList: "{name}, in the list below",
     yourLogo: "Your logo",
     yourLogoLabel: "Your logo here: this one’s yours, in the list below",
@@ -78,7 +77,6 @@ export const ui = {
     onLaptop: "{name} website on a laptop",
     logo: "{name} logo",
     swipe: "Swipe left or right to see more of the work",
-    tap: "Tap to visit",
     show: "Show {name}",
     /** the visitor's own screen: "Your" and the word that types itself, in the language's order */
     your: "Your",
@@ -113,7 +111,7 @@ export const ui = {
     askShort: "Ask",
     care: "Maintenance this year",
     pick: { label: "Which plan is yours", run: "I run", need: "and I need", change: ", change", thats: "That’s {name}: {what}.", quote: "Get my quote" },
-    safe: { label: "Why it’s safe", sites: "Sites already built and running", live: "{name}, live site" },
+    safe: { label: "Why it’s safe", sites: "Sites already built" },
     contact: { title: "Not sure which one fits?", lead: "Tell me what your business does. I’ll suggest one and send you a quote." },
     mail: {
       hi: "Hi,",
