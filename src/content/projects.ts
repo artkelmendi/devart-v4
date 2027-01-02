@@ -55,6 +55,16 @@ export const projects: Project[] = [
     tall: [3.806, 3.639],
   },
   {
+    slug: "nando",
+    name: "Nando Perfumes",
+    client: "Online perfume shop",
+    summary: "A bright perfume shop built around its own bottle logo: perfumes on blue plinths, a page that changes colour with the scent you pick, and filters by brand, scent and who it is for.",
+    tags: ["Next.js", "GSAP", "E-commerce"],
+    domain: "nandoperfumes",
+    phone: { bar: "#ffffff", tone: "light" },
+    logo: 5.906,
+  },
+  {
     slug: "ecoclean",
     name: "Eco Clean",
     client: "Industrial laundry, Kosovo",

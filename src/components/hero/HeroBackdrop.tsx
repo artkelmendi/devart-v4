@@ -40,11 +40,11 @@ function Grain() {
 // grows. The fourth and fifth of each column are in the middle of the hero when the page opens;
 // dark and light sites take turns, and no two neighbours show the same one there
 const COLS: { kind: "d" | "m"; sites: string[]; dur: number; up: boolean }[] = [
-  { kind: "d", sites: ["aureberries", "ziposhop", "ecoclean", "eurodent", "tuningshop", "gphotel", "autodekorgafuri", "wolfshop"], dur: 110, up: true },
+  { kind: "d", sites: ["aureberries", "ziposhop", "ecoclean", "eurodent", "tuningshop", "nando", "autodekorgafuri", "wolfshop"], dur: 110, up: true },
   { kind: "m", sites: ["fatuning", "autodekorgold", "baulipa", "curri", "eurodent", "aureberries", "ziposhop", "autodekorgafuri"], dur: 90, up: false },
   { kind: "d", sites: ["gphotel", "curri", "wolfshop", "autodekorgold", "baulipa", "ecoclean", "eurodent", "aureberries"], dur: 125, up: true },
-  { kind: "d", sites: ["tuningshop", "baulipa", "aureberries", "ziposhop", "autodekorgafuri", "gphotel", "curri", "wolfshop"], dur: 105, up: false },
-  { kind: "m", sites: ["ecoclean", "eurodent", "autodekorgafuri", "gphotel", "autodekorgold", "baulipa", "tuningshop", "ziposhop"], dur: 95, up: true },
+  { kind: "d", sites: ["tuningshop", "baulipa", "aureberries", "nando", "autodekorgafuri", "gphotel", "curri", "wolfshop"], dur: 105, up: false },
+  { kind: "m", sites: ["ecoclean", "nando", "autodekorgafuri", "gphotel", "autodekorgold", "baulipa", "tuningshop", "ziposhop"], dur: 95, up: true },
   { kind: "d", sites: ["eurodent", "autodekorgafuri", "gphotel", "ecoclean", "wolfshop", "autodekorgold", "baulipa", "fatuning"], dur: 120, up: false },
 ];
 

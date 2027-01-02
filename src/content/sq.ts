@@ -65,6 +65,11 @@ export const sqProjects: Record<string, { client: string; summary: string; tags:
     summary: "Dyqan pjesësh që nis nga makina jote: zgjedh markën, sheh çka i përshtatet dhe e dërgon porosinë në WhatsApp, në shqip, anglisht ose maqedonisht.",
     tags: ["Next.js", "Supabase", "Tri gjuhë"],
   },
+  nando: {
+    client: "Dyqan online për parfume",
+    summary: "Dyqan i çelët për parfume, i ndërtuar rreth logos së vet: shishet qëndrojnë mbi podiume të kaltra, faqja ndërron ngjyrë sipas aromës që zgjidhni dhe parfumet ndahen sipas brendit, aromës dhe për kë janë.",
+    tags: ["Next.js", "GSAP", "Dyqan online"],
+  },
   ecoclean: {
     client: "Lavanderi industriale, Kosovë",
     summary: "Webfaqe për një kompani që pastron tekstile: video në hyrje, shërbimet të treguara hap pas hapi dhe një sipërfaqe që e pastroni vetë.",

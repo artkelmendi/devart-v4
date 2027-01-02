@@ -1,6 +1,7 @@
 // Photographs a client's live site for the work list (see src/content/projects.ts):
 //   node tools/capture.mjs <outDir> <slug>=<url> …
 // A language kept on the device goes behind the address: tuningshop=https://tuningshop-ks.com/@ts-lang=en
+// HIDE="€" in front of it leaves small texts with that in them out of the pictures (sample prices).
 // Leaves two PNGs per kind in <outDir>: <slug>-d0 / -p0 (the first screen: 1440×900 @1.5, and
 // 440×897 @2 as iPhone Safari) and <slug>-d1 / -p1 (the three screens under it, in one shot, so a
 // row that walks by itself leaves no seam). `python tools/pictures.py <outDir> <slug> …` turns them into
@@ -43,6 +44,8 @@ const CLOSE = `(()=>{const b=[...document.querySelectorAll("button,a")].filter(e
 // a cookie note with nothing to refuse is only hidden for the picture, not agreed to
 const NOTE = `document.querySelectorAll("body *").forEach((e)=>{if(getComputedStyle(e).position==="fixed"&&/cookie/i.test(e.textContent)&&e.offsetHeight<innerHeight*.6)e.style.setProperty("display","none","important")})`;
 
+const HIDE = process.env.HIDE ? `document.querySelectorAll("body *").forEach((e)=>{if(!e.children.length&&e.textContent.length<20&&e.textContent.includes(${JSON.stringify(process.env.HIDE)}))e.style.setProperty("visibility","hidden","important")})` : "";
+
 const shoot = async (slug, address, phone) => {
   const [url, kept] = address.split("@");
   const t = await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: "PUT" }).then((r) => r.json());
@@ -60,6 +63,7 @@ const shoot = async (slug, address, phone) => {
   await sleep(6500);
   const said = await run(CLOSE);
   await run(NOTE);
+  if (HIDE) await run(HIDE);
   await run(`document.documentElement.style.scrollbarGutter="auto"`);
   await sleep(900);
   // once down and up, so what loads or appears on the way is there
